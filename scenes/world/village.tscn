@@ -36,6 +36,22 @@
 [ext_resource type="Script" path="res://scripts/world/wild_growth.gd" id="h_wild"]
 [ext_resource type="PackedScene" path="res://scenes/world/wild/weed_thistle.tscn" id="h_thistle"]
 [ext_resource type="PackedScene" path="res://scenes/world/wild/weed_dock.tscn" id="h_dock"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/watch_house.png" id="b_watch_house"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/watch_house_glow.png" id="bg_watch_house"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_1.png" id="b_house_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_1_glow.png" id="bg_house_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_2.png" id="b_house_2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_2_glow.png" id="bg_house_2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_3.png" id="b_house_3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_3_glow.png" id="bg_house_3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_4.png" id="b_house_4"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_4_glow.png" id="bg_house_4"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_5.png" id="b_house_5"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_5_glow.png" id="bg_house_5"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chapel.png" id="b_chapel"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chapel_glow.png" id="bg_chapel"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/workshop.png" id="b_workshop"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/workshop_glow.png" id="bg_workshop"]
 [node name="Village" type="Node2D"]
 script = ExtResource("r1")
 safe_zone = true
@@ -69,6 +85,8 @@ size_tiles = Vector2i(5, 5)
 roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
+texture = ExtResource("b_watch_house")
+glow_texture = ExtResource("bg_watch_house")
 
 [node name="House1" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(448, 320)
@@ -77,6 +95,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1)
+texture = ExtResource("b_house_1")
+glow_texture = ExtResource("bg_house_1")
 
 [node name="House3" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(560, 224)
@@ -85,6 +105,8 @@ size_tiles = Vector2i(3, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array()
+texture = ExtResource("b_house_3")
+glow_texture = ExtResource("bg_house_3")
 
 [node name="Chapel" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(816, 192)
@@ -96,6 +118,8 @@ roof_color = Color(0.168627, 0.0862745, 0.2, 1)
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
 lit = false
+texture = ExtResource("b_chapel")
+glow_texture = ExtResource("bg_chapel")
 
 [node name="House2" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(944, 384)
@@ -104,6 +128,8 @@ size_tiles = Vector2i(5, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(3)
+texture = ExtResource("b_house_2")
+glow_texture = ExtResource("bg_house_2")
 
 [node name="House4" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(256, 736)
@@ -112,6 +138,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(2)
+texture = ExtResource("b_house_4")
+glow_texture = ExtResource("bg_house_4")
 
 [node name="Workshop" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(496, 736)
@@ -121,6 +149,8 @@ roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
 lit = false
+texture = ExtResource("b_workshop")
+glow_texture = ExtResource("bg_workshop")
 
 [node name="House5" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(704, 672)
@@ -129,6 +159,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(2)
+texture = ExtResource("b_house_5")
+glow_texture = ExtResource("bg_house_5")
 
 [node name="Watchman" parent="Objects" instance=ExtResource("r6")]
 position = Vector2(232, 556)

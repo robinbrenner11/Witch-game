@@ -20,6 +20,7 @@ R=dict(
  skin=h('34191f 4a2527 5f3029 74402f 8c5238 a86c48 c48a5c e0ac78'), pale=h('2a1c2c 4a3140 6e4a52 946864 b88878 d4a88c e8c8a8 f8e4c8'),
  green=h('0c1418 10262a 163e34 1f5a40 2f7a4e 4ea05c 86c874 d0f0a0'), flame=h('3a1420 7a2424 b84428 e4742c f8a83c fccc64 fff0b0 ffffff'),
  cloth=h('0e0a14 170f1e 221229 2f1636 3f1840 521c47 68204c a83a56'))
+R['moss']=h('0d151a 142420 1c3428 284630 385a38 4c7042 6a8c50 90ac66')
 def ramp(r,v): r=R[r] if isinstance(r,str) else r; return r[int(min(max(v,0),.999)*len(r))]
 def rng(s): return np.random.default_rng(s)
 def noise(w,hh,s,seed,tile=False,sy=None):

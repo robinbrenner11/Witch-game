@@ -40,6 +40,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/exit.tscn" id="r31"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/loose_page.tscn" id="lp_page"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/moss_hut.png" id="b_moss_hut"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/moss_hut_glow.png" id="bg_moss_hut"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/cave_slit.png" id="cave_slit"]
 [node name="Lakewood" type="Node2D" unique_id=237814477]
 script = ExtResource("r1")
 safe_zone = true
@@ -76,19 +79,9 @@ pool_size = Vector2(80, 48)
 [node name="CaveSlit" type="Node2D" parent="." unique_id=1709275817]
 z_index = -8
 
-[node name="Outline" type="ColorRect" parent="CaveSlit" unique_id=357507814]
-offset_left = 270.0
-offset_top = 102.0
-offset_right = 306.0
-offset_bottom = 160.0
-color = Color(0.168627, 0.0862745, 0.2, 1)
-
-[node name="Dark" type="ColorRect" parent="CaveSlit" unique_id=2125702526]
-offset_left = 274.0
-offset_top = 106.0
-offset_right = 302.0
-offset_bottom = 160.0
-color = Color(0.054902, 0.0392157, 0.0784314, 1)
+[node name="Slit" type="Sprite2D" parent="CaveSlit"]
+position = Vector2(288, 126)
+texture = ExtResource("cave_slit")
 
 [node name="Objects" type="Node2D" parent="." unique_id=518340912]
 y_sort_enabled = true
@@ -119,6 +112,8 @@ wall_color = Color(0.25, 0.3, 0.22, 1)
 roof_color = Color(0.2, 0.38, 0.28, 1)
 door_column = 1
 window_columns = PackedInt32Array(2)
+texture = ExtResource("b_moss_hut")
+glow_texture = ExtResource("bg_moss_hut")
 
 [node name="Toad1" parent="Objects" unique_id=1695676056 instance=ExtResource("r27")]
 position = Vector2(560, 600)
