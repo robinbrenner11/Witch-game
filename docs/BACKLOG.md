@@ -13,6 +13,7 @@ _(leer: erst Robins Test der Zusammenführung)_
 
 ## Wartet auf Robin
 
+- **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`), danach `claude/werkzeuge` mergen
 - **Zusammenführung testen** (`claude/zusammenfuehrung`, 15.11.): Robins lokaler Stand vom 18.10. plus alles vom Autopilot, was ihm fehlte. Danach nach `overworld` und `main` mergen. Zum Testen:
   - Neues Spiel (F2 löscht den Spielstand): Titelbildschirm, Intro mit Namensfrage, Einstieg am Lesepult
   - Garten: Südausgang führt jetzt in den Seewald (lag vorher unter der Kartenwand)
@@ -34,10 +35,10 @@ _(leer: erst Robins Test der Zusammenführung)_
 
 Von Claude notiert, nicht gebaut. Robin entscheidet, ob sie nach „Bereit“ wandern.
 
-- CI-Workflow, der die Tests bei jedem Push laufen lässt (aus der Code-Prüfung vom 06.11.)
 - Robins Stand regelmäßig pushen, damit Autopilot-Läufe darauf aufbauen (sonst entstehen wieder zwei Fassungen)
 
 ## Erledigt
 
+- 28.12.2026: **Werkzeuge** auf `claude/werkzeuge`: Tests laufen bei jedem Push auf GitHub, Aseprite Wizard 9.8.0, GodotPrompter für Claude Code. Einrichtung am PC: `docs/WERKZEUGE.md`.
 - 15.11.2026: **Zusammenführung** von `robin/garten-neu` und `claude/autopilot` auf `claude/zusammenfuehrung`. Fix: Südausgang im Garten war unerreichbar. Übernommen: Tests und QA-Werkzeuge, Titelbildschirm, Name der Hexe, Einstieg, Nachtbuch, Rezept merken, lange Schatten, Hexenring, Uhr-Warnung, Funkeln reifer Pflanzen, HUD-Symbole, Dornkäfer-Knospen, Hexenpfad-Wirkungen, Seewald v2 als Seewald, Gate-Grafiken, Höhlentropfen, NPC-Silhouetten, Hinweise und Reaktionen der NPCs, Speichern und Laden gehärtet. 100 Tests grün, Dauerlauf ohne Fehler.
 - 03.–10.11.2026: Autopilot-Läufe auf `claude/autopilot` (Protokoll: `DEV_PROGRESS.md`)

@@ -39,6 +39,7 @@ Gepflegt in `docs/design/welt_und_items.md`, Abschnitt 10 („Nächste Schritte�
 | Kampf-Technik: Nodes, Steuerung, Werte | `docs/COMBAT_SYSTEM.md` |
 | Dorf, NPCs, Dialoge, Tagesabläufe, Tausch | `docs/VILLAGE_HUB.md` |
 | Welche Grafik wofür, Größen, Frames | `docs/ASSETS.md` |
+| Werkzeuge (Plugins, MCP, Tests auf GitHub) und Einrichtung am PC | `docs/WERKZEUGE.md` |
 | Sound erzeugen | `docs/audio/sfx_generator/LIESMICH.md`, Musik: `docs/audio/garten_loop/LIESMICH.md` |
 
 Gilt bei Widersprüchen: das neuere Dokument. `welt_und_items.md` (16.10.) vor `game_design.md` (08.10.) vor dem Archiv.
