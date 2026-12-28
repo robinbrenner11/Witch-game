@@ -14,7 +14,7 @@ _(leer: erst Robins Test der Zusammenführung)_
 ## Wartet auf Robin
 
 - **Alle Grafiken im Baumstil testen** (`claude/grafik-ueberarbeitung`, baut auf `claude/hexe-baumstil` und `claude/werkzeuge` auf): einmal durch alle Orte laufen, dazu Käfer und Blütenherz bekämpfen, brauen, Buch öffnen. Alte Grafiken liegen in `art_src/alt/`.
-- ❓ **Oberwelt nach Robins großer Karte umbauen.** Die Karte liegt noch nicht im Projekt, Robin schickt sie. Dabei gleich mit: Büsche, Steine und Laternen um den Uraltbaum, eckige Wasserränder in Sumpf und Seewald, dünne Randlinien an der Turmruine
+- **Neue Oberwelt testen** (`claude/oberwelt`, baut auf `claude/grafik-ueberarbeitung` auf): F9 im Debug-Build. Baum, Garten, Bach und See als eine zusammenhängende Landschaft. Passen Größe, Helligkeit und Lauftempo? Läuft es flüssig? Danach: Dorf, tiefer Wald mit Turmruine, Sumpf, dann Umzug von Speicherstand, Bewohnern und Kampfzonen. Technik: `tools/oberwelt/LIESMICH.md`
 - **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`), danach `claude/werkzeuge` mergen
 - **Zusammenführung testen** (`claude/zusammenfuehrung`, 15.11.): Robins lokaler Stand vom 18.10. plus alles vom Autopilot, was ihm fehlte. Danach nach `overworld` und `main` mergen. Zum Testen:
   - Neues Spiel (F2 löscht den Spielstand): Titelbildschirm, Intro mit Namensfrage, Einstieg am Lesepult

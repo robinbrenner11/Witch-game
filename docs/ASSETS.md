@@ -26,6 +26,15 @@ Neu, vorher aus Rechtecken gezeichnet:
 | `items/digitalis/digitalis_sickle.png` | 3 à 44×66 | Sichel-Form: ruhig, Hieb, Ausholen; Fuß (16, 65) |
 | `ui/title_background.png` (+`_glow`) | 640×360 | Titelbild aus den Spielgrafiken |
 
+## Oberwelt – `assets/environment/world/` und neue Bäume (28.12.2026)
+
+Generatoren: `tools/oberwelt/` (Gelände, Bauwerke, Bach) und `docs/art/baumstil/karte_natur.py` (Bäume).
+
+- `oberwelt_boden.png` (2304×2048): gemaltes Gelände, wird nicht von Hand bearbeitet, sondern aus `tools/oberwelt/karte.py` erzeugt
+- `bach.png`: 6 Bilder (3 × 2) à 752×1072, 10 FPS · `zaun.png`: Zaunfelder als Atlas
+- `bruecke_steg`, `bruecke_front`, `steg`, `gewaechshaus`, `brunnen`, `gartenbogen`, `seelaterne` (teils mit `_glow`)
+- `flora/tree_maple`, `tree_maple_dark`, `tree_petrol`, `tree_olive`, `tree_cherry`, `tree_small_red`, `tree_willow_lake`: je 8 Bilder, wie die anderen Bäume; `flora/canopy_back.png`: Laubdach hinter dem Uraltbaum
+
 ## Hexe – `assets/characters/`
 
 | Datei | Größe | Inhalt |

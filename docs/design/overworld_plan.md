@@ -4,6 +4,9 @@ Stand: 16.10.2026 · Basis: Branch `village-hub` (`691cf95`), Umsetzung auf Bran
 
 Legende: ✅ vorhanden (im Code geprüft) · 🔮 Vorschlag (nicht entschieden) · ❓ Entscheidung von Robin nötig
 
+
+> **Entscheidung 28.12.2026 (Robin):** Die Außenwelt wird **eine zusammenhängende Welt** nach der großen Karte, nur Höhle und Innenräume bleiben eigene Orte. Der Garten bekommt eine runde Form, alte Spielstände müssen dabei nicht weiter passen. Das Gewächshaus ist erst einmal Deko. Damit gilt Abschnitt 8, Punkt 2 nicht mehr. Umsetzung: `tools/oberwelt/LIESMICH.md`.
+
 ---
 
 ## 0. Kurzfassung
