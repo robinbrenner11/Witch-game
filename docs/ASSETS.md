@@ -3,6 +3,29 @@
 Alle Grafiken sind auf Palette und 32er-Raster geprüft, harte Pixelkanten, keine Skalierung nötig. Seit 07.10.2026 ist die Palette gelockert: Zwischentöne sind erlaubt und stehen alle in `docs/art/hexen_palette.gpl`.
 `docs/` enthält eine `.gdignore` und wird deshalb von Godot nicht importiert. Dort liegen nur Referenzen und Vorschauen.
 
+## Baumstil: alle Grafiken überarbeitet (28.12.2026)
+
+Alle Grafiken im Spiel sind an Robins Uraltbaum angepasst: Licht von oben links, Schatten Richtung Violett, keine geschlossenen Umrisse, feine 1-Pixel-Details, Gold und Magenta nur als Akzent. **Größen, Frames und Fußpunkte sind gleich geblieben**, die Tabellen unten gelten also weiter. Angaben zu Farben, Konturen und Generatoren in älteren Abschnitten sind überholt.
+
+- Generatoren: `docs/art/baumstil/` (`python3 <datei>.py` in diesem Ordner). `stil.py` = Werkzeug und Farbreihen, `boden.py`, `natur.py`, `sammeln.py`, `garten.py`, `unterschlupf.py`, `dorf.py`, `bewohner.py`, `kreaturen.py`, `icons.py`, `titel.py`
+- Alle alten PNGs: `art_src/alt/` (gleiche Ordner wie `assets/`). Eine Datei gefällt nicht? Einfach von dort zurückkopieren.
+- Nur leicht angepasst (weichere Umrisse), nicht neu gemalt: die sechs Gartenpflanzen, ihre Ernte-Icons und Digitalis (Stab). Unverändert: Uraltbaum, Buchbilder und Icons von Digitalis, Portraits, Fensterrahmen der UI, Trank-Effekte, Glühwürmchen, Lichter und Bodenschatten
+
+Neu, vorher aus Rechtecken gezeichnet:
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `characters/npcs/<name>.png` (+`_glow`) | 40×60 | Nachtwächter, Wren, Mother Moss, Gnarl, Ugo; Fußpunkt unten Mitte |
+| `characters/enemies/beetle.png` | 4 × 5 à 28×34 | Laufbilder; Zeilen: Käfer, Dornkäfer, gereinigt, Treffer (Dornkäfer), Treffer (Käfer); Fuß (14, 31) |
+| `characters/enemies/beetle_glow.png` | 4 × 3 à 28×34 | Blüte und Augen, unbeleuchtet |
+| `characters/enemies/bloom_heart.png` | 3 à 88×72 | Wurzelknoten: normal, verdorrt, Treffer; Fuß (44, 64) |
+| `characters/enemies/bloom_heart_glow.png` | 8 à 88×72 | Knospe zu, je Phase 2 Pulsbilder, verdorrt |
+| `characters/enemies/root_spike.png` | 12×20 | Wurzelstoß |
+| `environment/buildings/*.png` (+`_glow`) | je nach Haus | Häuser, Kapelle, Mooshütte, Werkstatt, Anschlagbrett, Höhlenspalt |
+| `environment/gates/bloom_mist.png` | 48×128 | Blütennebel vor der Ruine |
+| `items/digitalis/digitalis_sickle.png` | 3 à 44×66 | Sichel-Form: ruhig, Hieb, Ausholen; Fuß (16, 65) |
+| `ui/title_background.png` (+`_glow`) | 640×360 | Titelbild aus den Spielgrafiken |
+
 ## Hexe – `assets/characters/`
 
 | Datei | Größe | Inhalt |
@@ -20,11 +43,11 @@ Alle Grafiken sind auf Palette und 32er-Raster geprüft, harte Pixelkanten, kein
 - **Kollision nur an den Füßen:** RectangleShape2D 16×8 bei `position = Vector2(0, -4)` statt des bisherigen 32×32-Quadrats. Das ist die Voraussetzung für Y-Sort (Hexe kann vor/hinter Objekten stehen).
 - Das Wippen beim Laufen ist im Bild enthalten, also nicht per Code bewegen.
 - Ersetzt `witch_placeholder.png`.
-- **Baumstil (28.12.2026):** Stehen und Laufen sind neu gezeichnet, passend zum Uraltbaum. Generator: `docs/art/character_generator/witch_baumstil/walk.py`. Die alten Grafiken liegen in `art_src/witch_alt/`. **Noch im alten Stil:** alle Aktionen (`witch_pour_*`, `witch_harvest_*`, `witch_drink_*`, `witch_snap_*`).
+- **Baumstil (28.12.2026):** Stehen und Laufen sind neu gezeichnet, passend zum Uraltbaum. Generator: `docs/art/character_generator/witch_baumstil/walk.py`. Die alten Grafiken liegen in `art_src/witch_alt/`. Die Aktionen (`witch_pour_*`, `witch_harvest_*`, `witch_drink_*`, `witch_snap_*`) kommen aus `actions.py` daneben: Körper wie im Stand, nur der rechte Arm bewegt sich.
 
 ### Aktionen der Hexe (07.10.2026)
 
-Generator: `docs/art/character_generator/witch_actions.py` · Vorschauen: `vorschau/vorschau_<aktion>_4x.gif` (alle drei Richtungen nebeneinander), `vorschau/vergleich_<aktion>_4x.png` (Idle links, danach alle Frames)
+Generator: `docs/art/character_generator/witch_baumstil/actions.py` (früher `witch_actions.py`) · Vorschauen: `vorschau/vorschau_<aktion>_4x.gif` (alle drei Richtungen nebeneinander), `vorschau/vergleich_<aktion>_4x.png` (Idle links, danach alle Frames)
 
 Jede Aktion gibt es als `_down`, `_up` und `_side` (Blick nach **rechts**, links = `flip_h = true`). Alle Frames sind 32×64 groß und liegen waagerecht nebeneinander. Gleiches Setup wie Walk (`centered = true`, `offset = Vector2(0, -32)`). Der Unterkörper ab y = 56 ist pixelgleich mit Idle, die Füße stehen also exakt wie bei Idle und Walk.
 
