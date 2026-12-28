@@ -13,6 +13,7 @@ _(leer: erst Robins Test der Zusammenführung)_
 
 ## Wartet auf Robin
 
+- **Hexe im Baumstil testen** (`claude/hexe-baumstil`, baut auf `claude/werkzeuge` auf): Stehen und Laufen in alle Richtungen. Passen Tempo und Hüftschwung? Danach fehlen noch die Aktionen (Gießen, Ernten, Trinken, Zaubern) im neuen Stil.
 - **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`), danach `claude/werkzeuge` mergen
 - **Zusammenführung testen** (`claude/zusammenfuehrung`, 15.11.): Robins lokaler Stand vom 18.10. plus alles vom Autopilot, was ihm fehlte. Danach nach `overworld` und `main` mergen. Zum Testen:
   - Neues Spiel (F2 löscht den Spielstand): Titelbildschirm, Intro mit Namensfrage, Einstieg am Lesepult

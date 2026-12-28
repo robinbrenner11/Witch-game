@@ -20,6 +20,7 @@ Alle Grafiken sind auf Palette und 32er-Raster geprüft, harte Pixelkanten, kein
 - **Kollision nur an den Füßen:** RectangleShape2D 16×8 bei `position = Vector2(0, -4)` statt des bisherigen 32×32-Quadrats. Das ist die Voraussetzung für Y-Sort (Hexe kann vor/hinter Objekten stehen).
 - Das Wippen beim Laufen ist im Bild enthalten, also nicht per Code bewegen.
 - Ersetzt `witch_placeholder.png`.
+- **Baumstil (28.12.2026):** Stehen und Laufen sind neu gezeichnet, passend zum Uraltbaum. Generator: `docs/art/character_generator/witch_baumstil/walk.py`. Die alten Grafiken liegen in `art_src/witch_alt/`. **Noch im alten Stil:** alle Aktionen (`witch_pour_*`, `witch_harvest_*`, `witch_drink_*`, `witch_snap_*`).
 
 ### Aktionen der Hexe (07.10.2026)
 
