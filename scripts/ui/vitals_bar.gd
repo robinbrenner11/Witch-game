@@ -3,8 +3,8 @@ extends Control
 ## Leben (Bordeaux) und Hexenkraft (Magenta) als zwei schmale Leisten oben
 ## links. Sichtbar im Kampfmodus oder solange etwas nicht voll ist, sonst
 ## ausgeblendet, damit der ruhige Alltag im Garten nicht vollgestellt ist.
-## (Platzhalter-Zeichnung, bis es eine Grafik gibt.)
 
+const PANEL := preload("res://assets/ui/panel_style.tres")
 const WIDTH := 64
 const HEALTH_COLOR := Color("#A3243C")
 const HEALTH_LIGHT := Color("#D4475E")
@@ -24,7 +24,7 @@ var _vitals: Vitals
 
 func _ready() -> void:
 	add_to_group("clock")
-	position = Vector2(6, 24)
+	position = Vector2(16, 14)
 	size = Vector2(ICON_WIDTH + WIDTH + 2, 13)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -42,6 +42,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if _vitals == null:
 		return
+	draw_style_box(PANEL, Rect2(-10, -8, size.x + 20, size.y + 16))
 	_icon(HEART, 0, HEALTH_LIGHT)
 	_icon(DIAMOND, 7, POWER_LIGHT)
 	_bar(0, float(_vitals.health) / _vitals.max_health, HEALTH_COLOR, HEALTH_LIGHT)

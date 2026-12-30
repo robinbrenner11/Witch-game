@@ -695,3 +695,21 @@ BEAST_BLOOM_HEART,Bloom Heart,Blütenherz
 BEAST_BLOOM_HEART_2,"Cleansed, it is only a pale husk. Something warm still glows inside.","Gereinigt ist es nur noch eine bleiche Hülle. Darin glimmt noch etwas Warmes."
 STAT_WARD_HEALTH,+%d max health,+%d Lebenspunkte
 MSG_SAVE_FAILED,Saving failed. Your game was not saved.,Speichern fehlgeschlagen. Der Spielstand wurde nicht gesichert.
+BAG_TITLE,Bag,Tasche
+BAG_HINT,Double click to move,Doppelklick verschiebt
+TIP_SPLIT,Right click splits the stack.,Rechtsklick teilt den Stapel.
+BREW_NEEDS,Needs at least %d ingredients.,Braucht mindestens %d Zutaten.
+KEYS_DRINK,Drink,Trinken
+KEYS_DRAW,Draw Digitalis,Digitalis ziehen
+KEYS_WAKE,Wake the earth,Erde wecken
+KEYS_REST_BED,Lay bed to rest,Beet schlafen legen
+KEYS_LIGHT,Attack,Angriff
+KEYS_HEAVY,Heavy attack,Starker Angriff
+KEYS_DASH,Dodge,Ausweichen
+KEYS_THROW,"Throw potion (hold)","Trank werfen (halten)"
+KEYS_POTION_NONE,No combat potion,Kein Kampftrank
+KEYS_NEXT_POTION,Next potion,Nächster Trank
+KEYS_SHEATHE,Put Digitalis away,Digitalis wegstecken
+MSG_USE_POUR,That is for pouring. Face a bed and press %s.,"Das wird gegossen. Stell dich vor ein Beet und drück %s."
+MSG_USE_THROW,"That is for throwing. Draw Digitalis with %s, then hold %s.","Das wird geworfen. Zieh Digitalis mit %s, dann halt %s."
+MSG_NOT_DRINKABLE,You cannot drink that.,Das kann man nicht trinken.

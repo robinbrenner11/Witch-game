@@ -22,6 +22,8 @@ const BRAKING := 1500.0
 # Bleibt sie an einer Ecke oder einem Stamm hängen, rutscht sie bis zu so viele
 # Pixel seitlich daran vorbei.
 const CORNER_REACH := 9
+# Wie viele Pixel Umweg ein Ziel genau hinter ihr wert wäre (mal zwei).
+const LOOK_WEIGHT := 22.0
 
 # Blickrichtung, immer eine der vier Hauptrichtungen. Kampf und Ausgießen
 # benutzen sie als Schlüssel. Die acht Ansichten beim Laufen kennt nur
@@ -294,16 +296,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## Womit E gerade etwas täte. Bei mehreren Zielen in Reichweite gewinnt das,
+## was sie ansieht: Jedes Ziel zählt weiter weg, je mehr es neben ihrem Blick
+## liegt. Steht sie mitten darauf (Beet), zählt nur die Nähe.
 func find_closest_interactable() -> Interactable:
-	var closest: Interactable = null
-	var closest_distance := INF
+	var best: Interactable = null
+	var best_score := INF
+	var feet := body_shape.global_position
+	var look := view.look.normalized()
 	for area in interaction_area.get_overlapping_areas():
-		if area is Interactable:
-			var distance := interaction_area.global_position.distance_to(area.global_position)
-			if distance < closest_distance:
-				closest = area as Interactable
-				closest_distance = distance
-	return closest
+		var target := area as Interactable
+		if target == null:
+			continue
+		var rect := InteractionHint.target_rect(target)
+		var nearest := feet.clamp(rect.position, rect.end)
+		var to_target := rect.get_center() - feet
+		var aside := 0.0
+		if to_target.length() > 6.0:
+			aside = (1.0 - look.dot(to_target.normalized())) * LOOK_WEIGHT
+		var score := feet.distance_to(nearest) + interaction_area.global_position.distance_to(rect.get_center()) * 0.5 + aside
+		if score < best_score:
+			best = target
+			best_score = score
+	return best
 
 
 # Diagonal zählt die stärkere Achse; bei exakt diagonal gewinnt hoch/runter.

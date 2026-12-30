@@ -60,7 +60,10 @@ func _process(delta: float) -> void:
 
 func _drink_selected() -> void:
 	var item := ItemData.from_id(Inventory.selected_item_id())
-	if item == null or item.use != ItemData.Use.DRINK:
+	if item == null:
+		return
+	if item.use != ItemData.Use.DRINK:
+		_say_why_not(item)
 		return
 	# Sofort aus dem Inventar, damit derselbe Trank nicht doppelt getrunken wird.
 	Inventory.remove(item.id)
@@ -97,6 +100,18 @@ func _drink_selected() -> void:
 			DayCycle.lengthen_night(ENDLESS_NIGHT_FACTOR)
 			Sfx.play("brewing/endless_night")
 			Messages.post(tr("MSG_NIGHT_STRETCHES"))
+
+
+## Q mit etwas in der Hand, das man nicht trinken kann: sagen, wie es
+## stattdessen geht, statt einfach nichts zu tun.
+func _say_why_not(item: ItemData) -> void:
+	match item.use:
+		ItemData.Use.POUR:
+			Messages.deny(tr("MSG_USE_POUR") % InputHints.key_for("interact"))
+		ItemData.Use.THROW:
+			Messages.deny(tr("MSG_USE_THROW") % [InputHints.key_for("combat"), InputHints.key_for("potion_quick")])
+		_:
+			Messages.deny(tr("MSG_NOT_DRINKABLE"))
 
 
 ## Wirkt gerade dieser Trank? Für Dinge in der Welt, die darauf reagieren
