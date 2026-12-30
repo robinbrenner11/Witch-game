@@ -105,7 +105,7 @@ for x,y in((1150,396),(2114,1556),(1478,1140),(816,1868)): ding('signpost',x,y,w
 # --- Laternen: nur an Kreuzung, Kurve, Treppe, Brücke, Tür
 am_weg=lambda x,y:7<=wegd[y,x]<=20
 for x,y in[(1506,985),(1616,985),(1500,1122),(1622,1122),(1512,594),(1610,594),(1208,428),(1068,650),(1235,896),(2110,824),(2220,600),(1880,470),(bx-132,by+44),(bx+134,by+44),(150,140),(330,300),(1010,360),
-           (stx-70,sty+64),(410,1210),(20,1330),(112,1452),(340,1590),(hx_+10,hy_+46),(742,1900),(1270,1874),(1660,1790),(1784,1230),(1990,1320),(2150,1480),(2060,1590),(1404,1136)]: 
+           (stx-70,sty+64),(410,1210),(20,1330),(112,1452),(340,1590),(hx_+10,hy_+46),(742,1900),(1270,1874),(1660,1790),(1784,1230),(1990,1320),(2150,1480),(2060,1590),(1404,1136),(1300,742),(1772,742)]: 
     q=rueck('lantern_post',x,y,60,rand=3,krone=0,frei=am_weg); q and zeig('lantern_post',*q)
 # --- Bäume von Hand: Weiden am Ufer, Kirschen als seltene Blickpunkte
 for n,x,y in[('tree_willow_lake',900,1440),('tree_willow_lake',1140,1452),('tree_willow_lake',690,1010),('tree_willow_lake',1102,1100),('tree_willow_lake',440,1200),('tree_willow_lake',480,1680),('tree_willow_lake',1690,1560),('tree_willow_lake',1420,1900),('tree_willow_lake',1010,1910),

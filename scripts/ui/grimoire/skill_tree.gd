@@ -422,9 +422,9 @@ func _draw_name(font: Font, node: TreeNode) -> void:
 	# Nicht über den Stamm und nicht über den Seitenrand.
 	var x := node.at.x - width / 2.0
 	if node.side == "a":
-		x = maxf(minf(x, 140.0 - width), 26.0)
+		x = maxf(minf(x, 140.0 - width), 31.0)
 	else:
-		x = minf(maxf(x, 176.0), 296.0 - width)
+		x = minf(maxf(x, 176.0), 283.0 - width)
 	var color := BookStyle.INK
 	if node.state == State.CHOSEN:
 		color = BookStyle.INK_PLAYER
