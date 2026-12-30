@@ -211,7 +211,7 @@ def wurzel(q,br,seed,tiefe=0):
             for j in range(n): a+=g.normal(0,.10)+(.05 if math.cos(a)>0 else -.05); p.append(p[-1]+np.array([math.cos(a),math.sin(a)*.8])*7)
             wurzel(p,br*(1-f*.6)*.55,seed+31+int(f*10),tiefe+1)
 for i,(pts,br) in enumerate(K.WURZELN): wurzel(smooth(pts,False,8),br*1.15,200+i*7)
-wm=(WU.a[...,3]>0)&(np.minimum(wege,platten)+(fb(6,211)-.5)*10>9); sh=np.zeros((H,W),bool)
+wm=(WU.a[...,3]>0)&(np.minimum(wege,platten)+(fb(6,211)-.5)*10>9)&~(cv2.dilate(beet.astype(np.uint8),np.ones((15,15)))>0); sh=np.zeros((H,W),bool)
 for dx,dy in((3,5),(2,4),(4,7),(1,3),(3,8)): sh|=np.roll(np.roll(wm,dy,0),dx,1)
 sh&=~wm; C[sh]=(C[sh]*[.50,.50,.60]).astype(np.uint8); C[wm]=WU.a[wm][:,:3]; mo=wm&~np.roll(wm,3,0)&(fb(10,210)>.50); put(mo,'moss',.60+.4*(fine-.5))
 # Bachfelsen
