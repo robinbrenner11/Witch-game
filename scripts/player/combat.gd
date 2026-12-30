@@ -288,7 +288,10 @@ func _end_windup() -> void:
 ## Stellt Digitalis je nach Blickrichtung neben die Hexe.
 func _place_staff() -> void:
 	staff.position = STAFF_FOOT[player.facing]
-	staff.set_flipped(player.facing == Vector2.LEFT)
+	# Von hinten steht die Sichel links neben ihr: Klinge nach außen, sonst
+	# verschwindet sie hinter der Hexe.
+	var sickle_behind := player.facing == Vector2.UP and staff.form_id == "sickle"
+	staff.set_flipped(player.facing == Vector2.LEFT or sickle_behind)
 	# Den Stab hinter der Hexe zeichnen, wenn sie nach oben schaut.
 	z_index = -1 if player.facing == Vector2.UP else 1
 

@@ -7,26 +7,26 @@
 [sub_resource type="Resource" id="Resource_door"]
 script = ExtResource("2_entry")
 start_hour = 18
-level = "Lakewood"
+level = "Overworld"
 spot = "HutDoor"
 
 [sub_resource type="Resource" id="Resource_shore"]
 script = ExtResource("2_entry")
 start_hour = 22
-level = "Lakewood"
+level = "Overworld"
 spot = "Shore"
 
 [sub_resource type="Resource" id="Resource_back"]
 script = ExtResource("2_entry")
 start_hour = 2
-level = "Lakewood"
+level = "Overworld"
 spot = "HutDoor"
 
 [sub_resource type="Resource" id="Resource_inside"]
 script = ExtResource("2_entry")
 start_hour = 5
 start_minute = 40
-level = "Lakewood"
+level = "Overworld"
 
 [resource]
 script = ExtResource("1_npc")

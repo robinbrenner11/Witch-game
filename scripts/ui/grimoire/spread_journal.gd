@@ -33,8 +33,16 @@ func has_new() -> bool:
 	return false
 
 
-func page_offset() -> int:
-	return _first
+func page_count() -> int:
+	return ceili(journal_pages().size() / 2.0)
+
+
+func page_index() -> int:
+	return _first / 2
+
+
+func to_first_page() -> void:
+	_first = 0
 
 
 func flip(direction: int) -> bool:
@@ -59,17 +67,11 @@ func build(left: Control, right: Control) -> void:
 
 func _build_entry(box: Control, page: PageData, is_left: bool) -> void:
 	if not Grimoire.is_page_found(page.id):
-		var stub := TornStub.new()
-		stub.fold_on_right = is_left
-		stub.hint = tr(page.stub_hint_key) if page.stub_hint_key != "" else ""
-		_cover_page(box, stub)
+		_add_stub(box, tr(page.stub_hint_key) if page.stub_hint_key != "" else "", is_left)
 		return
 	if page.state == PageData.State.BLIGHTED and not Grimoire.is_page_readable(page.id):
-		box.add_child(BookStyle.label("BOOK_PAGE_BLIGHTED", BookStyle.INK_FAINT, text_width))
-		box.add_child(BookStyle.label("BOOK_RESTORE_AT_LECTERN", BookStyle.INK_FAINT, text_width))
-		var vines := SpreadBlank.Vines.new()
-		vines.seed_value = page.id.hash()
-		_cover_page(box, vines)
+		SpreadBlank.overgrow(box, is_left)
+		SpreadBlank.place_in_gap(self, box, is_left, [BookStyle.label("BOOK_RESTORE_AT_LECTERN", BookStyle.INK_FAINT, 190)])
 		return
 	var text := tr(page.lore_key)
 	if not Grimoire.is_page_readable(page.id):
@@ -102,38 +104,18 @@ func _add_dream(box: Control, page: PageData) -> void:
 	box.add_child(row)
 
 
-## Legt eine Zeichnung über die ganze Seite (Stummel, Ranken).
-func _cover_page(box: Control, cover: Control) -> void:
-	box.get_parent().add_child(cover)
-	cover.position = box.position - Vector2.ONE * BookStyle.PAGE_MARGIN + Vector2(0, 30)
-	cover.size = box.size + Vector2.ONE * BookStyle.PAGE_MARGIN * 2 - Vector2(0, 30)
-
-
-## Eine ausgerissene Seite: Nur ein schmaler Streifen am Falz ist übrig,
-## darauf ein halbes Wort. Dahinter sieht man die nächste Seite (dunkler).
-class TornStub:
-	extends Control
-
-	const STRIP := 34.0
-	var fold_on_right := true
-	var hint := ""
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hint.hash()
-		for y in int(size.y):
-			var tear := STRIP + rng.randi_range(-3, 3)
-			var x0 := 0.0 if fold_on_right else tear
-			var width := size.x - tear
-			draw_rect(Rect2(x0, y, width, 1), BookStyle.SHEET_SHADOW)
-			# Ein heller Rissrand.
-			var edge := size.x - tear - 1 if fold_on_right else tear
-			draw_rect(Rect2(edge, y, 1, 1), BookStyle.SHEET_SHADOW_DEEP)
-		var text_x := size.x - STRIP + 4 if fold_on_right else 4.0
-		draw_string(get_theme_default_font(), Vector2(text_x, 30), hint, HORIZONTAL_ALIGNMENT_LEFT, STRIP - 6, 16, BookStyle.INK_VESPERA)
+## Eine ausgerissene Seite: Nur ein Streifen am Falz ist übrig, darauf ein
+## halbes Wort. Dahinter sieht man die nächste, noch leere Seite.
+func _add_stub(box: Control, hint: String, is_left: bool) -> void:
+	var stub := TextureRect.new()
+	stub.texture = preload("res://assets/ui/grimoire/stub_l.png") if is_left else preload("res://assets/ui/grimoire/stub_r.png")
+	stub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(box, stub, Vector2(266 if is_left else 316, 16))
+	box.get_parent().move_child(stub, 0)
+	var word := BookStyle.label(hint, BookStyle.INK_VESPERA)
+	word.clip_text = true
+	word.size = Vector2(26, 16)
+	place(box, word, Vector2(287 if is_left else 319, 120))
 
 
 ## Mondsichel vor Traum-Einträgen.

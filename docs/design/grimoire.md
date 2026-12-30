@@ -177,7 +177,7 @@ Behalten aus dem alten Buch:
 
 ### Hexenstärke
 - ✅ **Summe aller Disziplin-Stufen.** Bringt mehr maximale Hexenkraft und ist Bedingung für große Dinge (z. B. „Dieses Blütenherz verlangt Hexenstärke 15“).
-- ✅ Wird auf dem Innendeckel als **gezeichnete Hand mit dunkler werdenden Fingerspitzen** gezeigt (5 Stufen).
+- Wird auf dem Innendeckel als Symbol mit **6 Stufen** gezeigt: ✅ das Siegel, siehe Abschnitt 5d.
 
 ---
 
@@ -315,9 +315,20 @@ Gebaut (G1–G6), alles mit **Platzhalter-Grafiken aus Code** (Farben aus der Pa
 - **18.10.2026: Die Eule spricht.** E am Eulenbaum im tiefen Wald: einmal pro Nacht ein Rätsel-Hinweis auf die nächste fehlende Tagebuchseite (`PageData.owl_hint_key`). **Ugo tauscht heimlich eine befallene Seite** (3 Sumpflicht + 2 Hexenschlamm, neuer Belohnungstyp `PAGE`), wiederherstellen am Lesepult mit 2 Sumpflicht und 1 Blutrose. Journal jetzt 5 Seiten: Höhle, Seite 1, Hexenring, Blütenherz, Sumpf.
 - **Noch offen:** Umblätter-Animation, Tintenklecks, Ranken-Welken als Animation, Pin im HUD, Bonding (Disziplin ohne Daten, hängt an der Katze), Warding Stufe 10 (❓ nach Kampf-Prototyp), Inhalt der ca. 12 Seiten (Frage 4). Werte (Erfahrungskurve, Belohnungen) sind erste Vorschläge zum Austarieren.
 
+## 5d. Umsetzungsstand (30.12.2026)
+
+Abschnitt 5c ist gebaut, mit Grafiken aus `docs/art/baumstil/` (Tabelle in `docs/ASSETS.md`). Einband: Nachtblau und Gold mit Magenta-Stein (✅ Robin, 30.12.).
+
+- **Vollbild-Buch** mit Umblätter-Animation, Lesezeichen mit Icons, Seitenblock in 3 Dicken.
+- **Eigene Doppelseite pro Eintrag** in Rezepte, Digitalis, Leute, Herbarium, Bestiarium: links die gemalte Tafel, rechts der Text. Unentdecktes ist schraffiert statt „?“. Gemeinsame Basis: `SpreadEntries` (`spread_entries.gd`), Bilder über `BookPlate`.
+- **Skilltree** (`SkillTree` in `skill_tree.gd`, `spread_discipline.gd`): Stufen 1–10 wachsen als Ranke, Pfade zweigen auf Stufe 5 und 10 ab. Zustände: gesperrt, als Nächstes, erreicht, Geschenk, offen, gewählt, verwelkt, versiegelt. Regeln, Werte und Pfadwechsel sind unverändert.
+- **Pfade ohne Wirkung** sind im Buch gekennzeichnet (`DORMANT_STATS`, `PARTIAL_STATS`). Wenn ein Pfad eine Wirkung bekommt, seinen Wert dort austragen.
+- **Bedienung:** A/D blättern, W/S Kapitel, Pfeile wählen, E bestätigt, Esc bricht erst eine Rückfrage ab und schließt dann. Alles geht auch mit der Maus.
+- ✅ **Symbol der Hexenstärke: das Siegel** (Robin, 30.12.), eine Himmelsscheibe wie auf dem Einband. Sechs Stufen: stumpf → der Stein erwacht → Runen und acht Spitzen → Magie dringt in die Scheibe → Umlaufringe, Mondsicheln und Lichthof → alles glüht. Ab Stufe 4 bewegt es sich. `SpreadCover.SEAL_STEPS` = 0, 5, 12, 20, 30, 40; 40 ist mit vier Disziplinen das Maximum. Die Hand ist verworfen.
+
 ## 5c. Überarbeitung 09.10.2026 (Grafiken und Aufbau)
 
-Gilt vor Abschnitt 1 und 4, wo sie sich widersprechen. Die Grafiken entstehen per Generator (`docs/art/ui_generator/grimoire_*.py`); Robin sammelt sie und gibt sie Claude Code zum Einbauen.
+Gilt vor Abschnitt 1 und 4, wo sie sich widersprechen. **Gebaut am 30.12., siehe 5d.**
 
 ### Vollbild
 - ✅ Das Buch bedeckt **den ganzen Bildschirm** wie ein Menü. Maße (1×, 640×360):
@@ -335,9 +346,9 @@ Gilt vor Abschnitt 1 und 4, wo sie sich widersprechen. Die Grafiken entstehen pe
 - ✅ **Leseband** aus Magenta-Seide (Farbe der Spielerin) hängt unten aus dem Buch.
 
 ### Hand (Hexenstärke)
-- ✅ **Grafik zeichnet Robin selbst.**
+- ❌ Verworfen (30.12.), stattdessen das Siegel, siehe 5d.
 - ✅ **6 Stufen** statt 5: Nägel → erstes Glied → zwei Glieder → ganze Finger schwarz → Dunkelheit frisst sich in die Handfläche → ganze Hand schwarz mit **leuchtenden Magenta-Adern** und glühenden Fingerspitzen. Goldring, Goldpunkte an den Knöcheln, Armreif, Ärmel der Robe.
-- `SpreadCover.HAND_STEPS` braucht dafür einen sechsten Wert (🔮 Vorschlag: `[0, 5, 12, 20, 30, 45]`).
+
 
 ### Eine Doppelseite pro Eintrag
 - ✅ (Wunsch Robin) Nicht mehr ein Kapitel = eine Doppelseite, sondern **jeder Eintrag bekommt eine eigene Doppelseite** mit Bild und Infos: jedes Rezept, jede Zutat und Pflanze, jeder Gegner, jede Person, jede Digitalis-Form.
@@ -401,7 +412,7 @@ Gilt vor Abschnitt 1 und 4, wo sie sich widersprechen. Die Grafiken entstehen pe
 - Ranken-Überwucherung (Lesezeichen und ganze Seite)
 - Fingerhut-Verzierung
 - ausgerissener Stummel (Journal)
-- Hand mit 6 Stufen bis zu leuchtenden Magenta-Adern (✅ Robin zeichnet selbst)
+- Symbol der Hexenstärke mit 6 Stufen (Siegel gebaut, siehe 5d)
 - Lesepult mit Buch: weitere Stufe(n), weniger überwuchert
 - Animations-Frames: Umblättern (3–4), Ranken welken (ca. 6), Tintenklecks, Glimmen
 

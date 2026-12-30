@@ -58,6 +58,7 @@ const FADE_TIME := 0.8
 var _open := false
 var _message_wait := 0.0
 var _shape: CollisionShape2D
+var _interactable: Interactable
 var _fade_tween: Tween
 
 
@@ -167,6 +168,9 @@ func _apply(open: bool, instant: bool) -> void:
 	var was_open := _open
 	_open = open
 	_shape.set_deferred("disabled", open)
+	# Offen gibt es nichts mehr anzusehen: Sonst rahmt der Hinweis den ganzen Mondsteg ein.
+	if _interactable:
+		_interactable.set_deferred("monitorable", not open)
 	var closed_node := get_node_or_null("Closed") as CanvasItem
 	var open_node := get_node_or_null("Open") as CanvasItem
 	if instant or open == was_open:
@@ -221,14 +225,14 @@ func _add_sensor() -> void:
 
 
 func _add_interactable() -> void:
-	var interactable := Interactable.new()
+	_interactable = Interactable.new()
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = size + Vector2(16, 16)
 	shape.shape = rect
-	interactable.add_child(shape)
-	interactable.interacted.connect(_on_interacted)
-	add_child(interactable)
+	_interactable.add_child(shape)
+	_interactable.interacted.connect(_on_interacted)
+	add_child(_interactable)
 
 
 func _on_body_touched(body: Node2D) -> void:

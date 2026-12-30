@@ -10,6 +10,9 @@ size = Vector2(12, 6)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
 size = Vector2(24, 44)
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_glow"]
+light_mode = 1
+
 [node name="Npc" type="CharacterBody2D"]
 motion_mode = 1
 collision_mask = 9
@@ -23,36 +26,12 @@ texture = ExtResource("3_shadow")
 
 [node name="Figure" type="Node2D" parent="."]
 
-[node name="Outline" type="ColorRect" parent="Figure"]
-offset_left = -7.0
-offset_top = -50.0
-offset_right = 7.0
-mouse_filter = 2
-color = Color(0.168627, 0.0862745, 0.2, 1)
+[node name="Sprite" type="Sprite2D" parent="Figure"]
+offset = Vector2(0, -30)
 
-[node name="Coat" type="ColorRect" parent="Figure"]
-offset_left = -6.0
-offset_top = -40.0
-offset_right = 6.0
-offset_bottom = -1.0
-mouse_filter = 2
-color = Color(0.352941, 0.247059, 0.388235, 1)
-
-[node name="Face" type="ColorRect" parent="Figure"]
-offset_left = -3.0
-offset_top = -46.0
-offset_right = 3.0
-offset_bottom = -41.0
-mouse_filter = 2
-color = Color(0.72549, 0.545098, 0.431373, 1)
-
-[node name="Brim" type="ColorRect" parent="Figure"]
-offset_left = -8.0
-offset_top = -48.0
-offset_right = 8.0
-offset_bottom = -46.0
-mouse_filter = 2
-color = Color(0.168627, 0.0862745, 0.2, 1)
+[node name="Glow" type="Sprite2D" parent="Figure"]
+material = SubResource("CanvasItemMaterial_glow")
+offset = Vector2(0, -30)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)

@@ -73,6 +73,8 @@ var rustle_when_near := false
 var sprite: AnimatedSprite2D
 var glow_sprite: AnimatedSprite2D
 var _player_was_near := false
+# Bild|Anzahl|Tempo -> fertige SpriteFrames, siehe _cached_frames().
+static var _frames_cache: Dictionary[String, SpriteFrames] = {}
 
 
 func _ready() -> void:
@@ -142,7 +144,7 @@ func _foot_shift_x() -> float:
 
 func _add_sprite(strip: Texture2D, unshaded: bool) -> AnimatedSprite2D:
 	var animated := AnimatedSprite2D.new()
-	animated.sprite_frames = strip_frames(strip, frame_count, fps)
+	animated.sprite_frames = _cached_frames(strip)
 	var height := strip.get_height()
 	animated.offset = Vector2(-_foot_shift_x(), (height / 2.0 if hang else -height / 2.0) + foot_offset.y)
 	animated.flip_h = flip
@@ -165,6 +167,15 @@ func _add_sprite(strip: Texture2D, unshaded: bool) -> AnimatedSprite2D:
 		if fps > 0.0:
 			animated.play()
 	return animated
+
+
+## Gleiche Bäume teilen sich ihre SpriteFrames: In der Oberwelt stehen
+## Hunderte davon, jeder mit eigenen Bildern wäre beim Aufbauen zu langsam.
+func _cached_frames(strip: Texture2D) -> SpriteFrames:
+	var key := "%s|%d|%s" % [strip.resource_path, frame_count, fps]
+	if strip.resource_path == "" or not _frames_cache.has(key):
+		_frames_cache[key] = strip_frames(strip, frame_count, fps)
+	return _frames_cache[key]
 
 
 func _add_shadow() -> void:

@@ -67,6 +67,6 @@ def put(img,rows,pal,ox,oy):
         for i,ch in enumerate(r):
             if ch in pal: img[oy+j,ox+i]=(*hx(pal[ch])[0],255)
 PAL={'0':'0e0a14','1':'181224','2':'2b1633','a':'3c1e22','b':'58302c','c':'5f3029','d':'74402f','e':'8c5238','f':'a86c48','L':'962c48','l':'c0284c',
- 'g':'6e4628','o':'9c6834','G':'d9a441','Y':'f4cc78','W':'fff6dc','m':'c2307a','M':'e458b1','P':'ffd2ec','v':'5c1e4e','V':'9a3cc8'}
+ 'g':'6e4628','o':'9c6834','G':'d9a441','Y':'f4cc78','W':'fff6dc','m':'c2307a','M':'e458b1','P':'ffd2ec','v':'5c1e4e','V':'9a3cc8','n':'84245e','h':'3a1a24'}
 def show(img,name,k=12,bg=(38,46,44)):
     im=Image.fromarray(img,'RGBA'); b=Image.new('RGBA',im.size,(*bg,255)); b.alpha_composite(im); b.resize((im.width*k,im.height*k),0).save(name)

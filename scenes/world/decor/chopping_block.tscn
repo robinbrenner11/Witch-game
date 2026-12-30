@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/decor.gd" id="1_decor"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/chopping_block.png" id="2_tex"]
+
+[node name="ChoppingBlock" type="Node2D"]
+script = ExtResource("1_decor")
+texture = ExtResource("2_tex")
+collision_size = Vector2(20, 8)

@@ -1,3 +1,4 @@
+class_name InteractionHint
 extends Node2D
 
 ## Goldene Eckklammern um das, womit E gerade interagieren würde (bei einem
@@ -30,7 +31,13 @@ const PROMPT_GAP := 3
 # nicht hart aufblitzt.
 const FADE_IN := 0.12
 
+# Bei diesen Tätigkeiten benutzt E das Item in der Hand. Dann steht sein Bild
+# neben dem Text: Womit? Welche Taste? Was passiert?
+const WITH_ITEM: Array[String] = ["PROMPT_PLANT", "PROMPT_POUR", "PROMPT_TOSS"]
+const ICON_SIZE := 16
+
 var _rect := Rect2()
+var _icon: Texture2D
 var _time := 0.0
 # Worauf der Hinweis gerade zeigt (ein Interactable oder eine Beet-Zelle).
 # Wechselt es, blendet die Plakette neu ein.
@@ -61,7 +68,7 @@ func _process(delta: float) -> void:
 	var key_action := "interact"
 	if target:
 		target_id = target
-		rect = _target_rect(target)
+		rect = target_rect(target)
 		# Jeden Frame neu, weil der Text vom Zustand abhängt (Item in der
 		# Hand, Pflanze reif geworden …).
 		prompt_key = target.prompt_key()
@@ -84,6 +91,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_prompt_alpha = minf(_prompt_alpha + delta / FADE_IN, 1.0)
 	_prompt = tr(prompt_key) if prompt_key != "" else ""
+	_icon = Inventory.icon_for(Inventory.selected_item_id()) if prompt_key in WITH_ITEM else null
 	# Ein Pixel Atmen: Die Klammern gehen langsam etwas auseinander.
 	var grow := 1.0 if sin(_time * 4.0) > 0.0 else 0.0
 	_rect = rect.grow(grow)
@@ -125,7 +133,8 @@ func _draw() -> void:
 func _draw_prompt() -> void:
 	var key_width := FONT.get_string_size(_key, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var text_width := FONT.get_string_size(_prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var size := Vector2(PADDING + key_width + KEY_GAP + text_width + PADDING, PLATE_HEIGHT)
+	var icon_width := ICON_SIZE + 2 if _icon else 0
+	var size := Vector2(PADDING + key_width + KEY_GAP + text_width + icon_width + PADDING, PLATE_HEIGHT)
 	var origin := Vector2(roundf(_rect.get_center().x - size.x / 2.0), _rect.position.y - PROMPT_GAP - size.y)
 	if origin.y < _view_top() + 2:
 		origin.y = _rect.end.y + PROMPT_GAP
@@ -140,6 +149,9 @@ func _draw_prompt() -> void:
 	var baseline := origin.y + BASELINE
 	draw_string(FONT, Vector2(origin.x + PADDING, baseline), _key, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(COLOR, alpha))
 	draw_string(FONT, Vector2(origin.x + PADDING + key_width + KEY_GAP, baseline), _prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(TEXT_COLOR, alpha))
+	if _icon:
+		var icon_at := Vector2(origin.x + PADDING + key_width + KEY_GAP + text_width + 2, origin.y - 2)
+		draw_texture_rect(_icon, Rect2(icon_at, Vector2.ONE * ICON_SIZE), false, Color(1, 1, 1, alpha))
 
 
 ## Oberkante des sichtbaren Bildausschnitts in Weltkoordinaten.
@@ -149,7 +161,7 @@ func _view_top() -> float:
 
 ## Rechteck der ersten rechteckigen Kollisionsform des Interactables, in
 ## ganzen Welt-Pixeln.
-func _target_rect(target: Interactable) -> Rect2:
+static func target_rect(target: Interactable) -> Rect2:
 	for child in target.get_children():
 		if child is CollisionShape2D and child.shape is RectangleShape2D:
 			var size: Vector2 = child.shape.size
