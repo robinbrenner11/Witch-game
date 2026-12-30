@@ -62,6 +62,68 @@ func test_every_path_is_walkable() -> void:
 	await tree.process_frame
 
 
+## Nichts steht auf Weg, Treppe, Brücke, Steg oder Beet, und nichts steckt in
+## etwas anderem. Die gesperrten Flächen kommen aus tools/oberwelt/setzen.py.
+func test_scenery_keeps_paths_and_beds_free() -> void:
+	var data: ScatterData = load("res://data/world/oberwelt_scatter.tres")
+	var free := Image.load_from_file(ProjectSettings.globalize_path("res://tools/oberwelt/daten/freiflaechen.png"))
+	check(free != null and free.get_width() == 1152, "Karte der freien Flächen ist da")
+	var on_path: Array[String] = []
+	var inside: Array[String] = []
+	var solid: Array[Rect2] = []
+	var names: Array[String] = []
+	for i in data.positions.size():
+		var kind := data.scenes[data.kinds[i]].resource_path.get_file().get_basename()
+		if kind.begins_with("grass"):
+			continue  # Einzige Ausnahme: Halme dürfen in den Weg hineinwachsen.
+		var foot := _foot(data.scenes[data.kinds[i]], data.positions[i])
+		if _covers(free, foot):
+			on_path.append("%s %s" % [kind, data.positions[i]])
+		for j in solid.size():
+			if solid[j].intersects(foot):
+				inside.append("%s in %s %s" % [kind, names[j], data.positions[i]])
+		solid.append(foot)
+		names.append(kind)
+	check(on_path.is_empty(), "auf Weg, Treppe, Zaun oder Beet: %s" % [on_path.slice(0, 5)])
+	check(inside.is_empty(), "stecken ineinander: %s" % [inside.slice(0, 5)])
+
+
+# Standfläche: Kollision, sonst die sichtbare Breite der untersten Zeilen.
+var _widths: Dictionary[String, Vector2] = {}
+
+
+func _foot(scene: PackedScene, at: Vector2) -> Rect2:
+	var path := scene.resource_path
+	if not _widths.has(path):
+		var decor: Decor = scene.instantiate()
+		var size := decor.collision_size
+		if size == Vector2.ZERO:
+			var picture := decor.texture.get_image()
+			if picture.is_compressed():
+				picture.decompress()
+			var frame := picture.get_width() / decor.frame_count
+			var left := frame
+			var right := 0
+			for x in frame:
+				for y in range(picture.get_height() - 7, picture.get_height()):
+					if picture.get_pixel(x, y).a > 0.2:
+						left = mini(left, x)
+						right = maxi(right, x)
+			size = Vector2(maxi(right - left, 4), 5)
+		_widths[path] = size
+		decor.free()
+	var size := _widths[path]
+	return Rect2(at - Vector2(size.x / 2.0, size.y), size)
+
+
+func _covers(free: Image, foot: Rect2) -> bool:
+	for x in range(int(foot.position.x / 2.0), int(foot.end.x / 2.0) + 1):
+		for y in range(int(foot.position.y / 2.0), int(foot.end.y / 2.0)):
+			if x >= 0 and y >= 0 and x < free.get_width() and y < free.get_height() and free.get_pixel(x, y).r > 0.4:
+				return true
+	return false
+
+
 func _flood(level: Level, start: Vector2) -> Dictionary[Vector2i, bool]:
 	var space := level.get_world_2d().direct_space_state
 	var shape := RectangleShape2D.new()

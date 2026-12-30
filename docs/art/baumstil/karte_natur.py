@@ -39,8 +39,9 @@ def weide():
 def krone():
     """Laubdach hinter dem Uraltbaum, damit seine Krone wie auf der Karte weit ausladend wirkt."""
     W,H=640,270; g=rng(77); im=Img(W,H); L=[]
-    for i,(P,a,b) in enumerate((([(300,268),(250,220),(170,190),(90,170)],20,5),([(330,268),(390,215),(470,186),(560,168)],20,5),([(290,250),(220,180),(150,130)],14,4),([(345,250),(420,170),(500,120)],14,4),([(200,205),(140,214),(80,226)],8,3),([(440,200),(500,212),(566,220)],8,3))): limb(im,P,a,b,'bark',seed=30+i)
+    for i,(P,a,b) in enumerate((([(300,268),(250,220),(170,190),(90,170)],20,5),([(330,268),(390,215),(470,186),(560,168)],20,5),([(290,250),(220,180),(150,130)],14,4),([(345,250),(420,170),(500,120)],14,4),([(200,205),(160,196),(128,186)],8,3),([(440,200),(486,198),(520,190)],8,3))): limb(im,P,a,b,'bark',seed=30+i)
     for _ in range(64): a=g.random()*2*math.pi; d=math.sqrt(g.random()); x=320+math.cos(a)*d*286; y=112+math.sin(a)*d*82+26*abs((x-320)/300)**2; L.append((x,y,26+g.random()*20,15+g.random()*10))
+    L+=[(78,140,34,18),(112,162,36,19),(150,186,34,17),(196,196,30,15),(442,190,32,16),(500,186,36,18),(548,172,34,17),(586,148,30,17)]
     L=[l for l in L if not(abs(l[0]-320)<60 and l[1]>150)]; L.sort(key=lambda l:l[1]*-1)
     fr,_=foliage(W,H,L,78,r='red',dens=.40,accent=('scharlach',.5,-1),stamps=AH,base=lambda f:im,shade=.02); o=fr[0]
     # dunkler Unterton nach hinten: Farbe leicht Richtung Violett, damit der Baum davor steht

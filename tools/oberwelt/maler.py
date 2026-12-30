@@ -69,6 +69,7 @@ rx,ry,rr,rw=K.RONDELL; cx,cy=P(rx,ry); platten=np.minimum(platten,np.abs(np.hypo
 wn=(fb(13,16)-.5)*13; weg=(wege+wn<0)&land; plt=(platten+(fb(8,17)-.5)*7<0)&land
 wald=np.zeros((H,W),bool)
 for p in K.WALD: wald|=fill(p)
+for lx,ly,lr,_ in K.LICHTUNGEN: wald&=~(np.hypot(xx-P(lx,ly)[0],(yy-P(lx,ly)[1])*1.3)<lr*S+14)
 wald=(sdf(wald)+(fb(34,18)-.5)*46>0)&land; wald&=(wege>10)&(platten>10)
 beet=np.zeros((H,W),bool)
 for c,r,w,hh in K.BEETE: beet[r*32+4:(r+hh)*32-4,c*32+4:(c+w)*32-4]=True
@@ -146,8 +147,9 @@ g=rng(120); wies=land&~wald&~allw&~beet&~st&(fussd>16)&~insel|(insel&land&~st)
 for bx,by,sx,sy in K.BLUMEN+[(570,462,26,8)]:
     for r in ['bone','mag','lila','gold','bone']:
         N_=int(sx*sy*.10); x=P(bx,0)[0]+g.normal(0,sx*S*.5,N_)+0; y=P(0,by)[1]+g.normal(0,sy*S*.5,N_); q=(x>3)&(x<W-3)&(y>3)&(y<H-4); x,y=x[q],y[q]; q=wies[y.astype(int),x.astype(int)]; blume(x[q],y[q],r,r!='gold')
-ys,xs=np.where(wies&(fb(50,121)>.56)); i=g.integers(len(ys),size=1400)
-for j,r in enumerate(['bone','lila','mag','bone']): blume(xs[i[j::4]],ys[i[j::4]],r)
+# Streublumen nur in Flecken, je Fleck eine Farbe; dazwischen bleibt die Wiese ruhig
+fl_=fb(64,121); art_=(nz(210,131)*4).astype(int)%4; ys,xs=np.where(wies&(fl_>.63)&(wege>14)); i=g.integers(len(ys),size=760)
+for j,r in enumerate(['bone','lila','mag','gold']): k=i[art_[ys[i],xs[i]]==j]; blume(xs[k],ys[k],r,r!='gold')
 print('Seerosen')
 LB=Img(W,H)
 for bx,by,sx,sy in K.SEEROSEN:
@@ -229,5 +231,5 @@ plan=Path(__file__).parents[1]/'world_builder'/'plans'/'oberwelt'; plan.mkdir(ex
 json.dump(dict(scene='res://scenes/world/test/oberwelt.tscn',levels=3,default_level=1,default_ground='grass',depth_shade=False),open(plan/'plan.json','w'),indent=1)
 Image.fromarray(C).save(OUT/'oberwelt_boden.png')
 ZW=Path(__file__).parent/'zwischenstand'
-np.savez_compressed(ZW/'masken.npz',land=land,wald=wald,wege=wege,platten=platten,see=see,bach=bach,wand=wand,fuss=fussd<=16,garten=garten,beet=beet,plat=plat,tal=tal,insel=insel,stufen=stufen,block=block,wm=wm,fe=fe,mitte=np.array(mitte),st=st,steg=steg)
+np.savez_compressed(ZW/'masken.npz',land=land,wald=wald,wege=wege,platten=platten,see=see,bach=bach,wand=wand,fuss=fussd<=16,garten=garten,beet=beet,plat=plat,tal=tal,insel=insel,stufen=stufen,block=block,wm=wm,fe=fe,mitte=np.array(mitte),st=st,steg=steg,allw=allw)
 json.dump(dict(size=[W,H],seg=seg),open(DATA/'gelaende.json','w'))
