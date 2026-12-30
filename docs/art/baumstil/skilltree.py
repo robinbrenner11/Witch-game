@@ -49,7 +49,12 @@ def bildmale(b,cx,cy,karte,r,art='hell'):
             elif art=='welk': b.a[y0+j,x0+i]=ramp('grey',.30+v*.10)
             elif art=='halb': b.a[y0+j,x0+i]=ramp(r,v*.66)
             else: b.a[y0+j,x0+i]=ramp(r,v)
-def knoten(b,cx,cy,rad,karte,zustand,r):
+def blass(b,vor,k=.34):
+    t=vor[...,:3].astype(float); b.a[...,:3]=(b.a[...,:3]*(1-k)+t*k).astype(np.uint8)
+def knoten(b,cx,cy,rad,karte,zustand,r,einzeln=True):
+    if zustand=='aus' and einzeln: vor=b.a.copy(); _knoten(b,cx,cy,rad,karte,zustand,r); blass(b,vor); return
+    _knoten(b,cx,cy,rad+(1.5 if zustand=='naechste' else 0),karte,zustand,r)
+def _knoten(b,cx,cy,rad,karte,zustand,r):
     """Zustände: zu, naechste, erreicht, geschenk, waehlbar, gewaehlt, aus"""
     D=np.hypot(b.x+.5-cx,b.y+.5-cy); an=np.arctan2(b.y+.5-cy,b.x+.5-cx); g=rng(int(cx*7+cy))
     if zustand=='gewaehlt':                                     # aufgeblüht
@@ -63,6 +68,9 @@ def knoten(b,cx,cy,rad,karte,zustand,r):
         n=6; q=np.abs((an-.3+math.pi/n)%(2*math.pi/n)-math.pi/n); m=(D<(rad+5)*(1-.24*(q/(math.pi/n))**2))&(D>rad-2); b.dunkel((edt(~m)<1.01)&~m,(.4,.28,.34)); b.set(m,'seide',.44+.2*(D-rad)/5-.2*q)
     if zustand=='aus':                                          # verwelkt: hängende Blätter
         n=7; q=np.abs((an+math.pi/n)%(2*math.pi/n)-math.pi/n); m=(D<(rad+3+3*np.sin(an))*(1-.4*(q/(math.pi/n))**2))&(D>rad-2); b.dunkel((edt(~m)<1.01)&~m,(.6,.54,.56)); b.set(m,'grey',.74-.2*q+.10*np.clip(-(b.y-cy)/rad,-1,1))
+    if zustand=='geschenk':
+        for rr,k in((rad+9,.26),(rad+6,.42),(rad+4,.72)): m=(D<rr+.9*np.sin(an*12)); t=b.a[m,:3].astype(float); b.a[m,:3]=(t*(1-k)+np.array([255,196,92])*k).astype(np.uint8)
+        b.a[np.abs(D-rad-4)<.75]=(*hx('c07a28'),255); b.a[np.abs(D-rad-3)<.6]=(*hx('fff2cc'),255)
     if zustand=='zu':
         b.dunkel(D<rad,(.93,.89,.86)); w=(fbm(b.w,b.h,7,int(cx))-.5)*1.4; ring=(np.abs(D+w-rad)<.62)&((an*rad/2.6).astype(int)%2==0); b.a[ring]=(*hx('6a5058'),255); bildmale(b,cx,cy,karte,r,'tusche'); return
     m=D<rad; b.dunkel(np.roll(np.roll(D<rad+1.6,2,0),1,1)&~(D<rad+1.6),(.62,.54,.58)); grund=r if zustand!='aus' else 'grey'
@@ -70,12 +78,14 @@ def knoten(b,cx,cy,rad,karte,zustand,r):
     if zustand in('erreicht','geschenk','gewaehlt','waehlbar'):   # Schein um das Sinnbild
         al=karte[0]; n_=al.shape[0]; s=np.zeros((b.h,b.w)); x0,y0=int(cx-n_/2),int(cy-n_/2); s[y0:y0+n_,x0:x0+n_]=al; s=gf(s,1.7); b.set(m&(s>.16),r,.10+.30*s)
     bildmale(b,cx,cy,karte,r,{'aus':'welk','naechste':'halb'}.get(zustand,'hell'))
-    if zustand=='naechste':
-        for i in range(16):
-            a=i*math.pi/8
-            for t in range(2+(i%2)): X,Y=cx+math.cos(a)*(rad+4+t),cy+math.sin(a)*(rad+4+t); b.a[int(Y),int(X)]=(*hx('b47e38'),255)
+    if zustand=='naechste':                                      # eigener Außenring mit vier Spitzen: hier geht es weiter
+        b.a[np.abs(D-rad-4)<.8]=(*ramp(r,.42)[:3],255)
+        for i in range(4):
+            a=i*math.pi/2
+            for t in range(4):
+                for j in range(-(3-t)//2,(3-t)//2+1): X,Y=cx+math.cos(a)*(rad+4+t)-math.sin(a)*j,cy+math.sin(a)*(rad+4+t)+math.cos(a)*j; b.a[int(Y),int(X)]=(*ramp(r,.42)[:3],255)
     if zustand=='geschenk':                                      # kleine Schleife und Funken
-        X,Y=int(cx+rad*.80),int(cy-rad*.86); Z=['.MMM...MMM.','MmmmM.MmmmM','MmmmmGmmmmM','.mmmGGGmmm.','..mmmGmmm..','.mmm.m.mmm.','.mm.....mm.']
+        X,Y=int(cx+rad*.80),int(cy-rad*.86); Z=['.MMM...MMM.','MmmmM.MmmmM','MmmmmGmmmmM','.mmmGGGmmm.','..mmmGmmm..','.mmm.m.mmm.','.mm.....mm.']; b.dunkel(np.hypot((b.x-X)/6.5,(b.y-Y)/4.5)<1,(.45,.30,.38))
         for j,ro in enumerate(Z):
             for i,c in enumerate(ro):
                 if c!='.': b.a[Y-3+j,X-5+i]=ramp('seide',.84) if c=='M' else ramp('messing',.8) if c=='G' else ramp('seide',.56)
@@ -87,7 +97,9 @@ def kurve(P,n=60):
         a,p,q,d=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
         for t in np.linspace(0,1,n//(len(P)-1)+2,endpoint=False): o.append(.5*(2*p+(q-a)*t+(2*a-5*p+4*q-d)*t*t+(3*p-a-3*q+d)*t**3))
     return o+[P[-1]]
-def ranke(b,P,w0,w1,art,seed,blaetter=9,bis=1.,r='leaf'):
+def ranke(b,P,w0,w1,art,seed,*q,**k):
+    _ranke(b,P,w0,w1,art,seed,*q,**k)
+def _ranke(b,P,w0,w1,art,seed,blaetter=9,bis=1.,r='leaf'):
     """Ranke: gewachsen (grün, mit Tuschekante), welk, oder nur vorgezeichnet."""
     K_=kurve(P,120); g=rng(seed); N=len(K_); n=int(N*bis)
     if bis<1 or art=='skizze':
@@ -114,10 +126,15 @@ def baum(b,stufe,wahl,wachstum,geschenke=(),ton='L_herbalism',schwebe=None):
     P=[(X0-6,326),(X0+4,316)]+[(X(l),Y(l)) for l in range(1,10)]+[(X0,Y(9)-15)]
     L5,R5=(66,178),(246,178); oben={'a':[(42,96),(98,84)],'b':[(214,84),(270,96)]}; AST={'a':[(X0-1,206),(128,200),(96,196),L5],'b':[(X0+1,206),(184,200),(216,196),R5]}
     aus='b' if wahl=='a' else 'a' if wahl=='b' else None
-    for s in 'ab':
+    IK=dict(a=('herz','wucherung','hueterin'),b=('wurzel','mondblut','kuppel')); vor=b.a.copy()
+    for s in sorted('ab',key=lambda q:q!=aus):
         mitte=L5 if s=='a' else R5
         for (ox,oy) in oben[s]: ranke(b,[mitte,(mitte[0]+(ox-mitte[0])*.35,146),(ox,oy+22),(ox,oy)],3,2,'welk' if s==aus else 'skizze',int(ox)+3,5)
         ranke(b,AST[s],4.4,3.2,'welk' if s==aus else ('gruen' if wahl==s else ('gruen' if stufe>=5 else 'skizze')),int(mitte[0]),6)
+        if s==aus:
+            knoten(b,*mitte,14.5,ico(IK[s][0],20),'aus',r,False)
+            for (ox,oy),ic in zip(oben[s],IK[s][1:]): knoten(b,ox,oy,13.5,ico(ic,18),'aus',r,False)
+            blass(b,vor)
     ges=len(P)-1; ranke(b,P,8.5,2.6,'gruen',11,24,min(1,(1+stufe+wachstum)/ges+.012))
     for s in(-1,1):                                                # Wurzelfuß
         for k in range(3): ranke(b,[(X0-4+s*2,322),(X0-4+s*(12+k*9),326+k*2),(X0-4+s*(20+k*14),325+k*3)],4-k,1,'gruen',40+k+s,0)
@@ -126,12 +143,12 @@ def baum(b,stufe,wahl,wachstum,geschenke=(),ton='L_herbalism',schwebe=None):
         if l==5: 
             D=np.hypot(b.x+.5-X0,b.y+.5-Y(5)); m=D<6.5; b.relief(m,'bark' if stufe>=5 else 'perg',4,1.1,.5,.9); continue
         z='geschenk' if l in geschenke else 'erreicht' if l<=stufe else 'naechste' if l==stufe+1 else 'zu'; knoten(b,X(l),Y(l),10.5,ka,z,r)
-        t=str(l); s=1 if X(l)>X0 else -1; text(b,int(X(l)+s*19-(breite(t) if s<0 else 0)),int(Y(l)-9),t,'zahl' if l<=stufe else 'sepia')
+        t=str(l); s=1 if X(l)>X0 else -1; text(b,int(X(l)+s*(24 if z in('naechste','geschenk') else 19)-(breite(t) if s<0 else 0)),int(Y(l)-9),t,'zahl' if l<=stufe else 'sepia')
     text(b,X0-breite('5')//2+0,Y(5)-9,'5','f0c870' if stufe>=5 else 'sepia')
     for s,(m,ic,na) in dict(a=(L5,'herz','Wildherz'),b=(R5,'wurzel','Wurzelweise')).items():
-        z='gewaehlt' if wahl==s else 'aus' if wahl else 'waehlbar' if stufe>=5 else 'zu'; knoten(b,*m,14.5,ico(ic,20),z,r); text(b,int(m[0]-breite(na)/2),m[1]+(28 if z!='zu' else 18),na,'spiel' if wahl==s else 'sepia' if wahl else 'text')
+        z='gewaehlt' if wahl==s else 'aus' if wahl else 'waehlbar' if stufe>=5 else 'zu'; z!='aus' and knoten(b,*m,14.5,ico(ic,20),z,r); text(b,int(m[0]-breite(na)/2),m[1]+(28 if z!='zu' else 18),na,'spiel' if wahl==s else 'sepia' if wahl else 'text')
     for s,L in dict(a=('wucherung','hueterin'),b=('mondblut','kuppel')).items():
-        for (ox,oy),ic in zip(oben[s],L): knoten(b,ox,oy,13.5,ico(ic,18),'aus' if s==aus else 'zu',r)
+        for (ox,oy),ic in zip(oben[s],L): s!=aus and knoten(b,ox,oy,13.5,ico(ic,18),'zu',r)
     if schwebe: 
         cx,cy,rr=schwebe; D=np.abs(np.hypot(b.x+.5-cx,b.y+.5-cy)-rr)<.8; b.a[D]=(*hx('c2307a'),255)
 def kopf(b,stufe,xp,bis,von):
@@ -141,8 +158,8 @@ def gewachsen(var):
     text(b,x,26,'Hexenpfad','titel'); t='Stufe 10'; text(b,582-breite(t),26,t,'zahl'); zierlinie(b,x,44,248)
     knoten(b,x+24,78,21,ico('wucherung',28),'zu','L_herbalism'); text(b,x+56,60,'Wucherung','text'); text(b,x+56,76,'wächst aus Wildherz','sepia')
     y=text(b,x,112,'Wachstum breitet sich aus.','text',246); text(b,x,y+3,'+15 %','spiel'); text(b,x+52,y+3,'Extra-Ernte','text'); y+=22; text(b,x,y,'Schließt Samenhüterin aus.','sepia'); y+=15; text(b,x,y,'Noch 4 Stufen.','sepia')
-    y+=24; zierlinie(b,x,y,248); y+=8; text(b,x,y,'Als Nächstes','titel'); t='Stufe 7'; text(b,582-breite(t),y,t,'zahl'); knoten(b,x+13,y+31,11,itemicon('crop_nightshade'),'naechste','L_herbalism'); text(b,x+34,y+23,'3× Nachtschattensamen','text')
-    y+=52; zierlinie(b,x,y,248); y+=8; text(b,x,y,'Geschenk wartet','titel'); t='Stufe 4'; text(b,582-breite(t),y,t,'zahl'); knoten(b,x+13,y+32,11,itemicon('crop_blood_rose'),'geschenk','L_herbalism'); text(b,x+34,y+24,'3× Blutrosensamen','text'); knopf(b,x+182,y+42,'Nehmen')
+    y+=24; zierlinie(b,x,y,248); y+=8; text(b,x,y,'Als Nächstes','titel'); t='Stufe 7'; text(b,582-breite(t),y,t,'zahl'); knoten(b,x+17,y+35,11,itemicon('crop_nightshade'),'naechste','L_herbalism'); text(b,x+42,y+27,'3× Nachtschattensamen','text')
+    y+=57; zierlinie(b,x,y,248); y+=8; text(b,x,y,'Geschenk wartet','titel'); t='Stufe 4'; text(b,582-breite(t),y,t,'zahl'); knoten(b,x+17,y+35,11,itemicon('crop_blood_rose'),'geschenk','L_herbalism'); text(b,x+42,y+27,'3× Blutrosensamen','text'); knopf(b,x+182,y+45,'Nehmen')
     return b
 def wahlmoment(var):
     b=buch(var,'herbalism'); kopf(b,5,512,620,500); baum(b,5,None,.1,(),schwebe=(66,178,22)); x=334
@@ -153,7 +170,7 @@ def wahlmoment(var):
     y+=26; zierlinie(b,x,y,248); y+=8; knoten(b,x+16,y+18,11.5,ico('wurzel'),'aus','L_herbalism'); text(b,x+40,y+2,'Wurzelweise verwelkt.','text'); text(b,x+40,y+17,'Ändern kostet am Lesepult.','sepia')
     y+=46; w=knopf(b,x+30,y,'Wirklich wählen?'); text(b,x+30+w+10,y+2,'Esc','sepia'); return b
 if __name__=='__main__':
-    Z=Path(sys.argv[1]); gewachsen('bordeaux').pil().save(Z/'baum_gewachsen.png'); wahlmoment('nacht').pil().save(Z/'baum_wahl.png')
+    Z=Path(sys.argv[1]); gewachsen('nacht').pil().save(Z/'baum_gewachsen.png'); wahlmoment('nacht').pil().save(Z/'baum_wahl.png')
     b=Bild(640,118); b.a[:]=(*hx('e6d6b8'),255); R_='L_herbalism'
     for i,(z,t) in enumerate((('zu','gesperrt'),('naechste','nächste'),('erreicht','erreicht'),('geschenk','Geschenk'),('waehlbar','wählbar'),('gewaehlt','gewählt'),('aus','verwelkt'))): cx=46+i*91; knoten(b,cx,34,14.5 if i>3 else 11,ico('herz',20) if i>3 else ico('ernte'),z,R_); text(b,cx-breite(t)//2,62,t,'text')
     b.pil().crop((0,0,640,84)).save(Z/'zustaende.png')

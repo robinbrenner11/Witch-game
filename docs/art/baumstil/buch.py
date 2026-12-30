@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf
 R['perg']=h('4a3230 6e5244 92745a b0947a c8b08e dac6a4 e6d6b8 efe4cc'); R['bord']=h('14080e 260c18 3c1022 54142c 6e1830 8a2440 a83a52 c85c6a')
 R['nacht']=h('0b0914 14102a 1e1838 2a2148 382c5c 4a3a74 62508e 8270ac'); R['auber']=h('0e0812 1a0e20 28142e 381c3e 4a2650 603464 7c4a7e 9e6a9c'); R['seide']=h('240c20 4a1434 701c48 962860 c2307a dc549c f08cc0 ffc8e4')
 R['messing']=h('1c1014 38201e 5e3a24 8a5a2c b47e38 d9a441 f0c870 fff2cc')
-INK=dict(text='2b1633',vesp='360e24',titel='6e1830',sepia='4e3446',spiel='8a1c55',zahl='7a4e22'); hx=lambda c:tuple(int(c[i:i+2],16) for i in(0,2,4))
+INK=dict(text='2b1633',vesp='360e24',titel='6e1830',sepia='47291c',spiel='8a1c55',zahl='7a4e22'); hx=lambda c:tuple(int(c[i:i+2],16) for i in(0,2,4))
 RA=lambda r:np.array([c[:3] for c in R[r]],np.uint8)
 def col(r,v): return RA(r)[np.clip((np.asarray(v)*8).astype(int),0,7)]
 VAR={'bordeaux':dict(leder='bord',stein='mag',prägung='messing'),'nacht':dict(leder='nacht',stein='mag',prägung='messing')}
@@ -178,9 +178,14 @@ def rosenbild(b,ox,oy):
     for s in(-1,0,1): blatt(37,93,-1.6+s*.55,13,3,.5)
     a=im.a; al=a[...,3]>0; k=(edt(~al)<1.01)&~al; S=np.roll(np.roll(al,4,0),4,1)&~al&~k                 # Tuschekontur, Schatten auf dem Papier
     hh,w=al.shape; t=b.a[oy:oy+hh,ox:ox+w]; t[S,:3]=(t[S,:3]*[.86,.80,.78]).astype(np.uint8); t[k]=(*hx('360e24'),255); t[al]=a[al]
-def fotoecken(b,x,y,w,hh):
-    for sx,sy,cx,cy in((1,1,x,y),(-1,1,x+w,y),(1,-1,x,y+hh),(-1,-1,x+w,y+hh)):
-        for t in range(13): b.a[cy,cx+sx*t]=(*hx('4e3446'),255); b.a[cy+sy*t,cx]=(*hx('4e3446'),255); (t%3==0) and b.a.__setitem__((cy+sy*(12-t),cx+sx*t),(*hx('92745a'),255))
+def fotoecken(b,x,y,w,hh,g=17):
+    """Herbarbogen: eingelegtes Blatt, das vier geklebte Papierecken halten."""
+    m=(b.x>=x)&(b.x<x+w)&(b.y>=y)&(b.y<y+hh); rau=(fbm(b.w,b.h,5,31)-.5); d=np.minimum(np.minimum(b.x-x,x+w-1-b.x),np.minimum(b.y-y,y+hh-1-b.y)); blatt=m&(d+rau*2.4>0)
+    b.dunkel(np.roll(np.roll(blatt,2,0),2,1)&~blatt,(.80,.74,.70)); t=b.a[blatt,:3].astype(float); b.a[blatt,:3]=(t*.62+np.array([248,238,214])*.38).astype(np.uint8); rand=blatt&(d+rau*2.4<=1); b.dunkel(rand,(.86,.79,.72))
+    for sx,sy,cx,cy in((1,1,x-3,y-3),(-1,1,x+w+2,y-3),(1,-1,x-3,y+hh+2),(-1,-1,x+w+2,y+hh+2)):
+        u,v=(b.x-cx)*sx,(b.y-cy)*sy; e=(u>=0)&(v>=0)&(u+v<g+rau*2.2); b.dunkel(np.roll(np.roll(e,2,0),1,1)&~e,(.74,.66,.64))
+        b.set(e,'perg',.50+.10*(sy>0)+rau*.22-.10*((u+v)>g-4)); b.a[e&((u==0)|(v==0))]=(*hx('6a4630'),255); b.a[e&~(np.roll(e,-sx,1)&np.roll(e,-sy,0))&(u>0)&(v>0)]=(*hx('6a4630'),255)
+        n=e&(np.abs(u+v-(g-5))<1)&((u-v)%4<2)&(u>1)&(v>1); b.a[n]=(*hx('9c6834'),255)
 def eintrag(b):
     """Doppelseite eines Herbarium-Eintrags."""
     text(b,30,26,'Herbarium','sepia'); text(b,30+breite('Herbarium')+6,26,'· Garten','sepia'); t='Blutrose'; text(b,30,42,t,'titel'); zierlinie(b,30,60,258)
@@ -188,14 +193,14 @@ def eintrag(b):
     x=334; text(b,x,26,'Wuchs','titel'); text(b,x+232-breite('3 von 3 bekannt')+12,26,'3 von 3 bekannt','sepia'); zierlinie(b,x,44,248)
     st=Image.open(ASSETS/'plants'/'blood_rose_stages.png').convert('RGBA'); w=st.width//4
     for i in range(4):
-        cx=x+22+i*62; c=st.crop((w*i,0,w*i+w,64)); bb=c.getbbox(); b.kleb(c.crop(bb),cx-(bb[2]-bb[0])//2+4,106-(bb[3]-bb[1]))
-        for k in range(-20,21): (rng(i*50+k+99).random()<.86) and b.a.__setitem__((107+(k%7==0),cx+4+k),(*hx('4e3446'),255))
+        cx=x+22+i*62; c=st.crop((w*i,0,w*i+w,64)); bb=c.getbbox(); b.kleb(c.crop(bb),cx-(bb[2]-bb[0])//2+4,113-(bb[3]-bb[1]))
+        for k in range(-20,21): (rng(i*50+k+99).random()<.86) and b.a.__setitem__((114+(k%7==0),cx+4+k),(*hx('4e3446'),255))
         for k in range(8): 
-            if i<3: b.a[100-abs(4-k)//2*0,cx+34+k-2]=(*hx('92745a'),255)
+            if i<3: b.a[107,cx+34+k-2]=(*hx('92745a'),255)
     for i in range(3):
-        for dx,dy in((0,-2),(1,-1),(2,0),(1,1),(0,2)): b.a[100+dy,x+22+i*62+38+dx+2]=(*hx('92745a'),255)
-    y=text(b,x,120,'Bordeauxrote Blüten mit magentafarbenem Herz.','spiel',244); y=text(b,x,y+4,'Dornig, langsam und stur.','spiel',244); y=text(b,x,y+4,'Richtig gebraut, hält sie die Nacht fest.','spiel',244)
-    y+=10; zierlinie(b,x,y,248); y+=8; text(b,x,y,'Daraus wird','titel'); y+=18
+        for dx,dy in((0,-2),(1,-1),(2,0),(1,1),(0,2)): b.a[107+dy,x+22+i*62+38+dx+2]=(*hx('92745a'),255)
+    y=text(b,x,134,'Bordeauxrote Blüten mit magentafarbenem Herz.','spiel',244); y=text(b,x,y+5,'Dornig, langsam und stur.','spiel',244); y=text(b,x,y+5,'Richtig gebraut, hält sie die Nacht fest.','spiel',244)
+    y+=12; zierlinie(b,x,y,248); y+=9; text(b,x,y,'Daraus wird','titel'); y+=20
     for i,(ic,na) in enumerate((('potion_endless_night','Ewige Nacht'),('seed_blood_rose','Blutrosensamen'))):
         cx,cy=x+13,y+12+i*30; g=np.abs(np.hypot(b.x+.5-cx,b.y+.5-cy)-12.4)<.6; b.a[g]=(*hx('9c6834' if i==0 else '4e3446'),255); b.kleb(Image.open(ASSETS/'items'/(ic+'.png')).convert('RGBA'),cx-8,cy-8); text(b,x+32,cy-8,na,'text')
     text(b,32,316,'59','sepia'); text(b,596-breite('60'),316,'60','sepia')
