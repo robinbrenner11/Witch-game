@@ -117,9 +117,9 @@ put(np.roll(allw,1,0)&~allw&land&~wald,'wiese',v+.16)
 print('Beete')
 for c,r,w,hh in K.BEETE:
     x0,y0,x1,y1=c*32-5,r*32-5,(c+w)*32+5,(r+hh)*32+8; g=rng(c*7+r)          # Holzrahmen AUSSEN um die Kacheln, sonst verdeckt ihn ein gewecktes Beet
-    sy=slice(y0,y1); sx=slice(x0,x1); furche=.47+.16*np.sin((yy[sy,sx]-y0)*2*np.pi/10.7)+.30*(fine[sy,sx]-.5)+.14*(mid[sy,sx]-.5); C[sy,sx]=col('earth',furche)
+    sy=slice(y0,y1); sx=slice(x0,x1); furche=.64+.20*np.sin((yy[sy,sx]-y0)*2*np.pi/10.7)+.30*(fine[sy,sx]-.5)+.14*(mid[sy,sx]-.5); C[sy,sx]=col('earth',furche)
     n=nz(26,40+c,3)[sy,sx]; ww,hw=x1-x0,y1-y0; Y,Xx=np.mgrid[0:hw,0:ww]; B=np.zeros((hw,ww),bool)
-    top=Y<5; bot=Y>=hw-8; le=Xx<5; ri=Xx>=ww-5; B=top|bot|le|ri; vb=.50+.5*(n-.5)-.10*ri+np.where(top,.10-.05*Y,0)+np.where(bot,.16-.07*(Y-hw+8),0); vb=np.where((Xx%37==0)&(top|bot),.12,vb); vb=np.where((bot&(Y==hw-8))|(top&(Y==4))|(le&(Xx==4)),.12,vb)
+    top=Y<5; bot=Y>=hw-8; le=Xx<5; ri=Xx>=ww-5; B=top|bot|le|ri; vb=.60+.5*(n-.5)-.10*ri+np.where(top,.10-.05*Y,0)+np.where(bot,.16-.07*(Y-hw+8),0); vb=np.where((Xx%37==0)&(top|bot),.12,vb); vb=np.where((bot&(Y==hw-8))|(top&(Y==4))|(le&(Xx==4)),.12,vb)
     a=C[sy,sx]; a[B]=col('wood',vb)[B]; C[sy,sx]=a; C[y0+5:y0+9,x0+5:x1-5]=(C[y0+5:y0+9,x0+5:x1-5]*.70).astype(np.uint8); y2=min(y1+5,H); C[y1:y2,x0+2:x1+3]=(C[y1:y2,x0+2:x1+3]*.6).astype(np.uint8)
 print('Klippen')
 def felswand(m,d,hh,seed):

@@ -179,7 +179,7 @@ func _free_cells() -> Array[Vector2i]:
 	# Nicht in den Streifen unter der Hotbar, dort kommt man nicht hin.
 	var bottom := _level.pixel_rect().end.y - _level.hud_margin_bottom
 	var result: Array[Vector2i] = []
-	for cell in _level.ground.get_used_cells():
+	for cell in _cells_in_area():
 		var center := Vector2(cell * Garden.TILE_SIZE) + Vector2(16, 16)
 		if center.y > bottom - 16:
 			continue
@@ -198,6 +198,17 @@ func _free_cells() -> Array[Vector2i]:
 				break
 		if not blocked:
 			result.append(cell)
+	return result
+
+
+## Nur die Kacheln im eigenen Bereich, nicht jedes Mal die ganze Karte.
+func _cells_in_area() -> Array[Vector2i]:
+	if not area.has_area():
+		return _level.ground.get_used_cells()
+	var result: Array[Vector2i] = []
+	for x in range(int(area.position.x) / Garden.TILE_SIZE, ceili(area.end.x / Garden.TILE_SIZE)):
+		for y in range(int(area.position.y) / Garden.TILE_SIZE, ceili(area.end.y / Garden.TILE_SIZE)):
+			result.append(Vector2i(x, y))
 	return result
 
 
