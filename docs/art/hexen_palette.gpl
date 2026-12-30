@@ -313,3 +313,23 @@ Columns: 5
 136 122 106	Verdorrt 6
 164 152 132	Verdorrt 7
 192 182 160	Verdorrt 8
+ 11   9  20	Buch Leder 1
+ 20  16  42	Buch Leder 2
+ 30  24  56	Buch Leder 3
+ 42  33  72	Buch Leder 4
+ 56  44  92	Buch Leder 5
+ 74  58 116	Buch Leder 6
+146 116  90	Buch Papier 1
+176 148 122	Buch Papier 2
+200 176 142	Buch Papier 3
+218 198 164	Buch Papier 4
+230 214 184	Buch Papier 5
+239 228 204	Buch Papier 6
+ 94  58  36	Buch Gold 1
+138  90  44	Buch Gold 2
+180 126  56	Buch Gold 3
+240 200 112	Buch Gold 4
+255 242 204	Buch Gold 5
+112  28  72	Buch Magenta 1
+150  40  96	Buch Magenta 2
+220  84 156	Buch Magenta 3

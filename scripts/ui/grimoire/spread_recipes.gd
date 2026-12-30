@@ -1,20 +1,15 @@
 class_name SpreadRecipes
-extends GrimoireSpread
+extends SpreadEntries
 
-## Kapitel Recipes: links das Raster aller Rezepte mit Filtern, rechts das
-## gewählte Rezept groß. Unbekannte Rezepte zeigen so viele ? wie Zutaten,
-## angedeutete (Gerücht) die bekannten Zutaten. Klick auf eine Zutat springt
-## ins Herbarium. Am Kessel gibt es "Brew this".
+## Kapitel Rezepte: Übersicht mit Filtern, dann jedes Rezept auf seiner
+## eigenen Doppelseite. Angedeutete Rezepte (Gerücht) zeigen die bekannten
+## Zutaten, der Rest bleibt Silhouette. Klick auf eine Zutat springt ins
+## Herbarium. Am Kessel gibt es "Das brauen".
 ## Design: docs/design/grimoire.md, Abschnitt 1 (Recipes).
 
 const FILTERS: Array[String] = ["all", "pour", "drink", "throw", "gift"]
-const COLUMNS := 6
-# So viele Plätze zeigt das Raster mindestens; leere bleiben gepunktet
-# sichtbar und verraten, dass es noch mehr zu entdecken gibt.
-const MIN_SLOTS := 12
 
 var filter := "all"
-var selected: RecipeData
 
 
 static func sorted_recipes() -> Array[RecipeData]:
@@ -57,61 +52,60 @@ static func is_ready(recipe: RecipeData) -> bool:
 	return true
 
 
-func has_new() -> bool:
-	for recipe in sorted_recipes():
-		if state_of(recipe) != BookSlot.State.UNKNOWN and not Grimoire.is_seen(seen_key(recipe)):
-			return true
-	return false
+func entries() -> Array:
+	return sorted_recipes()
 
 
-func build(left: Control, right: Control) -> void:
-	var recipes := sorted_recipes()
-	if selected == null:
-		selected = _first_interesting(recipes)
-	_build_index(left, recipes)
-	_build_detail(right, selected)
-	if selected and state_of(selected) != BookSlot.State.UNKNOWN:
-		Grimoire.mark_seen(seen_key(selected))
+func state_of_entry(recipe: Variant) -> BookSlot.State:
+	return state_of(recipe)
 
 
-## Am liebsten etwas Neues, sonst das erste bekannte Rezept.
-func _first_interesting(recipes: Array[RecipeData]) -> RecipeData:
-	for recipe in recipes:
-		if state_of(recipe) != BookSlot.State.UNKNOWN and not Grimoire.is_seen(seen_key(recipe)):
-			return recipe
-	for recipe in recipes:
-		if state_of(recipe) == BookSlot.State.KNOWN:
-			return recipe
-	return recipes[0] if not recipes.is_empty() else null
+func icon_of(recipe: Variant) -> Texture2D:
+	return Inventory.icon_for(recipe.result_item_id)
 
 
-# --- Linke Seite: Raster -------------------------------------------------------
+func title_of(recipe: Variant) -> String:
+	return Inventory.display_name_for(recipe.result_item_id)
 
-func _build_index(page: Control, recipes: Array[RecipeData]) -> void:
-	var known := recipes.filter(func(r: RecipeData) -> bool: return state_of(r) == BookSlot.State.KNOWN).size()
-	var header := HBoxContainer.new()
-	header.add_child(BookStyle.title(chapter.title_key, BookStyle.INK_VESPERA_TITLE))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
-	header.add_child(BookStyle.label("%d/%d" % [known, recipes.size()], BookStyle.INK_FAINT))
-	var moon := CompletionMoon.new()
-	moon.fraction = float(known) / maxf(recipes.size(), 1)
-	header.add_child(moon)
-	page.add_child(header)
-	page.add_child(BookStyle.rule(text_width))
 
-	# Filter: der gewählte unterstrichen; ohne passende Rezepte blass.
-	# Bricht um, wenn die Namen nicht in eine Zeile passen (Deutsch).
+## Selbst erbraut steht es in der Tinte der Spielerin, gelesen in Vesperas.
+func title_ink(recipe: Variant) -> Color:
+	return BookStyle.INK_PLAYER if Grimoire.learned_by_experiment(recipe) else BookStyle.INK_VESPERA_TITLE
+
+
+func subtitle_of(recipe: Variant) -> String:
+	return "%s · %s" % [tr(chapter.title_key), tr("BOOK_FILTER_" + category_of(recipe).to_upper())] \
+			if state_of(recipe) == BookSlot.State.KNOWN else tr(chapter.title_key)
+
+
+func plate_name(recipe: Variant) -> String:
+	return recipe.result_item_id
+
+
+func seen_key_of(recipe: Variant) -> String:
+	return seen_key(recipe)
+
+
+## Goldener Punkt: alle Zutaten liegen bereit.
+func is_marked(recipe: Variant) -> bool:
+	return is_ready(recipe)
+
+
+func is_dimmed(recipe: Variant) -> bool:
+	return filter != "all" and category_of(recipe) != filter
+
+
+## Filter: der gewählte unterstrichen; ohne passende Rezepte gesperrt.
+func build_tools(page: Control) -> void:
 	var filters := HFlowContainer.new()
 	filters.custom_minimum_size.x = text_width
-	filters.add_theme_constant_override("h_separation", 4)
+	filters.add_theme_constant_override("h_separation", 8)
 	filters.add_theme_constant_override("v_separation", 0)
 	for f in FILTERS:
-		var count := recipes.filter(func(r: RecipeData) -> bool: return f == "all" or category_of(r) == f).size()
-		var color := BookStyle.INK if f == filter else (BookStyle.INK_FAINT if count == 0 else BookStyle.GOLD_DARK)
-		var button := BookStyle.text_button("BOOK_FILTER_" + f.to_upper(), color)
-		button.disabled = count == 0
+		var count := entries().filter(func(r: RecipeData) -> bool: return f == "all" or category_of(r) == f).size()
+		if count == 0:
+			continue
+		var button := BookStyle.text_button("BOOK_FILTER_" + f.to_upper(), BookStyle.INK if f == filter else BookStyle.INK_NUMBER)
 		if f == filter:
 			button.add_child(Underline.new())
 		button.pressed.connect(func() -> void:
@@ -120,44 +114,26 @@ func _build_index(page: Control, recipes: Array[RecipeData]) -> void:
 		filters.add_child(button)
 	page.add_child(filters)
 
-	var grid := GridContainer.new()
-	grid.columns = COLUMNS
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	for i in maxi(MIN_SLOTS, ceili(recipes.size() / float(COLUMNS)) * COLUMNS):
-		var slot := BookSlot.new()
-		if i < recipes.size():
-			var recipe := recipes[i]
-			slot.data = recipe
-			slot.icon = Inventory.icon_for(recipe.result_item_id)
-			slot.state = state_of(recipe)
-			slot.selected = recipe == selected
-			# Goldenes Quadrat: alle Zutaten liegen bereit ("ready to brew").
-			slot.marked = slot.state == BookSlot.State.KNOWN and is_ready(recipe)
-			slot.is_new = slot.state != BookSlot.State.UNKNOWN and not Grimoire.is_seen(seen_key(recipe))
-			if filter != "all" and category_of(recipe) != filter:
-				slot.modulate.a = 0.3
-			slot.chosen.connect(func(s: BookSlot) -> void:
-				selected = s.data
-				book.refresh())
-		grid.add_child(slot)
-	page.add_child(grid)
+
+func activate() -> bool:
+	if current >= 0 and book.opened_from_cauldron:
+		var recipe: RecipeData = entries()[current]
+		if state_of(recipe) == BookSlot.State.KNOWN and is_ready(recipe):
+			book.brew_this(recipe)
+			return true
+	return super()
 
 
-# --- Rechte Seite: Detail ------------------------------------------------------
+# --- Rechte Seite eines Rezepts ------------------------------------------------------
 
-func _build_detail(page: Control, recipe: RecipeData) -> void:
-	if recipe == null:
-		return
+func build_details(page: Control, entry: Variant) -> void:
+	var recipe: RecipeData = entry
 	var state := state_of(recipe)
-	var potion := ItemData.from_id(recipe.result_item_id)
 	if state != BookSlot.State.KNOWN:
-		_build_unknown(page, recipe, state)
+		_build_unknown(page, recipe)
 		return
-	# Selbst erbraut steht es in der Tinte der Spielerin, gelesen in Vesperas.
-	var ink := BookStyle.INK_PLAYER if Grimoire.learned_by_experiment(recipe) else BookStyle.INK_VESPERA_TITLE
-	page.add_child(BookStyle.heading(potion.display_name, ink, text_width))
-
+	var potion := ItemData.from_id(recipe.result_item_id)
+	page.add_child(BookStyle.heading("BOOK_INGREDIENTS", BookStyle.INK_VESPERA_TITLE, text_width))
 	var missing: Array[String] = []
 	var counted: Array[String] = []
 	for item_id in recipe.ingredients:
@@ -170,17 +146,13 @@ func _build_detail(page: Control, recipe: RecipeData) -> void:
 			missing.append(item_id)
 		page.add_child(_ingredient_row(item_id, have, need))
 
-	page.add_child(BookStyle.rule_plain(text_width))
+	page.add_child(BookStyle.rule(text_width))
 	var result := HBoxContainer.new()
-	result.add_child(BookStyle.label("=", BookStyle.INK))
-	result.add_child(BookStyle.icon(potion.icon))
 	var kind: String = {"drink": "BOOK_USE_DRINK_SHORT", "throw": "BOOK_USE_THROW_SHORT"}.get(category_of(recipe), "BOOK_USE_POUR_SHORT")
-	result.add_child(BookStyle.label(kind, BookStyle.INK))
+	result.add_child(BookStyle.label(kind, BookStyle.INK_NUMBER))
 	var count := Brewing.brew_count(recipe.result_item_id)
 	if count > 0:
-		var spacer := Control.new()
-		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		result.add_child(spacer)
+		result.add_child(_spacer())
 		result.add_child(BookStyle.label(tr("BOOK_BREWED") % count, BookStyle.INK_FAINT))
 	result.custom_minimum_size.x = text_width
 	page.add_child(result)
@@ -190,6 +162,7 @@ func _build_detail(page: Control, recipe: RecipeData) -> void:
 	# Merken: das HUD zeigt dann, welche Zutaten noch fehlen.
 	var is_pinned := Brewing.pinned == recipe.result_item_id
 	var pin := BookStyle.text_button("BOOK_UNPIN" if is_pinned else "BOOK_PIN", BookStyle.INK_PLAYER)
+	pin.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	pin.tooltip_text = "BOOK_PIN_TOOLTIP"
 	pin.pressed.connect(func() -> void:
 		Brewing.toggle_pin(recipe.result_item_id)
@@ -207,15 +180,18 @@ func _build_detail(page: Control, recipe: RecipeData) -> void:
 ## Herbarium, wo man erfährt, wo sie wächst.
 func _ingredient_row(item_id: String, have: int, need: int) -> Control:
 	var row := HBoxContainer.new()
-	row.add_child(BookStyle.icon(Inventory.icon_for(item_id)))
-	row.add_child(BookStyle.label(tr("BOOK_NEED") % need, BookStyle.INK_FAINT))
+	var ring := BookSlot.new()
+	ring.icon = Inventory.icon_for(item_id)
+	ring.state = BookSlot.State.KNOWN
+	ring.chosen.connect(func(_s: BookSlot) -> void: book.show_item_entry(item_id))
+	row.add_child(ring)
+	if need > 1:
+		row.add_child(BookStyle.label(tr("BOOK_NEED") % need, BookStyle.INK_NUMBER))
 	var name := BookStyle.text_button(Inventory.display_name_for(item_id), BookStyle.INK)
 	name.tooltip_text = "BOOK_TO_HERBARIUM"
 	name.pressed.connect(func() -> void: book.show_item_entry(item_id))
 	row.add_child(name)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+	row.add_child(_spacer())
 	if have >= need:
 		row.add_child(SpreadDiscipline.Check.new())
 	else:
@@ -224,34 +200,22 @@ func _ingredient_row(item_id: String, have: int, need: int) -> Control:
 	return row
 
 
-func _build_unknown(page: Control, recipe: RecipeData, state: BookSlot.State) -> void:
-	page.add_child(BookStyle.heading("???", BookStyle.INK_FAINT, text_width))
+func _build_unknown(page: Control, recipe: RecipeData) -> void:
+	page.add_child(BookStyle.heading("BOOK_INGREDIENTS", BookStyle.INK_VESPERA_TITLE, text_width))
 	var hinted := Grimoire.hinted_ingredients(recipe.result_item_id)
-	var row := HBoxContainer.new()
 	for item_id in recipe.ingredients:
+		var row := HBoxContainer.new()
+		var ring := BookSlot.new()
+		ring.icon = Inventory.icon_for(item_id)
+		ring.state = BookSlot.State.KNOWN if hinted.has(item_id) else BookSlot.State.UNKNOWN
+		ring.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		row.add_child(ring)
 		if hinted.has(item_id):
-			row.add_child(BookStyle.icon(Inventory.icon_for(item_id)))
+			row.add_child(BookStyle.label(Inventory.display_name_for(item_id), BookStyle.INK_PLAYER))
 		else:
-			row.add_child(BookStyle.icon(BookSlot.UNKNOWN_ICON))
-	page.add_child(row)
-	page.add_child(BookStyle.label("BOOK_UNDISCOVERED", BookStyle.INK_FAINT, text_width))
-	if state == BookSlot.State.HINTED:
-		page.add_child(BookStyle.label("BOOK_RUMOR", BookStyle.INK_PLAYER, text_width))
-
-
-## Vollständigkeit als Mond: Neumond (nichts) bis Vollmond (alles), 8 Stufen.
-class CompletionMoon:
-	extends Control
-
-	var fraction := 0.0
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(13, 11)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var stage := floorf(clampf(fraction, 0.0, 1.0) * 7.0) / 7.0
-		MoonIcon.draw_moon(self, Vector2(1, 0), stage * 0.5, 5, 1, BookStyle.GOLD, BookStyle.SHEET_SHADOW_DEEP)
+			row.add_child(BookStyle.smudge(120, item_id.hash()))
+		page.add_child(row)
+	page.add_child(BookStyle.label("BOOK_RUMOR", BookStyle.INK_PLAYER, text_width))
 
 
 ## Strich unter dem gewählten Filter.

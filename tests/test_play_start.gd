@@ -44,25 +44,21 @@ func test_first_minutes() -> void:
 	var door := main.level.get_node("ToGarden") as Node2D
 	await _walk_to(door.global_position, 6.0, 8.0)
 	await _frames(90)
-	check_eq(String(main.level.name), "Garden", "Durch die Tür im Garten angekommen")
+	check_eq(String(main.level.name), "Overworld", "Durch die Tür in der Oberwelt angekommen")
 
 	# 4. Vor einem freien Stück Gartenerde die Erde wecken und säen.
-	if String(main.level.name) == "Garden":
-		var gate := main.level.get_node("Objects/GateShelter") as Node2D
-		var spots := _free_soil_spots(gate.global_position)
+	if String(main.level.name) == "Overworld":
+		var well := (main.level.get_node("Objects/Well") as Node2D).global_position
+		var spots := _free_soil_spots(well + Vector2(100, 60))
 		check(not spots.is_empty(), "Freie Gartenerde gefunden")
 		if not spots.is_empty():
-			# Durchs Gartentor, wie eine Spielerin auch (der Zaun ist sonst zu).
-			await _walk_to(gate.global_position + Vector2(0, -14), 4.0, 6.0)
-			check(await _walk_to(gate.global_position + Vector2(0, 30), 4.0, 6.0), "Hexe geht durchs Gartentor")
-			# Erst den Weg hinunter, dann seitlich zum Beet: Blumenbänder und
-			# Deko am Rand sind Hindernisse, quer hindurch kommt sie nicht.
-			# Mehrere Kandidaten, falls Deko eine Stelle versperrt.
+			# Den Weg vom Baum hinunter und außen um den Brunnen herum.
+			await _walk_to(well + Vector2(0, -120), 6.0, 8.0)
+			await _walk_to(well + Vector2(64, -60), 6.0, 6.0)
+			check(await _walk_to(well + Vector2(64, 60), 6.0, 8.0), "Hexe geht um den Brunnen in den Garten")
 			var reached := false
 			for candidate: Vector2 in spots.slice(0, 6):
-				var stand := candidate + Vector2(0, 30)
-				await _walk_to(Vector2(gate.global_position.x, stand.y), 4.0, 6.0)
-				if await _walk_to(stand, 4.0, 6.0):
+				if await _walk_to(candidate + Vector2(0, 30), 4.0, 6.0):
 					reached = true
 					break
 			if not reached:

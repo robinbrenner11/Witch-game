@@ -11,7 +11,7 @@ extends Node2D
 
 ## id -> Ort, Name (Text-Schlüssel) und Flag, ab dem der Ring wach ist.
 const NETWORK := {
-	"garden": {"scene": "res://scenes/world/garden.tscn", "name": "RING_GARDEN", "flag": "bloom_heart_1_cleansed"},
+	"garden": {"scene": "res://scenes/world/overworld.tscn", "name": "RING_GARDEN", "flag": "bloom_heart_1_cleansed"},
 	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "RING_FOREST", "flag": "bloom_heart_1_cleansed"},
 }
 const NODE_PREFIX := "WitchRing_"

@@ -9,10 +9,10 @@
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -200.0
-offset_top = 4.0
-offset_right = -8.0
-offset_bottom = 18.0
+offset_left = -208.0
+offset_top = 10.0
+offset_right = -16.0
+offset_bottom = 24.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.917647, 0.87451, 0.796078, 1)

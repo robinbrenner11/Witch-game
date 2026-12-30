@@ -26,6 +26,47 @@ Neu, vorher aus Rechtecken gezeichnet:
 | `items/digitalis/digitalis_sickle.png` | 3 à 44×66 | Sichel-Form: ruhig, Hieb, Ausholen; Fuß (16, 65) |
 | `ui/title_background.png` (+`_glow`) | 640×360 | Titelbild aus den Spielgrafiken |
 
+## Oberwelt – `assets/environment/world/` und neue Bäume (28.12.2026)
+
+Generatoren: `tools/oberwelt/` (Gelände, Bauwerke, Bach) und `docs/art/baumstil/karte_natur.py` (Bäume).
+
+- `oberwelt_boden.png` (2304×2048): gemaltes Gelände, wird nicht von Hand bearbeitet, sondern aus `tools/oberwelt/karte.py` erzeugt
+- `bach.png`: 6 Bilder (3 × 2) à 752×1072, 10 FPS · `zaun.png`: Zaunfelder als Atlas
+- `bruecke_steg`, `bruecke_front`, `steg`, `gewaechshaus`, `brunnen`, `gartenbogen`, `seelaterne` (teils mit `_glow`)
+- `flora/tree_maple`, `tree_maple_dark`, `tree_petrol`, `tree_olive`, `tree_cherry`, `tree_small_red`, `tree_willow_lake`: je 8 Bilder, wie die anderen Bäume; `flora/canopy_back.png`: Laubdach hinter dem Uraltbaum
+
+## Feinschliff (30.12.2026)
+
+Ersetzte Fassungen liegen in `art_src/alt/feinschliff/`. Generatoren in `docs/art/baumstil/`: `feinschliff.py` (Wege, Felsen, Flora, Tränke, Unterschlupf), `kleinkram.py` (Garten-Kleinigkeiten, Mondsteg, Hexenpforte), `ui_familie.py` (Fenster), `buch.py` + `buch_export.py` (Einband), `skilltree.py` + `baum_export.py` (Baum), `tafeln.py` (Bildtafeln), `bewohner.py` (Leute-Tafeln, Skizzen), `siegel.py`.
+
+**Welt**
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `environment/props/` `beehives`, `chopping_block`, `clay_pots`, `fishing_spot`, `garden_tools`, `herb_basket`, `herb_rack`, `log_bench`, `moon_stones`, `potion_crate`, `rowboat`, `signpost`, `wheelbarrow`, `woodpile` | je nach Ding | Kleinigkeiten für Garten und See, Fußpunkt unten Mitte, Szenen in `scenes/world/decor/` |
+| `environment/gates/witch_gate_wall.png`, `witch_gate.png` | 136×92, 2 à 96×88 | Hexenpforte zum Dorf: Mauer und Flügel (zu, offen) |
+| `environment/gates/moon_steps.png` | 306×40 | Trittsteine zur Insel (Vollmond) |
+| `environment/shelter/shelter_surround.png`, `shelter_garland`, `shelter_nightstand` | 700×420, 384×26, 24×34 | Wurzelholz rund um den Raum, Lichterkette, Nachttisch |
+| `effects/mist.png` | – | Nebel über dem See |
+
+**Hexe:** `witch_walk_diag_down/_up`, `witch_float_*` (alle Richtungen) und `witch_idle_diag` im selben Raster wie unten (32×64, Fuß bei y = 63). Schräg links = `flip_h`. Generatoren: `docs/art/character_generator/witch_baumstil/schraeg.py`, `bewegung.py`.
+
+**Fenster:** `ui/panel.png` (`panel_style.tres`) für alle Fenster, `ui/plate.png` (`plate_style.tres`) für kleine Schilder (Uhr, Meldung, Item-Tafel).
+
+**Grimoire – `assets/ui/grimoire/`** (1×, Vollbild 640×360)
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `book_1..3.png` | 640×360 | Einband mit Seiten, Seitenblock in 3 Dicken |
+| `page_turn.png` | 6 à 640×360 (untereinander) | Umblättern |
+| `tabs.png`, `slots.png`, `button.png`, `rule.png` | 150×336, 112×28, 96×19, 258×9 | Lesezeichen (3 Zustände), Plätze, Knopf, Zierlinie |
+| `sheet.png`, `plates/*.png` | 182×236, je 150×206 | Bildrahmen und gemalte Tafeln; unentdeckt per Shader `effects/shaders/hatch.gdshader` schraffiert |
+| `sketch_<kapitel>.png` | 236×92 | Tuschezeichnung unten auf der Übersicht |
+| `tree/*.png` | klein | Knoten, Ranken, Knospen und Blüten des Skilltrees je Disziplin |
+| `sealed_l/r.png`, `stub_l/r.png` | 298×326, 46×318 | versiegelte Seite, ausgerissener Stummel |
+| `seal.png` | 12 × 6 à 164×164 | Siegel der Hexenstärke: Zeile = Stufe, Spalten = Schleife (9 FPS, Stufe 1–3 stehen still). Belegt auf der Seite 120×120, Ringe und Lichthof stehen über |
+| `book_small.png` | 18×20 | Buch im HUD |
+
 ## Hexe – `assets/characters/`
 
 | Datei | Größe | Inhalt |

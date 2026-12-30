@@ -631,7 +631,7 @@ surge_kinds = Array[PackedScene]([ExtResource("k_beetle"), ExtResource("k_beetle
 
 [node name="ToLakewood" parent="." instance=ExtResource("3_exit")]
 position = Vector2(528, 16)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToForest"
 size = Vector2(96, 32)
 spawn_offset = Vector2(0, 52)

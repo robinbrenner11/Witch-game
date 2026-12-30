@@ -17,7 +17,13 @@ const SUN_WAKE_TIME := 20 * 60
 # Testszene für Klippen, Treppen und Wasserfall (F7, nur in Debug-Builds).
 const HEIGHT_TEST := "res://scenes/world/test/height_test.tscn"
 
+# Die Oberwelt ist der größte Ort und grenzt an alle anderen. Sie lädt schon im
+# Hintergrund, während die Hexe im Unterschlupf aufwacht, und bleibt danach im
+# Speicher: Die Baumtür geht dann ohne Wartezeit auf.
+const OVERWORLD := "res://scenes/world/overworld.tscn"
+
 var level: Level
+var _overworld: PackedScene
 var _travelling := false
 
 @onready var player: Player = $Player
@@ -27,10 +33,25 @@ func _ready() -> void:
 	add_to_group("main")
 	(player.get_node("Vitals") as Vitals).died.connect(_on_witch_defeated)
 	_load_level(START_LEVEL)
+	ResourceLoader.load_threaded_request(OVERWORLD)
 	var bed := get_tree().get_first_node_in_group("bed")
 	if bed:
 		player.global_position = bed.wake_spot.global_position
 	player.camera.reset_smoothing()
+
+
+## Beim Beenden mitten im Laden würde Godot sonst über offene Anfragen klagen.
+func _exit_tree() -> void:
+	if _overworld == null and ResourceLoader.load_threaded_get_status(OVERWORLD) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_get(OVERWORLD)
+
+
+func _scene(path: String) -> PackedScene:
+	if path != OVERWORLD:
+		return load(path)
+	if _overworld == null:
+		_overworld = ResourceLoader.load_threaded_get(OVERWORLD)
+	return _overworld
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,7 +87,7 @@ func _load_level(scene_path: String) -> void:
 		player.reparent(self)
 		remove_child(level)
 		level.queue_free()
-	level = load(scene_path).instantiate()
+	level = _scene(scene_path).instantiate()
 	add_child(level)
 	# Ein neuer Ort zählt fürs Grimoire (Wildcraft), aber nur beim ersten Mal viel.
 	Grimoire.report("visit", {"id": level.name})

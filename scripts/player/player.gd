@@ -15,14 +15,24 @@ signal float_changed(floating: bool)
 # Wie weit vor den Füßen nach etwas gesucht wird, womit man interagieren kann.
 @export var interaction_distance: float = 16.0
 
-# Grundversatz des Sprites (Füße auf dem Ursprung, siehe docs/ASSETS.md) und
-# wie viele Pixel sie beim Schweben darüber abhebt.
-const SPRITE_OFFSET_Y := -32
-const FLOAT_HEIGHT := 3
+# Anlaufen und Abbremsen in Pixeln pro Sekunde². Auf vollem Tempo ist sie nach
+# etwa 0,07 Sekunden: spürbar weich, aber ohne Verzögerung beim Lenken.
+const ACCELERATION := 1150.0
+const BRAKING := 1500.0
+# Bleibt sie an einer Ecke oder einem Stamm hängen, rutscht sie bis zu so viele
+# Pixel seitlich daran vorbei.
+const CORNER_REACH := 9
+# Wie viele Pixel Umweg ein Ziel genau hinter ihr wert wäre (mal zwei).
+const LOOK_WEIGHT := 22.0
 
-# Blickrichtung, immer eine der vier Hauptrichtungen. Wird später auch
-# für die Laufanimation gebraucht.
-var facing := Vector2.DOWN
+# Blickrichtung, immer eine der vier Hauptrichtungen. Kampf und Ausgießen
+# benutzen sie als Schlüssel. Die acht Ansichten beim Laufen kennt nur
+# WitchView (look); wer facing setzt, dreht auch die Ansicht.
+var facing := Vector2.DOWN:
+	set(value):
+		facing = value
+		if view:
+			view.look = value
 # Welche Samen die Hexe gerade "in der Hand" hat und per E pflanzt. Ergibt
 # sich aus dem gewählten Hotbar-Platz; null, wenn dort keine Samen liegen.
 var selected_seed: PlantData:
@@ -30,7 +40,6 @@ var selected_seed: PlantData:
 		var item := ItemData.from_id(Inventory.selected_item_id())
 		return item.plant() if item else null
 
-var _float_time := 0.0
 # Digitalis gezogen (Combat setzt das). Dann schaut die Hexe zur Maus statt
 # in Laufrichtung, Shift ist ein Dash statt Schweben, E ruht.
 var combat_mode := false
@@ -52,11 +61,17 @@ var _speed_modifiers: Dictionary = {}
 @onready var float_sparkles: CPUParticles2D = $FloatSparkles
 @onready var pour_magic: PourMagic = $PourMagic
 
+## Ansichten, Abheben und Landen (eigener Node, damit player.gd klein bleibt).
+var view: WitchView
+
 
 func _ready() -> void:
 	# Damit z. B. das Pausemenü die Hexe findet, ohne ihren Pfad zu kennen.
 	add_to_group("player")
 	animated_sprite.animation_finished.connect(_on_animation_finished)
+	view = WitchView.new()
+	view.name = "WitchView"
+	add_child(view)
 	# Die Geräusche der Hexe (Schritte, Schweben, Aktionen) in einem eigenen
 	# Node, damit player.gd klein bleibt. Er wird hier im Code angehängt statt
 	# in player.tscn, weil er nichts zum Einstellen im Editor hat.
@@ -104,28 +119,75 @@ func _physics_process(delta: float) -> void:
 		_dash_time -= delta
 		velocity = _dash_velocity
 		move_and_slide()
+		if _dash_time <= 0.0:
+			velocity = velocity.limit_length(speed * speed_factor())
 		return
 	# get_vector liefert die Richtung schon normalisiert, damit die Hexe
 	# diagonal nicht schneller läuft als gerade.
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var floating := Input.is_action_pressed("float") and direction != Vector2.ZERO and not combat_mode
-	velocity = direction * speed * (float_speed_factor if floating else 1.0) * speed_factor()
+	var top_speed := speed * (float_speed_factor if floating else 1.0) * speed_factor()
+	_accelerate(direction * top_speed, delta)
+	var before := position
 	# move_and_slide rechnet delta selbst ein und berücksichtigt Kollisionen.
 	move_and_slide()
+	if direction != Vector2.ZERO:
+		if position.distance_to(before) < top_speed * delta * 0.2:
+			_slip_past_corner(direction, top_speed * delta)
+		elif get_slide_collision_count() == 0:
+			_keep_diagonal_smooth()
 
 	# Beim Stehenbleiben die letzte Richtung behalten. Im Kampf bestimmt das
 	# Zielen die Blickrichtung (Combat ruft face_towards auf).
 	if direction != Vector2.ZERO and not combat_mode:
-		face_towards(direction)
+		face_towards(view.steady_direction(direction, delta))
+	view.update(delta, floating)
+	_update_float(floating)
 
-	_update_animation(direction != Vector2.ZERO, floating)
-	_update_float(delta, floating)
+
+# Zügig auf Tempo kommen und zügig stehen. Beim Umdrehen fällt das alte Tempo
+# sofort weg, sonst rutscht sie noch ein Stück in die falsche Richtung.
+func _accelerate(target: Vector2, delta: float) -> void:
+	if target != Vector2.ZERO and velocity.dot(target) < 0.0:
+		velocity = Vector2.ZERO
+	var rate := ACCELERATION if target.length() >= velocity.length() else BRAKING
+	velocity = velocity.move_toward(target, rate * maxf(1.0, target.length() / speed) * delta)
 
 
-## Schaut in eine der vier Richtungen, die dieser am nächsten liegt.
+# Läuft sie gerade gegen eine Ecke oder einen Baumstamm, wird sie seitlich
+# daran vorbeigeschoben, wenn dort in Reichweite frei ist. An einer langen
+# Wand ist nirgends frei, dort bleibt sie stehen.
+func _slip_past_corner(direction: Vector2, step: float) -> void:
+	if direction.x != 0.0 and direction.y != 0.0:
+		return
+	var side := direction.orthogonal()
+	for reach in range(2, CORNER_REACH + 1):
+		for sign: float in [1.0, -1.0]:
+			var offset := side * sign * reach
+			if not test_move(global_transform, offset) and not test_move(global_transform.translated(offset), direction * 3.0):
+				move_and_collide(side * sign * minf(reach, step))
+				return
+
+
+# Schräg springen die beiden Achsen sonst zu verschiedenen Zeiten auf den
+# nächsten Pixel, und das Bild zittert treppenförmig. Hier bekommen beide
+# denselben Pixelbruchteil (verschiebt höchstens einmal um einen halben Pixel).
+func _keep_diagonal_smooth() -> void:
+	if absf(absf(velocity.x) - absf(velocity.y)) > 0.5 or is_zero_approx(velocity.x):
+		return
+	var ahead_x := fposmod(position.x * signf(velocity.x), 1.0)
+	var ahead_y := fposmod(position.y * signf(velocity.y), 1.0)
+	position.y += (fposmod(ahead_x - ahead_y + 0.5, 1.0) - 0.5) * signf(velocity.y)
+
+
+## Schaut in diese Richtung: facing in die nächste der vier Hauptrichtungen, die
+## Ansicht in die nächste der acht. Im Kampf zählen nur die vier, weil Stab und
+## Sichel feste Plätze an der Hand haben.
 func face_towards(direction: Vector2) -> void:
+	var look := facing if combat_mode else view.to_eight(direction)
 	facing = _to_four_directions(direction)
-	interaction_area.position = body_shape.position + facing * interaction_distance
+	view.look = facing if combat_mode else look
+	interaction_area.position = body_shape.position + view.look.normalized() * interaction_distance
 
 
 ## Setzt eine Tempo-Bremse (1.0 oder remove_speed_modifier = keine).
@@ -154,7 +216,10 @@ func start_dash(dash_velocity: Vector2, seconds: float) -> void:
 ## Danach geht es von selbst zurück zu idle (siehe _on_animation_finished).
 func play_action(action: String) -> void:
 	_action = action
-	_update_float(0.0, false)
+	velocity = Vector2.ZERO
+	view.ground()
+	_update_float(false)
+	animated_sprite.flip_h = facing == Vector2.LEFT
 	animated_sprite.play(action + "_" + _direction_name())
 
 
@@ -183,27 +248,16 @@ func set_controls_enabled(enabled: bool) -> void:
 	set_process_unhandled_input(enabled)
 	# Nicht in der Luft hängen bleiben, wenn z. B. mitten im Schweben ein
 	# Ortswechsel beginnt.
-	_update_float(0.0, false)
+	velocity = Vector2.ZERO
+	view.ground()
+	_update_float(false)
 	if enabled:
 		# Sonst zeigt sie bis zum ersten Tastendruck noch die alte Animation.
-		_update_animation(false)
+		view.update(0.0, false)
 
 
-# Animationsnamen setzen sich aus Zustand und Richtung zusammen, z. B.
-# "walk_side". Für links gibt es kein eigenes Sheet – die Seitenansicht
-# wird einfach gespiegelt. Beim Schweben bewegen sich die Beine nicht,
-# deshalb dann die Steh-Pose.
-func _update_animation(is_moving: bool, floating: bool = false) -> void:
-	# Eine laufende Aktion nicht überschreiben, z. B. wenn beim Ortswechsel
-	# die Steuerung wieder angeht.
-	if is_busy():
-		return
-	animated_sprite.flip_h = facing == Vector2.LEFT
-	# play() mit der laufenden Animation startet sie nicht neu, daher
-	# darf das jeden Frame aufgerufen werden.
-	animated_sprite.play(("walk_" if is_moving and not floating else "idle_") + _direction_name())
-
-
+# Name der Blickrichtung für Aktionen, z. B. "harvest_side". Für links gibt es
+# kein eigenes Sheet, die Seitenansicht wird gespiegelt.
 func _direction_name() -> String:
 	if facing == Vector2.UP:
 		return "up"
@@ -216,23 +270,17 @@ func _direction_name() -> String:
 func _on_animation_finished() -> void:
 	var finished := _action
 	_action = ""
-	_update_animation(false)
+	view.update(0.0, false)
 	action_finished.emit(finished)
 
 
-## Beim Schweben hebt sie ein paar Pixel ab, wippt sanft und hinterlässt
-## magentafarbene Funken (Magenta = Magie).
-func _update_float(delta: float, floating: bool) -> void:
+## Funken unter dem Saum, solange sie schwebt (Magenta = Magie). Das Abheben
+## selbst zeigt WitchView.
+func _update_float(floating: bool) -> void:
 	float_sparkles.emitting = floating
 	if floating != _floating:
 		_floating = floating
 		float_changed.emit(floating)
-	if floating:
-		_float_time += delta
-		animated_sprite.offset.y = SPRITE_OFFSET_Y - FLOAT_HEIGHT + round(sin(_float_time * 6.0))
-	else:
-		_float_time = 0.0
-		animated_sprite.offset.y = SPRITE_OFFSET_Y
 
 
 # _unhandled_input bekommt nur Eingaben, die nicht schon z. B. von der UI
@@ -248,16 +296,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## Womit E gerade etwas täte. Bei mehreren Zielen in Reichweite gewinnt das,
+## was sie ansieht: Jedes Ziel zählt weiter weg, je mehr es neben ihrem Blick
+## liegt. Steht sie mitten darauf (Beet), zählt nur die Nähe.
 func find_closest_interactable() -> Interactable:
-	var closest: Interactable = null
-	var closest_distance := INF
+	var best: Interactable = null
+	var best_score := INF
+	var feet := body_shape.global_position
+	var look := view.look.normalized()
 	for area in interaction_area.get_overlapping_areas():
-		if area is Interactable:
-			var distance := interaction_area.global_position.distance_to(area.global_position)
-			if distance < closest_distance:
-				closest = area as Interactable
-				closest_distance = distance
-	return closest
+		var target := area as Interactable
+		if target == null:
+			continue
+		var rect := InteractionHint.target_rect(target)
+		var nearest := feet.clamp(rect.position, rect.end)
+		var to_target := rect.get_center() - feet
+		var aside := 0.0
+		if to_target.length() > 6.0:
+			aside = (1.0 - look.dot(to_target.normalized())) * LOOK_WEIGHT
+		var score := feet.distance_to(nearest) + interaction_area.global_position.distance_to(rect.get_center()) * 0.5 + aside
+		if score < best_score:
+			best = target
+			best_score = score
+	return best
 
 
 # Diagonal zählt die stärkere Achse; bei exakt diagonal gewinnt hoch/runter.
