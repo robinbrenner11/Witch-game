@@ -3,13 +3,20 @@ extends TextureRect
 
 ## Ein Zutaten-Feld über dem Kessel. Nimmt Zutaten aus dem Inventar an;
 ## eine Zutat zieht man zurück ins Inventar oder holt sie per Rechtsklick
-## heraus. Was im Kessel liegt, verwaltet das Brau-Fenster.
+## oder Doppelklick heraus. Was im Kessel liegt, verwaltet das Brau-Fenster.
 
 # Welche Zutat im Kessel dieses Feld zeigt. Setzt das Brau-Fenster.
 var index: int = 0
 var window: BrewWindow
+# Welche Zutat hier liegt, für die Tafel unter der Maus ("" = leer).
+var item_id := ""
 
 @onready var icon: TextureRect = $Icon
+
+
+func _ready() -> void:
+	mouse_entered.connect(func() -> void: ItemTip.show_for(self, item_id))
+	mouse_exited.connect(func() -> void: ItemTip.hide_for(self))
 
 
 func show_ingredient(icon_texture: Texture2D) -> void:
@@ -45,5 +52,6 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+	if event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_RIGHT \
+			or (event.double_click and event.button_index == MOUSE_BUTTON_LEFT)):
 		window.return_ingredient(index)

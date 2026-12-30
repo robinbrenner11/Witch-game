@@ -202,6 +202,7 @@ func _apply(data: Dictionary) -> void:
 	DayCycle.load_save_data(data["day_cycle"])
 	Inventory.load_save_data(data["inventory"])
 	Garden.load_save_data(data["garden"])
+	Garden.return_left_over()
 	# Ältere Spielstände haben noch keinen Brau-Teil.
 	Brewing.load_save_data(data.get("brewing", {}))
 	Grimoire.load_save_data(data.get("grimoire", {}))

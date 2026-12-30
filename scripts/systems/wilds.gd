@@ -19,6 +19,7 @@ const MODES: Array[String] = ["steady", "respawn", "chance", "none"]
 # Mehr neue Büschel stauen sich pro Ort nicht an (auch nicht aus einem
 # kaputten Spielstand).
 const MAX_PENDING := 20
+const OLD_PLACES: Array[String] = ["garden/", "lakewood/"]
 
 # Name -> {
 #   "items": {id: {"scene": Pfad, "x": int, "y": int, "state": {}}},
@@ -101,6 +102,9 @@ func load_save_data(data: Dictionary) -> void:
 	_places.clear()
 	for place: Variant in data:
 		if not place is String or not data[place] is Dictionary:
+			continue
+		# Orte, die in der Oberwelt aufgegangen sind: Dort wächst alles neu an.
+		if OLD_PLACES.any(func(start: String) -> bool: return (place as String).begins_with(start)):
 			continue
 		var saved: Dictionary = data[place]
 		var items := {}

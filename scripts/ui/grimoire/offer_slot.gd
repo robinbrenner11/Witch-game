@@ -15,20 +15,19 @@ var _icon: Texture2D
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(BookStyle.SLOT_SIZE, BookStyle.SLOT_SIZE + 12)
+	custom_minimum_size = Vector2(BookStyle.SLOT_SIZE, BookStyle.SLOT_SIZE + 14)
 	_icon = Inventory.icon_for(item_id)
 	tooltip_text = Inventory.display_name_for(item_id)
 
 
 func _draw() -> void:
 	var box := Rect2(0, 0, BookStyle.SLOT_SIZE, BookStyle.SLOT_SIZE)
-	draw_rect(box, BookStyle.SHEET_SHADOW)
-	BookStyle.draw_frame(self, box, BookStyle.GOLD if given >= need else BookStyle.INK_FAINT)
+	draw_texture_rect_region(BookSlot.RINGS, box, Rect2((3 if given >= need else 1) * 28, 0, 28, 28))
 	# Noch nichts da: das verlangte Item nur als blasser Schatten.
-	var tint := Color.WHITE if given > 0 else Color(BookStyle.AUBERGINE, 0.35)
-	draw_texture(_icon, (box.size - Vector2(16, 16)) / 2.0, tint)
+	var tint := Color.WHITE if given > 0 else Color(BookStyle.AUBERGINE, 0.45)
+	draw_texture_rect_region(_icon, Rect2((box.size - Vector2(16, 16)) / 2.0, Vector2(16, 16)), Rect2(0, 0, 16, 16), tint)
 	var color := BookStyle.INK if given >= need else BookStyle.MISSING
-	draw_string(get_theme_default_font(), Vector2(2, box.size.y + 10), "%d/%d" % [given, need],
+	draw_string(get_theme_default_font(), Vector2(4, box.size.y + 11), "%d/%d" % [given, need],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 
 

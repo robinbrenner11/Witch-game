@@ -87,5 +87,12 @@ func _on_float_changed(floating: bool) -> void:
 			_float_player.play()
 		_float_tween.tween_property(_float_player, "volume_db", 0.0, FLOAT_FADE)
 	else:
+		# Die Füße setzen wieder auf.
+		get_tree().create_timer(WitchView.LAND_TIME, false).timeout.connect(_land)
 		_float_tween.tween_property(_float_player, "volume_db", FLOAT_SILENT_DB, FLOAT_FADE)
 		_float_tween.tween_callback(_float_player.stop)
+
+
+func _land() -> void:
+	if not player.view.is_in_air() or player.view.landing():
+		_step()

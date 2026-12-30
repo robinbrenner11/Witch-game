@@ -22,11 +22,7 @@ const ENEMY_LAYER := 4
 const SHIELD_ITEM := "potion_cleansing_mist"
 const PETAL := Color("#C2307A")
 const PETAL_LIGHT := Color("#E458B1")
-const KNOT := Color("#2B1633")
-const KNOT_LIGHT := Color("#4D2A57")
-const OUTLINE := Color("#0E0A14")
 const GOLD := Color("#D9A441")
-const WITHERED := Color("#7C7C68")
 # Bei Neumond (Moon.blight_surges) kommen Telegraphen so viel schneller.
 const SURGE_TELEGRAPH := 0.8
 
@@ -309,27 +305,22 @@ func _wither() -> void:
 	collision_layer = WORLD_LAYER
 
 
-## Wurzelknoten mit Knospe in der Mitte, Licht von oben links. Pro Phase
-## öffnet sich die Knospe weiter. Gereinigt: grau und eingefallen.
+## Bilder aus docs/art/baumstil/kreaturen.py. Knoten: normal, verdorrt, hell
+## (Treffer). Blüte: geschlossen, je Phase zwei Pulsbilder, verdorrt.
+const BODY_SHEET := preload("res://assets/characters/enemies/bloom_heart.png")
+const BLOOM_SHEET := preload("res://assets/characters/enemies/bloom_heart_glow.png")
+const SPIKE := preload("res://assets/characters/enemies/root_spike.png")
+const FRAME := Vector2(88, 72)
+## Fußpunkt im Bild.
+const FRAME_ORIGIN := Vector2(44, 64)
+
+
+## Wurzelknoten, aus dem die Blüte wächst. Gereinigt: grau und eingefallen.
 func _draw() -> void:
-	var cleansed := phase == Phase.CLEANSED
-	var knot := WITHERED.darkened(0.4) if cleansed else KNOT
-	var knot_light := WITHERED if cleansed else KNOT_LIGHT
+	var column := 1 if phase == Phase.CLEANSED else 0
 	if _flash > 0.0:
-		knot = Color("#C6B8BE")
-		knot_light = Color("#EADFCB")
-	# Wurzeln, die in den Boden greifen.
-	for side: float in [-1.0, 1.0]:
-		draw_rect(Rect2(side * 18.0 - (6.0 if side < 0 else 0.0), -6, 6, 4), OUTLINE)
-		draw_rect(Rect2(side * 24.0 - (4.0 if side < 0 else 0.0), -3, 4, 3), OUTLINE)
-		draw_rect(Rect2(side * 18.0 - (5.0 if side < 0 else 0.0), -5, 4, 2), knot)
-	# Der Knoten.
-	draw_rect(Rect2(-18, -30, 36, 28), OUTLINE)
-	draw_rect(Rect2(-16, -32, 32, 32), OUTLINE)
-	draw_rect(Rect2(-16, -30, 32, 28), knot)
-	draw_rect(Rect2(-15, -30, 10, 20), knot_light)
-	draw_rect(Rect2(2, -24, 2, 18), OUTLINE)
-	draw_rect(Rect2(-8, -14, 2, 12), OUTLINE)
+		column = 2
+	draw_texture_rect_region(BODY_SHEET, Rect2(-FRAME_ORIGIN, FRAME), Rect2(Vector2(column, 0) * FRAME, FRAME))
 
 
 ## Knospe, Panzer und Herzschlag leuchten (unbeleuchtete Ebene).
@@ -342,33 +333,22 @@ class Glow:
 		material = CombatFx.unshaded()
 
 	func _draw() -> void:
+		draw_texture_rect_region(BLOOM_SHEET, Rect2(-FRAME_ORIGIN, FRAME), Rect2(Vector2(_column(), 0) * FRAME, FRAME))
+
+	## Geschlossen ist die Knospe ein Panzer, sonst je Phase weiter offen; das
+	## Herz pulsiert.
+	func _column() -> int:
 		if heart.phase == Phase.CLEANSED:
-			draw_rect(Rect2(-4, -38, 8, 6), WITHERED.darkened(0.2))
-			return
-		var pulse := 0.5 + 0.5 * sin(heart._beat * TAU * 0.8)
+			return 7
+		if heart.is_shielded():
+			return 0
 		var open := 0
 		match heart.phase:
 			Phase.SHIELD:
 				open = 1
 			Phase.RAYS:
 				open = 2
-		if heart.is_shielded():
-			# Geschlossen: harte Bordeaux-Blätter mit Goldnaht.
-			draw_rect(Rect2(-9, -46, 18, 18), OUTLINE)
-			draw_rect(Rect2(-8, -45, 16, 16), Color("#6E1830"))
-			draw_rect(Rect2(-1, -45, 2, 16), GOLD)
-			draw_rect(Rect2(-8, -38, 16, 2), GOLD)
-			return
-		# Offene Blätter, je Phase weiter.
-		var spread := 4 + open * 3
-		for side: float in [-1.0, 1.0]:
-			draw_rect(Rect2(side * spread - (6.0 if side < 0 else 0.0), -44 + open, 6, 12), PETAL)
-			draw_rect(Rect2(side * spread - (6.0 if side < 0 else 0.0), -44 + open, 2, 4), PETAL_LIGHT)
-		draw_rect(Rect2(-5, -48, 10, 16), PETAL)
-		draw_rect(Rect2(-4, -47, 3, 5), PETAL_LIGHT)
-		# Herz in der Mitte, pulsiert.
-		var core := GOLD.lerp(Color("#FFB566"), pulse)
-		draw_rect(Rect2(-2, -42 + open, 4, 4 + roundi(pulse * 2.0)), core)
+		return 1 + open * 2 + (1 if sin(heart._beat * TAU * 0.8) > 0.0 else 0)
 
 
 ## Ein Wurzelstoß: Ring am Boden füllt sich, dann stoßen Wurzeln hoch und
@@ -414,8 +394,7 @@ class RootStrike:
 		# Wurzeln: dunkle Spitzen mit Magenta-Rand.
 		for i in 6:
 			var at := Vector2.from_angle(TAU * i / 6.0) * radius * 0.5
-			draw_rect(Rect2(at.x - 1, at.y - 10, 3, 10), OUTLINE)
-			draw_rect(Rect2(at.x, at.y - 9, 1, 8), PETAL_LIGHT)
+			draw_texture(SPIKE, (at - Vector2(6, 19)).round())
 
 
 ## Dornenstrahlen: gepunktete Linien zeigen die Richtungen, dann schießen

@@ -337,44 +337,30 @@ func _petal_colors() -> Gradient:
 	return gradient
 
 
-## Ein Käfer von oben, etwa kniehoch zur Hexe: dunkler Panzer, darauf die
-## Bitterblüte. Blüte und Augen glimmen magenta (eigene, unbeleuchtete
-## Ebene), damit man ihn auch nachts sofort sieht. Gereinigt: grüner Panzer
-## ohne Blüte.
-func _draw() -> void:
-	var cleansed := state == State.CLEANSED
-	var shell := Color("#30624A") if cleansed else Color("#3A1840")
-	var shell_light := Color("#62A06E") if cleansed else Color("#6E2A5E")
-	if horned and not cleansed:
-		# Dornkäfer: Panzer in Bordeaux statt Aubergine.
-		shell = Color("#4D1230")
-		shell_light = Color("#6E1830")
-	var outline := Color("#0E0A14")
-	# Getroffen: Panzer blitzt kurz hell auf (statt eines Kastens darüber).
-	if _flash > 0.0:
-		shell = Color("#C6B8BE")
-		shell_light = Color("#EADFCB")
-	var step := 1.0 if fmod(_walk_time * 10.0, 2.0) < 1.0 else -1.0
-	# Beine, drei je Seite, wackeln beim Laufen gegeneinander.
-	for side: float in [-1.0, 1.0]:
-		for i in 3:
-			var y := -12.0 + i * 4.0 + step * side * (1 if i % 2 == 0 else -1)
-			draw_rect(Rect2(side * 9.0 - (2.0 if side < 0 else 0.0), y, 3, 1), outline)
-	# Panzer mit Kontur, Licht von oben links, Naht in der Mitte.
-	draw_rect(Rect2(-8, -15, 16, 13), outline)
-	draw_rect(Rect2(-7, -16, 14, 15), outline)
-	draw_rect(Rect2(-7, -15, 14, 13), shell)
-	draw_rect(Rect2(-6, -15, 4, 10), shell_light)
-	draw_rect(Rect2(0, -15, 1, 13), outline)
-	# Kopf.
-	draw_rect(Rect2(-4, -19, 8, 4), outline)
-	draw_rect(Rect2(-3, -18, 6, 2), shell)
-	if horned:
-		# Dornkäfer: zwei Hörner, die nach außen gebogen nach oben stehen.
-		for side: float in [-1.0, 1.0]:
-			draw_rect(Rect2(side * 4.0 - (2.0 if side < 0 else 0.0), -22, 2, 3), outline)
-			draw_rect(Rect2(side * 6.0 - (1.0 if side < 0 else 0.0), -24, 1, 3), outline)
+## Bilder aus docs/art/baumstil/kreaturen.py: 4 Laufbilder nebeneinander, die
+## Zeilen sind normal, Dornkäfer, gereinigt und (kurz nach einem Treffer) hell.
+const SHEET := preload("res://assets/characters/enemies/beetle.png")
+const SHEET_GLOW := preload("res://assets/characters/enemies/beetle_glow.png")
+const FRAME := Vector2(28, 34)
+## Fußpunkt im Bild.
+const FRAME_ORIGIN := Vector2(14, 31)
 
+
+func _sheet_region(row: int) -> Rect2:
+	return Rect2(Vector2(int(_walk_time * 10.0) % 4, row) * FRAME, FRAME)
+
+
+## Ein Käfer von oben, etwa kniehoch zur Hexe. Blüte und Augen glimmen magenta
+## (eigene, unbeleuchtete Ebene), damit man ihn auch nachts sofort sieht.
+## Gereinigt: grüner Panzer ohne Blüte.
+func _draw() -> void:
+	var row := 1 if horned else 0
+	if state == State.CLEANSED:
+		row = 2
+	if _flash > 0.0:
+		# Getroffen: Panzer blitzt kurz hell auf (statt eines Kastens darüber).
+		row = 3 if horned else 4
+	draw_texture_rect_region(SHEET, Rect2(-FRAME_ORIGIN, FRAME), _sheet_region(row))
 
 
 ## Blüte und Augen leuchten durch die Nacht (unbeleuchtete Ebene).
@@ -390,20 +376,10 @@ class Glow:
 
 	func _draw() -> void:
 		var cleansed := beetle.state == State.CLEANSED
-		var eye := Color("#EADFCB") if cleansed else Color("#E458B1")
-		draw_rect(Rect2(-3, -18, 1, 1), eye)
-		draw_rect(Rect2(2, -18, 1, 1), eye)
+		var row := 2 if cleansed else (1 if beetle.horned else 0)
+		draw_texture_rect_region(SHEET_GLOW, Rect2(-FRAME_ORIGIN, FRAME), beetle._sheet_region(row))
 		if cleansed:
 			return
-		# Die Bitterblüte: vier Blätter, goldene Mitte.
-		draw_rect(Rect2(-3, -11, 6, 4), Color("#C2307A"))
-		draw_rect(Rect2(-2, -13, 4, 8), Color("#C2307A"))
-		draw_rect(Rect2(-2, -12, 2, 2), Color("#E458B1"))
-		draw_rect(Rect2(-1, -10, 2, 2), Color("#D9A441"))
-		if beetle.horned:
-			# Hornspitzen glimmen wie die Blüte.
-			draw_rect(Rect2(-7, -25, 1, 1), Color("#E458B1"))
-			draw_rect(Rect2(6, -25, 1, 1), Color("#E458B1"))
 		if beetle.state == State.STAGGER and beetle._timer > 0.3:
 			# Wehrlos: drei helle Punkte kreisen über dem Kopf.
 			for i in 3:

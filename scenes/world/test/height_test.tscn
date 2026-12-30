@@ -225,7 +225,7 @@ position = Vector2(1180, 500)
 
 [node name="ToGarden" parent="." unique_id=1717057089 instance=ExtResource("r5")]
 position = Vector2(640, 16)
-target_scene = "res://scenes/world/garden.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToLakewood"
 size = Vector2(96, 32)
 spawn_offset = Vector2(0, 56)

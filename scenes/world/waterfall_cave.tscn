@@ -71,7 +71,7 @@ max_wait = 6.0
 
 [node name="ToOutside" parent="." unique_id=1720679242 instance=ExtResource("r3")]
 position = Vector2(384, 432)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToCave"
 size = Vector2(64, 24)
 spawn_offset = Vector2(0, -52)

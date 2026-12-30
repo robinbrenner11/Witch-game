@@ -238,16 +238,30 @@ func upgrade_chest(extra_slots: int) -> void:
 	changed.emit()
 
 
-## Legt den ganzen Stapel in den anderen Bereich (Tasche ↔ Truhe): erst auf
-## angefangene Stapel desselben Items, dann auf freie Plätze. Gibt false
+## Legt den ganzen Stapel in den anderen Bereich (Tasche ↔ Truhe). Gibt false
 ## zurück, wenn drüben gar kein Platz war.
 func transfer(slot: int) -> bool:
 	var item_id := _slot_items[slot]
 	if item_id == "" or not is_usable_slot(slot):
 		return false
-	var to_chest := not is_chest_slot(slot)
-	var first := CHEST_START if to_chest else 0
-	var last := CHEST_START + chest_capacity if to_chest else SIZE
+	if is_chest_slot(slot):
+		return _shift_stack(slot, 0, SIZE)
+	return _shift_stack(slot, CHEST_START, CHEST_START + chest_capacity)
+
+
+## Dasselbe innerhalb der Tasche: zwischen Hotbar und den übrigen Plätzen.
+func transfer_hotbar(slot: int) -> bool:
+	if is_chest_slot(slot) or _slot_items[slot] == "":
+		return false
+	if slot < HOTBAR_SIZE:
+		return _shift_stack(slot, HOTBAR_SIZE, SIZE)
+	return _shift_stack(slot, 0, HOTBAR_SIZE)
+
+
+# Verteilt einen Stapel auf die Plätze [first, last): erst angefangene Stapel
+# desselben Items, dann freie Plätze. false, wenn dort gar kein Platz war.
+func _shift_stack(slot: int, first: int, last: int) -> bool:
+	var item_id := _slot_items[slot]
 	var stack_size := max_stack(item_id)
 	var moved := false
 	for pass_item in [item_id, ""]:
