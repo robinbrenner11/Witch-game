@@ -16,8 +16,6 @@ const LOST_STACKS := 3
 const SUN_WAKE_TIME := 20 * 60
 # Testszene für Klippen, Treppen und Wasserfall (F7, nur in Debug-Builds).
 const HEIGHT_TEST := "res://scenes/world/test/height_test.tscn"
-# Neue Oberwelt nach Robins großer Karte, noch im Aufbau (F9, nur in Debug-Builds).
-const OVERWORLD_TEST := "res://scenes/world/test/oberwelt.tscn"
 
 var level: Level
 var _travelling := false
@@ -39,8 +37,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	# OS.is_debug_build(): nur im Editor und in Debug-Exporten, wie F1 bis F6.
 	if OS.is_debug_build() and event.is_action_pressed("debug_height_test"):
 		travel(HEIGHT_TEST, "ToGarden")
-	elif OS.is_debug_build() and event.is_action_pressed("debug_overworld"):
-		travel(OVERWORLD_TEST, "ToShelter")
 
 
 ## Wechsel in einen anderen Ort: abblenden, Ort tauschen, Hexe an den

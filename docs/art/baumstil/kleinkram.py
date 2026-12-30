@@ -186,6 +186,78 @@ def bienenkoerbe():
         for x in range(cx-2,cx+3): im.p(x,26,ramp('stroh',.08)); im.p(x,25,ramp('stroh',.08)) if abs(x-cx)<2 else None
     for x,y in((22,6),(40,12),(4,14),(57,8)): im.p(x,y,ramp('gold',.85)); im.p(x+1,y,ramp('gold',.3)); im.p(x,y-1,ramp('bone',.8))
     return im
+def mondsteg():
+    """Trittsteine aus Mondlicht zur Insel, 306x40."""
+    W,H=306,40; im=Img(W,H); g=rng(33); N=11
+    for i in range(N):
+        cx=16+i*(W-32)/(N-1); cy=17+3*math.sin(i*1.1); rx=11.5+g.random()*1.5
+        for y in range(H):
+            for x in range(int(cx-rx)-2,int(cx+rx)+3):
+                e=((x+.5-cx)/rx)**2+((y+.5-cy)/5.4)**2; e2=((x+.5-cx)/rx)**2+((y+.5-cy-2.6)/5.6)**2
+                if e<=1: im.p(x,y,ramp('mond',.92-.30*e-.012*(x-cx)-(.16 if .55<e<.68 else 0)))
+                elif e2<=1: im.p(x,y,ramp('mond',.40))
+                elif y>cy+7 and y<cy+19 and abs(x-cx)<rx*(1-(y-cy-7)/14) and (x*3+y*5)%7<3: im.p(x,y,(*ramp('mond',.62)[:3],int(170-(y-cy)*7)))
+    return im
+def _steine(im,x0,x1,y0,y1,seed,hell,g,groesse=5.5):
+    """Trockenmauer: unregelmäßige Steine (Zellen), Licht von oben links, dunkle Fugen."""
+    P_=[(x0+g.random()*(x1-x0),y0+g.random()*(y1-y0),g.random()) for _ in range(max(3,int((x1-x0)*(y1-y0)/groesse**2*1.25)))]
+    for y in range(y0,y1):
+        for x in range(x0,x1):
+            d=sorted((((x+.5-a)**2+((y+.5-b)*1.25)**2)**.5,a,b,c) for a,b,c in P_); f=d[1][0]-d[0][0] if len(d)>1 else 9; _,a,b,c=d[0]
+            v=hell+(c-.5)*.16-.035*(x-a)-.05*(y-b)+(g.random()-.5)*.05
+            im.p(x,y,ramp('fels',.14 if f<.9 else v-(.12 if f<1.8 and (x>a or y>b) else 0)))
+def pforte():
+    """Hexenpforte von vorn, 136x92, Fuß unten: Trockenmauer, zwei Steinpfeiler, Bogen mit Mond und Magenta-Stein."""
+    W,H=136,92; im=Img(W,H); g=rng(71); yb=H-2; lo,ro=68-19,68+19              # Durchgang 38 px
+    for x0,x1,h0 in((0,lo-14,25),(ro+14,W,27)):                                # Mauer links und rechts, fällt nach außen ab
+        _steine(im,x0,x1,yb-34,yb,x0+5,.46,g)
+        for x in range(x0,x1):
+            t=(x-x0)/(x1-x0); t=t if x0==0 else 1-t; oben=yb-int(h0+4*t+1.5*math.sin(x*.9)+1.2*math.sin(x*.37))
+            im.a[:oben,x]=0
+            for y in range(oben,oben+5): im.p(x,y,ramp('fels',.80-.05*(y-oben)-(.35 if (x*7+x0)%11==0 else 0)))
+            im.p(x,oben+5,ramp('fels',.14)); im.p(x,yb-1,ramp('fels',.08))
+        for _ in range(46): x=x0+g.random()*(x1-x0); blatt(im,x,yb-24+g.random()*(8 if g.random()<.6 else 24),'moss',.36+.36*g.random(),g)
+    for cx in(lo-7,ro+7):
+        _steine(im,cx-7,cx+7,yb-48,yb,cx,.52,g,6.2)
+        for y in range(yb-48,yb): im.p(cx-7,y,ramp('fels',.66)); im.p(cx+6,y,ramp('fels',.18)); im.p(cx+5,y,ramp('fels',.28))
+        for k,(w,v) in enumerate(((6,.92),(8,.82),(9,.70),(9,.56),(9,.40),(8,.16))):
+            for x in range(cx-w,cx+w): im.p(x,yb-53+k,ramp('fels',v-.012*(x-cx+w)))
+        for k,(w,v) in enumerate(((8,.50),(9,.38),(9,.20))):
+            for x in range(cx-w,cx+w): im.p(x,yb-3+k,ramp('fels',v))
+        for _ in range(16): blatt(im,cx-6+g.random()*12,yb-2-abs(g.normal(0,9)),'moss',.36+.34*g.random(),g)
+    for t in np.linspace(math.pi,2*math.pi,220):                              # Bogen aus Schmiedeeisen
+        for r_,v in((26,.60),(25,.36),(21,.42)): im.p(68+math.cos(t)*r_,yb-52+math.sin(t)*r_*.86,ramp('fels',v-.12*math.cos(t)))
+    for t in np.linspace(math.pi*1.08,math.pi*1.92,15):
+        for q in(22,23,24): im.p(68+math.cos(t)*q,yb-52+math.sin(t)*q*.86,ramp('fels',.40))
+    cy=yb-79
+    for y in range(-8,9):
+        for x in range(-8,9):
+            d=math.hypot(x+.5,y+.5); d2=math.hypot(x+.5,y+3.8)
+            if d<=8.2 and d2>6.6: im.p(68+x,cy+y,ramp('gold',.30) if d>7.4 and (x>1 or y>5) else ramp('gold',.86-.035*(x+y)))
+    for y,row in enumerate(('.ab.','abbc','bbcd','.cd.')):
+        for x,c in enumerate(row):
+            if c!='.': im.p(66+x,cy-4+y,ramp('mag',dict(a=.98,b=.78,c=.58,d=.38)[c]))
+    return im
+def pfortenfluegel():
+    """Zwei eiserne Flügel, 4 Bilder zu bis offen, 48x88. Boden in Zeile 56 (GardenGate setzt das Bild 12 px höher)."""
+    F=[]
+    for w,vor in((19,0),(15,3),(9,5),(4,6)):
+        im=Img(48,88)
+        for s_ in(-1,1):
+            hx=24+s_*19-(1 if s_>0 else 0); n=5
+            punkt=lambda u:(hx-s_*w*u,56+vor*u)
+            for h_ in(5,20,34):
+                for u in np.linspace(0,.97,40): x,y=punkt(u); im.p(x,y-h_,ramp('fels',.62)); im.p(x,y-h_+1,ramp('fels',.16))
+            for i in range(n+1):
+                u=i/n*.97; x,y=punkt(u); hh=36+int(6*u)
+                for j in range(1,hh): im.p(x,y-j,ramp('fels',.70 if j%7==0 else .46))
+                im.p(x,y-hh,ramp('gold',.86)); im.p(x,y-hh-1,ramp('gold',.62))
+        if w==19:                                         # Mondschloss, wo die Flügel sich treffen
+            for y in range(-5,6):
+                for x in range(-5,6):
+                    if math.hypot(x,y)<=5 and math.hypot(x-2.4,y-1)>3.6: im.p(24+x,33+y,ramp('gold',.85-.05*(x+y)))
+        F.append(im)
+    return strip(F)
 def boot():
     W,H=70,34; im=Img(W,H); n=fbm(W,H,7,29,sy=2)
     for y in range(H):
@@ -225,6 +297,8 @@ def szene(n,c=None,glow=False,licht=None):
 if __name__=='__main__':
     Z=ASSETS/'environment'/'props'; s=lambda im,n:im.pil().save(Z/(n+'.png'))
     for n,f,c in(('woodpile',holzstapel,(38,10)),('herb_basket',korb,(16,6)),('clay_pots',toepfe,(28,8)),('garden_tools',werkzeug,(28,6)),('herb_rack',kraeutergestell,(48,6)),('log_bench',bank,(42,8)),('chopping_block',hackklotz,(20,8)),('wheelbarrow',schubkarre,(36,8)),('fishing_spot',angelplatz,(14,6)),('signpost',wegweiser,(6,4)),('beehives',bienenkoerbe,(56,8))): s(f(),n); szene(n,c)
+    s(mondsteg(),'../gates/moon_steps')
+    s(pforte(),'../gates/witch_gate_wall'); s(pfortenfluegel(),'../gates/witch_gate')
     a,b=kiste(); s(a,'potion_crate'); s(b,'potion_crate_glow'); szene('potion_crate',(24,8),True)
     a,b=mondsteine(); s(a,'moon_stones'); s(b,'moon_stones_glow'); szene('moon_stones',(64,12),True,(1.1,'0.61, 0.78, 0.91',110,-22))
     a,b=boot_laterne(boot()); s(a,'rowboat'); s(b,'rowboat_glow')

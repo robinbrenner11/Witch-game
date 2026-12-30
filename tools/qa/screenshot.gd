@@ -157,7 +157,7 @@ func _plant_demo_garden() -> void:
 	var plants := ["mandrake", "ghost_fern", "lantern_berry", "nightshade", "blood_rose", "moon_chalice"]
 	for i in plants.size():
 		for row in 2:
-			var cell: Vector2i = garden.cell_at(Vector2(560 + 32 * i, 304 + 64 * row))
+			var cell: Vector2i = Vector2i(39 + i, 24 + 2 * row) if i < 5 else Vector2i(35 + i, 20 + row)
 			garden.add_bed(cell)
 			garden.plant_seed(cell, plants[i])
 			for stage in (row * 2 + 1):

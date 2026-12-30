@@ -1,9 +1,9 @@
 extends TestCase
 
-## Neue Oberwelt (Testszene nach Robins Karte): Lädt sie, und kommt man zu
+## Oberwelt nach Robins Karte: Lädt sie, und kommt man zu
 ## Fuß überall hin, wo die Karte einen Weg zeigt?
 
-const SCENE := "res://scenes/world/test/oberwelt.tscn"
+const SCENE := "res://scenes/world/overworld.tscn"
 const STEP := 16
 ## So groß ist die Hexe an den Füßen (Player-Kollision 16×8).
 const FEET := Vector2(16, 8)
@@ -52,12 +52,26 @@ func test_every_path_is_walkable() -> void:
 		"Steg": Vector2(600, 1300),
 		"Südufer": Vector2(1100, 1890),
 		"Westtreppe unten": Vector2(70, 1530),
-		"Weg über der Westtreppe": Vector2(50, 1260),
+		"Hexenring": Vector2(1875, 1490),
+		"vor der Hexenpforte": Vector2(2256, 550),
+		"vor dem Höhlenspalt": Vector2(720, 990),
+		"Mutter Moos am Haus": Vector2(627, 1860),
+		"Mondwasser": Vector2(1185, 1880),
+		"Weg in den Wald": Vector2(768, 1930),
 	}
 	for place: String in targets:
 		check(_near(reached, targets[place]), "erreichbar: " + place)
 	check(not _near(reached, Vector2(1100, 1700)), "See ist nicht begehbar")
 	check(not _near(reached, Vector2(1040, 1470)), "Insel ist ohne Mondsteg nicht erreichbar")
+	check(not _near(reached, Vector2(50, 1260)), "Sumpfweg ist hinter den Ranken gesperrt")
+	# Alle Sperren auf: Mondsteg, Ranken, Pforte.
+	for gate: Gate in level.find_children("*", "Gate", true, false):
+		gate._shape.disabled = true
+	for i in 3:
+		await tree.physics_frame
+	reached = _flood(level, start)
+	check(_near(reached, Vector2(1000, 1545)), "Insel über den Mondsteg erreichbar")
+	check(_near(reached, Vector2(50, 1260)), "Weg über der Westtreppe offen")
 	level.queue_free()
 	await tree.process_frame
 
@@ -194,3 +208,65 @@ func test_bushes_rustle_when_passed() -> void:
 	walker.free()
 	scatter.free()
 	await tree.process_frame
+
+
+## Auf genau den gemalten Beeten darf man Erde wecken, nirgends sonst, und die
+## Liste im Garten-Autoload (für alte Spielstände) stimmt damit überein.
+func test_beds_match_painted_soil() -> void:
+	var level: Level = load(SCENE).instantiate()
+	level.get_node("Objects/Bewuchs").set_process(false)
+	tree.root.add_child(level)
+	var soil: Dictionary[Vector2i, bool] = {}
+	for area in Garden.SOIL:
+		for x in range(area.position.x, area.end.x):
+			for y in range(area.position.y, area.end.y):
+				soil[Vector2i(x, y)] = true
+	var wrong: Array[Vector2i] = []
+	for cell in level.ground.get_used_cells():
+		if level.allows_bed_at(cell) != soil.has(cell):
+			wrong.append(cell)
+	check(wrong.is_empty(), "Erde und Garden.SOIL passen zusammen: %s" % [wrong.slice(0, 6)])
+	for bed: Node2D in level.get_node("Objects/FarmTiles").get_children():
+		check(soil.has(Garden.cell_at(bed.position)), "Startbeet %s liegt auf Erde" % bed.name)
+	# Sammelbares wächst auf freien Stellen, nicht im See oder in Bäumen.
+	await tree.process_frame
+	await tree.process_frame
+	var wild := tree.get_nodes_in_group("wild")
+	check(wild.size() >= 6, "Wildgras, Rinde und Mondkelch sind gewachsen: %d" % wild.size())
+	for node: Node2D in wild:
+		check(level.can_grow_at(node.position), "%s steht frei" % node.name)
+	level.queue_free()
+	await tree.process_frame
+
+
+## Spielstand aus dem alten Garten: Beete und Pflanzen ziehen mit um, keine
+## geht verloren, und ein zweites Laden verschiebt nichts mehr.
+func test_old_garden_moves_in() -> void:
+	var plants := []
+	var beds := []
+	for x in range(19, 24):
+		for y in [8, 10]:
+			beds.append({"x": x, "y": y})
+	plants.append({"x": 19, "y": 8, "plant_id": "nightshade", "stage": 2})
+	plants.append({"x": 23, "y": 10, "plant_id": "mandrake", "stage": 1})
+	Garden.load_save_data({"plants": plants, "beds": beds, "beds_initialized": true})
+	check_eq(Garden.bed_cells().size(), 10, "Alle zehn Beete sind da")
+	check_eq(Garden.stage_at(Vector2i(39, 24)), 2, "Nachtschatten steht an der entsprechenden Stelle")
+	check_eq(Garden.stage_at(Vector2i(43, 26)), 1, "Alraune steht an der entsprechenden Stelle")
+	var again := Garden.get_save_data()
+	Garden.load_save_data(again)
+	check(Garden.has_plant(Vector2i(39, 24)) and Garden.bed_cells().size() == 10, "Neuer Spielstand bleibt, wo er ist")
+
+	# Mehr Pflanzen als Platz: Der Rest kommt als Samen zurück.
+	plants.clear()
+	for x in range(18, 28):
+		for y in range(6, 11):
+			plants.append({"x": x, "y": y, "plant_id": "mandrake", "stage": 1})
+	Inventory.reset()
+	var before := Inventory.count("seed_mandrake")
+	Garden.load_save_data({"plants": plants, "beds": [], "beds_initialized": true})
+	Garden.return_left_over()
+	var planted := Garden.bed_cells().size()
+	check_eq(planted + Inventory.count("seed_mandrake") - before, 50, "Keine Pflanze geht verloren (%d gepflanzt)" % planted)
+	Garden.reset()
+	Inventory.reset()

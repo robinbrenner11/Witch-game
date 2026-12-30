@@ -1,6 +1,13 @@
 # Oberwelt: eine zusammenhängende Landschaft nach Robins Karte
 
-Stand: 30.12.2026. Vorlage: `art_src/inspo/weltkarte.png`. Fertig ist der Ausschnitt Baum, Garten, Bach, See als Testszene `scenes/world/test/oberwelt.tscn` (im Spiel **F9**, nur Debug-Build). Die alten Orte sind unverändert.
+Stand: 30.12.2026. Vorlage: `art_src/inspo/weltkarte.png`. Der Ausschnitt Baum, Garten, Bach, See ist die Oberwelt des Spiels: `scenes/world/overworld.tscn`.
+
+**Zwei Szenen, damit nichts verloren geht:**
+- `scenes/world/overworld/overworld_base.tscn` wird von `bauen.gd` erzeugt (Gelände, Deko, Bauwerke, Lichter). Nie von Hand ändern.
+- `scenes/world/overworld.tscn` erbt davon und gehört dir: Ausgänge, Startbeete, Mutter Moos, Sperren (Ranken, Mondsteg, Hexenpforte), Hexenring, Wildwuchs. Plätze dafür hält `FREI` in `karte.py` frei.
+
+Der alte Garten und der alte Seewald liegen in `scenes/world/old/`, das Spiel benutzt sie nicht mehr.
+
 
 ## Warum kein Kachel-Boden mehr
 

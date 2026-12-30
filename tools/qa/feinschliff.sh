@@ -1,7 +1,7 @@
 #!/bin/bash
 # Vergleichsbilder fuer den Feinschliff: bash tools/qa/feinschliff.sh <zielordner, absoluter Pfad>
 Z=$1; export PATH=$HOME/.local/bin:$PATH; cd "$(dirname "$0")/../.."; mkdir -p $Z
-OW=res://scenes/world/test/oberwelt.tscn; SH=res://scenes/world/shelter.tscn; IT=potion_growth:2,potion_mending:3,potion_ember_bomb:2,crop_blood_rose:4,dusk_berries:3,moon_water:2
+OW=res://scenes/world/overworld.tscn; SH=res://scenes/world/shelter.tscn; IT=potion_growth:2,potion_mending:3,potion_ember_bomb:2,crop_blood_rose:4,dusk_berries:3,moon_water:2
 s(){ o=$1; shift; timeout 100 bash tools/qa/shot.sh out=$Z/$o.png lang=de hour=23 "$@" >/dev/null 2>&1 || echo "FEHLER $o"; }
 s ow_karte level=$OW map=1 frames=200
 i=1; for p in 1561,640 1561,850 1190,880 1950,900 660,360 1561,1130 560,1310 1390,1890; do s ow_$i level=$OW pos=$p frames=40; i=$((i+1)); done

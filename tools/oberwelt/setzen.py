@@ -24,6 +24,7 @@ bau=np.zeros((H,W),bool)                # Standflächen der Bauwerke
 sperr=weg|dick(beet,3)|dick(zaun,3)|~land|M['st']|M['fe']|(M['wm']&~wald); sperr|=np.hypot((xx-tx)/118.,(yy-ty+16)/72.)<1
 sicht=weg.copy(); sicht|=beet           # darf keine Krone verdecken
 belegt=np.zeros((H,W),bool)
+kronen=np.zeros((H,W),bool)            # hinter Baumkronen wächst nichts Sammelbares
 # --- Maße der Objekte aus ihren Szenen
 MASS={}
 def mass(n):
@@ -36,7 +37,7 @@ def mass(n):
     return MASS[n]
 def platz(n,x,y,rand=4,krone=14,wegab=0,frei=None):
     """Passt n mit Fußpunkt (x, y)? Prüft Standfläche und Krone."""
-    m=mass(n); a,b=m['fuss']; x0,x1,y0,y1=x+a-rand,x+b+rand,y-m['tief']-rand//2,y+max(2,rand//2)
+    rand=max(rand,3); m=mass(n); a,b=m['fuss']; x0,x1,y0,y1=x+a-rand,x+b+rand,y-m['tief']-rand//2,y+max(2,rand//2)
     if x0<0 or x1>=W or y0<0: return False
     y1=min(y1,H); yq=min(y,H-1)
     if y>=H+60 or (y0<H and (sperr[y0:y1,x0:x1].any() or belegt[y0:y1,x0:x1].any() or bau[y0:y1,x0:x1].any())): return False
@@ -48,7 +49,11 @@ def platz(n,x,y,rand=4,krone=14,wegab=0,frei=None):
     return True
 def setz(n,x,y,rand=4,krone=14,**k):
     if not platz(n,x,y,rand,krone,**k): return False
-    m=mass(n); a,b=m['fuss']; belegt[max(0,y-m['tief']):max(0,min(y+1,H)),max(0,x+a):x+b]=True; O.append(dict(s=D%n,p=[int(x),int(y)],flip=bool(g.random()<.5))); ORT.append((n,x,y)); return True
+    m=mass(n); a,b=m['fuss']; belegt[max(0,y-m['tief']):max(0,min(y+1,H)),max(0,x+a):x+b]=True; O.append(dict(s=D%n,p=[int(x),int(y)],flip=bool(g.random()<.5))); ORT.append((n,x,y))
+    if n.startswith('tree'):
+        al=m['a']; hh,ww=al.shape; ax,ay=x-ww//2,y-hh; X0_,Y0_,X1_,Y1_=max(ax,0),max(ay,0),min(ax+ww,W),min(y-6,H)
+        if Y1_>Y0_: kronen[Y0_:Y1_,X0_:X1_]|=al[Y0_-ay:Y1_-ay,X0_-ax:X1_-ax]
+    return True
 def rueck(n,x,y,weit=70,flip=None,**k):
     """Nächster freier Platz rund um (x, y)."""
     for r in range(0,weit+1,3):
@@ -81,6 +86,8 @@ O.append(dict(s='res://scenes/world/hollow_tree.tscn',p=[tx,ty],name='HollowTree
 hx_,hy_=P(436,566); bild('moss_hut',hx_,hy_,-59,glow=True,pfad='res://assets/environment/buildings/%s.png',c=[96,40]); licht(hx_+30,hy_-40,80,.8)
 sicht[hy_-20:hy_+26,hx_-14:hx_+18]=True
 def einzel(n,x,y,w=30,hh=12): O.append(dict(s=f'res://scenes/world/{n}.tscn',p=[x,y])); belegt[y-hh:y+4,x-w//2:x+w//2]=True; sicht[y-34:y+18,x-w//2:x+w//2]=True
+# --- Platz für das, was in scenes/world/overworld.tscn von Hand steht (Ausgänge, Sperren, Bewohner, Sammelstellen)
+for x,y,w,hh in K.FREI: belegt[max(0,y-hh):y+hh,max(0,x-w):x+w]=True; sicht[max(0,y-hh):y+hh,max(0,x-w):x+w]=True
 # --- Der Garten: vier Ecken mit je einer Aufgabe, um die Beete bleibt Platz zum Arbeiten
 bx0,by0=1561,742
 einzel('campfire',1462,668); ding('log_bench',1466,702); ding('stump',1506,676); ding('woodpile',1470,628)                          # Feuerstelle
@@ -107,7 +114,7 @@ for n,x,y in[('tree_willow_lake',900,1440),('tree_willow_lake',1140,1452),('tree
 # --- Lichtungen
 for x,y,r,art in K.LICHTUNGEN:
     x,y=P(x,y)
-    if art=='ring': ding('mushroom_ring',x,y+16); licht(x,y,70,.5,'9cc8e8')
+    if art=='ring': belegt[y-14:y+34,x-40:x+40]=True; sicht[y-30:y+34,x-40:x+40]=True                     # hier steht der Hexenring (overworld.tscn)
     if art=='totholz': ding('log',x,y+6); [rueck('mushroom_ember',x+a,y+b,30) for a,b in((-30,16),(22,20),(38,4))]
     if art=='stumpf': ding('stump',x,y+4); [rueck('mushroom_moon',x+a,y+b,30) for a,b in((-26,8),(18,14))]
     if art=='pilze': [rueck('mushroom_moon',x+a,y+b,30) for a,b in((-16,0),(8,10),(24,-8),(-2,-16))]
@@ -192,18 +199,16 @@ for _ in range(40000):
         A.append((x,y)); O.append(dict(s=D%('grass_tuft_%d'%(1+g.integers(3))),p=[x,y],flip=bool(g.random()<.5)))
     if len(A)>110: break
 print(len(A),'Halme am Wegrand')
-# --- Pflanzen in den Beeten (nur zur Ansicht, nicht erntebar): je Reihe ein Alter, wie angebaut
-art=['lantern_berry','blood_rose','mandrake','ghost_fern','moon_chalice','nightshade']; Pf=[]
-for i,(c,r,w,h_) in enumerate(K.BEETE):
-    for b in range(r,r+h_):
-        alter=[3,2,3,1][(i+b-r)%4] if h_>1 else 3
-        for a in range(c,c+w): Pf.append(dict(a=art[i],f=int(max(0,alter-(g.random()<.18))),p=[a*32+16,b*32+24]))
 # --- Glühwürmchen in Gruppen: Lichtungen, Blumenflecken, Ufer
 fl=[]; orte=[P(x,y) for x,y,_,_ in K.LICHTUNGEN]+[(ix,iy),(1090,560),(2060,640),(300,1500),(1880,1640),(700,1920),(1290,1130)]
 for x,y in orte:
     for _ in range(3): q=x+g.normal(0,34),y+g.normal(0,22)-10; (0<q[0]<W and 0<q[1]<H) and fl.append(q)
 # --- Nebel: Mitten der Schwaden, weit genug vom Ufer (hinter Klippe und Wasserfall keine)
 see_d=cv2.distanceTransform(see.astype(np.uint8),2,5); nebel=suche(lambda x,y:see_d[y,x]>34 and y>1080,13,170)
-json.dump(dict(nebel=[[int(a),int(b)] for a,b in nebel],objekte=O,bauten=B,pflanzen=Pf,gluehwuermchen=[[int(a),int(b)] for a,b in fl]),open(HIER/'daten'/'objekte.json','w')); print(len(O),'Objekte',len(fl),'Glühwürmchen')
+json.dump(dict(nebel=[[int(a),int(b)] for a,b in nebel],objekte=O,bauten=B,beete=K.BEETE,gluehwuermchen=[[int(a),int(b)] for a,b in fl]),open(HIER/'daten'/'objekte.json','w')); print(len(O),'Objekte',len(fl),'Glühwürmchen')
 # Freiflächen für tests/test_oberwelt.gd: 255 = hier darf nichts stehen (Weg, Treppe, Brücke, Steg, Beet), 128 = Zaun
 F=np.zeros((H,W),np.uint8); F[zaun]=128; F[weg|beet]=255; Image.fromarray(F[::2,::2]).save(HIER/'daten'/'freiflaechen.png')
+
+# Wo Sammelbares wachsen darf (Level.growth_map): Land, zu Fuß erreichbar, nicht auf Wegen, Beeten, Objekten oder hinter Kronen
+frei=~M['fest']; fuss_=cv2.erode(frei.astype(np.uint8),np.ones((9,17))); _,lab=cv2.connectedComponents(fuss_); da=cv2.dilate((lab==lab[900,1561]).astype(np.uint8),np.ones((9,17)))>0
+insel=M['insel']&frei; wachs=(da|insel)&land&~dick(weg,6)&~dick(beet,8)&~dick(zaun,4)&~bau&~dick(belegt,9)&~kronen&~sicht; Image.fromarray((wachs[::2,::2]*255).astype(np.uint8)).save(ROOT/'data'/'world'/'oberwelt_wachsen.png'); print('Fläche zum Wachsen',round(float(wachs.mean()),3))

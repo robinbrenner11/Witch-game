@@ -1,11 +1,13 @@
 extends SceneTree
 
 ## Baut aus dem gemalten Gelände (maler.py, objekte.py, setzen.py) die Szene
-## scenes/world/test/oberwelt.tscn. Aufruf im Projektordner:
+## scenes/world/overworld/overworld_base.tscn. Aufruf im Projektordner:
 ##   godot --headless --script res://tools/oberwelt/bauen.gd
 ## Die Szene wird jedes Mal komplett neu erzeugt, Handarbeit darin geht verloren.
+## Ausgänge, Beete, Bewohner und Sperren stehen deshalb in scenes/world/overworld.tscn,
+## die von dieser Szene erbt.
 
-const SCENE := "res://scenes/world/test/oberwelt.tscn"
+const SCENE := "res://scenes/world/overworld/overworld_base.tscn"
 const SCATTER := "res://data/world/oberwelt_scatter.tres"
 const DATA := "res://tools/oberwelt/daten/"
 const ART := "res://assets/environment/world/"
@@ -40,14 +42,18 @@ func _build() -> void:
 	_root.name = "Oberwelt"
 	_root.set_script(load("res://scripts/world/level.gd"))
 	_root.set("safe_zone", true)
+	_root.set("allows_beds", true)
+	var beds: Array[Rect2i] = []
+	for b: Array in things["beete"]:
+		beds.append(Rect2i(b[0], b[1], b[2], b[3]))
+	_root.set("bed_cells", beds)
+	_root.set("growth_map", load("res://data/world/oberwelt_wachsen.png"))
 	_root.set("hud_margin_bottom", 64.0)
 	_root.set("ambience", "world/night_ambience_loop")
 
 	# Unsichtbare Boden-Kacheln: Schrittgeräusche, Beete, Kameragrenzen.
 	var ground := TileMapLayer.new()
-	var garden: Node = (load("res://scenes/world/garden.tscn") as PackedScene).instantiate()
-	ground.tile_set = (garden.get_node("Ground") as TileMapLayer).tile_set
-	garden.free()
+	ground.tile_set = load("res://assets/environment/ground/ground_tileset.tres")
 	ground.visible = false
 	_add(_root, ground, "Ground")
 
@@ -91,7 +97,6 @@ func _build() -> void:
 	_scatter(objects, things["objekte"])
 	_buildings(objects, things["bauten"])
 	_fence(objects)
-	_plants(objects, things["pflanzen"])
 
 	var flies := _add(_root, Node2D.new(), "Fireflies")
 	var firefly: PackedScene = load("res://scenes/world/firefly.tscn")
@@ -260,17 +265,3 @@ func _fence(objects: Node2D) -> void:
 		part.offset = Vector2(0, entry["p"][1] - entry["f"])
 		_add(fence, part, "Feld")
 	_edges(fence, "Kanten", info["seg"])
-
-
-func _plants(objects: Node2D, list: Array) -> void:
-	var beds := _add(objects, Node2D.new(), "Pflanzen") as Node2D
-	beds.y_sort_enabled = true
-	for entry: Dictionary in list:
-		var plant: PlantData = load("res://data/plants/%s.tres" % entry["a"])
-		var sprite := Sprite2D.new()
-		sprite.texture = plant.stages_texture
-		sprite.hframes = plant.stage_count
-		sprite.frame = int(entry["f"])
-		sprite.offset.y = -(plant.stages_texture.get_height() / 2.0 - 11.0)
-		sprite.position = Vector2(entry["p"][0], entry["p"][1])
-		_add(beds, sprite, "Pflanze")

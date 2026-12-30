@@ -73,7 +73,7 @@ for p in K.WALD: wald|=fill(p)
 for lx,ly,lr,_ in K.LICHTUNGEN: wald&=~(np.hypot(xx-P(lx,ly)[0],(yy-P(lx,ly)[1])*1.3)<lr*S+14)
 wald=(sdf(wald)+(fb(34,18)-.5)*46>0)&land; wald&=(wege>10)&(platten>10)
 beet=np.zeros((H,W),bool)
-for c,r,w,hh in K.BEETE: beet[r*32+4:(r+hh)*32-4,c*32+4:(c+w)*32-4]=True
+for c,r,w,hh in K.BEETE: beet[r*32-3:(r+hh)*32+5,c*32-3:(c+w)*32+3]=True
 zx,zy,za,zb=K.ZAUN; zcx,zcy=P(zx,zy); garten=((xx-zcx)/(za*S))**2+((yy-zcy)/(zb*S))**2<1
 print('Boden')
 big=fb(120,20); mid=fb(30,21); fine=fb(5,22); mix=fb(60,23)
@@ -116,11 +116,11 @@ rs_=weg&(wege+wn>-7)&(fb(17,253)>.56)&(fine>.42); put(rs_,'moss',.42+.40*(fine-.
 put(np.roll(allw,1,0)&~allw&land&~wald,'wiese',v+.16)
 print('Beete')
 for c,r,w,hh in K.BEETE:
-    x0,y0,x1,y1=c*32,r*32,(c+w)*32,(r+hh)*32; g=rng(c*7+r)
-    sy=slice(y0,y1); sx=slice(x0,x1); furche=.36+.16*np.sin((yy[sy,sx]-y0)*2*np.pi/10.7)+.30*(fine[sy,sx]-.5)+.14*(mid[sy,sx]-.5); C[sy,sx]=col('earth',furche)
+    x0,y0,x1,y1=c*32-5,r*32-5,(c+w)*32+5,(r+hh)*32+8; g=rng(c*7+r)          # Holzrahmen AUSSEN um die Kacheln, sonst verdeckt ihn ein gewecktes Beet
+    sy=slice(y0,y1); sx=slice(x0,x1); furche=.47+.16*np.sin((yy[sy,sx]-y0)*2*np.pi/10.7)+.30*(fine[sy,sx]-.5)+.14*(mid[sy,sx]-.5); C[sy,sx]=col('earth',furche)
     n=nz(26,40+c,3)[sy,sx]; ww,hw=x1-x0,y1-y0; Y,Xx=np.mgrid[0:hw,0:ww]; B=np.zeros((hw,ww),bool)
     top=Y<5; bot=Y>=hw-8; le=Xx<5; ri=Xx>=ww-5; B=top|bot|le|ri; vb=.50+.5*(n-.5)-.10*ri+np.where(top,.10-.05*Y,0)+np.where(bot,.16-.07*(Y-hw+8),0); vb=np.where((Xx%37==0)&(top|bot),.12,vb); vb=np.where((bot&(Y==hw-8))|(top&(Y==4))|(le&(Xx==4)),.12,vb)
-    a=C[sy,sx]; a[B]=col('wood',vb)[B]; C[sy,sx]=a; C[y0+5:y0+9,x0+5:x1-5]=(C[y0+5:y0+9,x0+5:x1-5]*.62).astype(np.uint8); y2=min(y1+5,H); C[y1:y2,x0+2:x1+3]=(C[y1:y2,x0+2:x1+3]*.6).astype(np.uint8)
+    a=C[sy,sx]; a[B]=col('wood',vb)[B]; C[sy,sx]=a; C[y0+5:y0+9,x0+5:x1-5]=(C[y0+5:y0+9,x0+5:x1-5]*.70).astype(np.uint8); y2=min(y1+5,H); C[y1:y2,x0+2:x1+3]=(C[y1:y2,x0+2:x1+3]*.6).astype(np.uint8)
 print('Klippen')
 def felswand(m,d,hh,seed):
     ux=xx+(nz(18,seed)-.5)*14; vy=d+(nz(24,seed+1)-.5)*10; g,rid,ox,oy=voro(ux[m],vy[m],27,17,seed+2,.75); g2,r2,o2,p2=voro(ux[m],vy[m],11,8,seed+5,.8)
@@ -234,6 +234,7 @@ steg=np.zeros((H,W),bool); bx,by=P(*K.BRUECKE); steg[int(by-24):int(by+22),int(b
 sx_,sy_=[int(u) for u in P(407,397)]; steg[sy_+8:sy_+40,sx_-6:sx_+122]=True; frei=(np.minimum(wege,platten)<90)|(land&~wald); dick=wald&(sdf(frei|(wege<60))<-34)
 kante=land&plat&(sdf(plat)<3.5); block=(wand|see|bach|dick|kante|fe)&~stufen&~steg; block|=(wm&(cv2.erode(wm.astype(np.uint8),np.ones((5,5)))>0)&~garten)
 oben=np.zeros((H,W),bool); oben[:int(P(0,96)[1])]=True; dk=np.hypot((xx-P(728,90)[0])/480.,(yy-P(728,70)[1])/250.)<1; block|=dk&(wege>24)&(platten>20)&(yy<P(0,150)[1])
+mx0,my0=[int(u) for u in P(*K.MONDSTEG[:2])]; mx1,my1=[int(u) for u in P(*K.MONDSTEG[2:])]; block[my0:my1,mx0:mx1]&=~(see|(ufer>-6))[my0:my1,mx0:mx1]            # im Spiel sperrt ein Gate den Steg
 b8=cv2.morphologyEx(block.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5))); b8=cv2.morphologyEx(b8,cv2.MORPH_OPEN,np.ones((3,3))); con,_=cv2.findContours(b8,cv2.RETR_LIST,cv2.CHAIN_APPROX_NONE); seg=[]
 for c in con:
     if cv2.contourArea(c)<40: continue
@@ -249,8 +250,8 @@ for r in range(H//32):
     for c in range(W//32):
         s=(slice(r*32,r*32+32),slice(c*32,c*32+32)); t='soil' if beet[s].mean()>.4 else 'path' if (allw|stufen|steg)[s].mean()>.45 else 'forest_floor' if wald[s].mean()>.5 else 'meadow' if (mix[s].mean()>.45) else 'grass'; GT.putpixel((c,r),COLT[t]+(255,))
 plan=Path(__file__).parents[1]/'world_builder'/'plans'/'oberwelt'; plan.mkdir(exist_ok=True); GT.save(plan/'ground.png'); Image.new('RGBA',GT.size,(128,128,128,255)).save(plan/'height.png')
-json.dump(dict(scene='res://scenes/world/test/oberwelt.tscn',levels=3,default_level=1,default_ground='grass',depth_shade=False),open(plan/'plan.json','w'),indent=1)
+json.dump(dict(scene='res://scenes/world/overworld/overworld_base.tscn',levels=3,default_level=1,default_ground='grass',depth_shade=False),open(plan/'plan.json','w'),indent=1)
 Image.fromarray(C).save(OUT/'oberwelt_boden.png')
 ZW=Path(__file__).parent/'zwischenstand'
-np.savez_compressed(ZW/'masken.npz',land=land,wald=wald,wege=wege,platten=platten,see=see,bach=bach,wand=wand,fuss=fussd<=16,garten=garten,beet=beet,plat=plat,tal=tal,insel=insel,stufen=stufen,block=block,wm=wm,fe=fe,mitte=np.array(mitte),st=st,steg=steg,allw=allw)
+np.savez_compressed(ZW/'masken.npz',land=land,wald=wald,wege=wege,platten=platten,see=see,bach=bach,wand=wand,fuss=fussd<=16,garten=garten,beet=beet,plat=plat,tal=tal,insel=insel,stufen=stufen,block=block,wm=wm,fe=fe,mitte=np.array(mitte),st=st,steg=steg,allw=allw,fest=b8>0)
 json.dump(dict(size=[W,H],seg=seg),open(DATA/'gelaende.json','w'))
