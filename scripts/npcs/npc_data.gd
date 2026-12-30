@@ -22,6 +22,14 @@ const FOLDER := "res://data/npcs/"
 ## Für die Dialogbox. Leer = ohne Portrait.
 @export var portrait: Texture2D
 
+@export_group("Grimoire")
+## Kleines Bild im Kapitel People (Platzhalter, bis es Portraits gibt).
+@export var book_icon: Texture2D
+## Eindruck der Hexe von dieser Person (Text-Schlüssel, ihre Handschrift).
+@export var impression_key: String = ""
+## Platz im Raster.
+@export var book_order: int = 0
+
 
 ## Minuten seit Beginn der Nacht (18:00), 0 bis unter 1440.
 static func to_night_minute(minutes: float) -> float:
@@ -37,7 +45,7 @@ func entry_at(minutes: float) -> ScheduleEntry:
 		return null
 	var current: ScheduleEntry = null
 	for entry in schedule:
-		if not entry.moon_phases.is_empty() and Moon.phase() not in entry.moon_phases:
+		if not entry.applies():
 			continue
 		if entry.night_minute() <= now and (current == null or entry.night_minute() > current.night_minute()):
 			current = entry

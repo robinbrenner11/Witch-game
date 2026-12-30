@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://5ax8vtcjjdjw"
+path="res://.godot/imported/ground_lakewood_floor.aseprite-131d97f079edf9eae3b452af0c653bc1.res"
+
+[deps]
+
+source_file="res://assets/environment/ground/test_lakewood/ground_lakewood_floor.aseprite"
+dest_files=["res://.godot/imported/ground_lakewood_floor.aseprite-131d97f079edf9eae3b452af0c653bc1.res"]
+
+[params]
+

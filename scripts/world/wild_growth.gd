@@ -49,12 +49,6 @@ enum Regrow { STEADY, RESPAWN, CHANCE, NONE }
 @export var surge_extra: int = 0
 @export var surge_kinds: Array[PackedScene] = []
 
-# Wie viele Neumond-Stücke pro Ort in dieser Nacht schon eingesammelt bzw.
-# gereinigt sind ({Ort: {"day": Nacht, "count": n}}), damit sie beim
-# erneuten Betreten nicht wiederkommen. "static": gilt für alle Orte, ohne
-# Autoload; muss nicht gespeichert werden, weil Schlafen die Nacht beendet.
-static var _surge_taken: Dictionary = {}
-
 var _place := ""
 var _level: Level
 
@@ -90,8 +84,9 @@ func _ready() -> void:
 
 ## Neumond-Stücke einzeln an freien Stellen, nur für heute Nacht.
 func _grow_surge() -> void:
-	var taken: Dictionary = _surge_taken.get(_place, {})
-	var gone := int(taken.get("count", 0)) if taken.get("day", -1) == DayCycle.day else 0
+	# Was heute Nacht schon eingesammelt oder gereinigt ist, kommt beim
+	# erneuten Betreten nicht wieder (auch nicht nach Speichern und Fortsetzen).
+	var gone := WorldState.times_tonight(_surge_key())
 	var scenes := surge_kinds if not surge_kinds.is_empty() else kinds
 	for i in surge_extra - gone:
 		var cells := _free_cells()
@@ -107,11 +102,11 @@ func _grow_surge() -> void:
 
 
 func _on_surge_taken() -> void:
-	var taken: Dictionary = _surge_taken.get(_place, {})
-	if taken.get("day", -1) != DayCycle.day:
-		taken = {"day": DayCycle.day, "count": 0}
-	taken["count"] += 1
-	_surge_taken[_place] = taken
+	WorldState.add_tonight(_surge_key())
+
+
+func _surge_key() -> String:
+	return "surge/" + _place
 
 
 ## Ein neues Büschel an einer freien Stelle: meist eine Sorte, ab und zu eine
@@ -147,6 +142,8 @@ func _grow_cluster() -> void:
 
 
 func _point_is_free(at: Vector2, taken: Array[Vector2], wild: Array[Vector2]) -> bool:
+	if _level.growth_map and not _level.can_grow_at(at):
+		return false
 	var cell := Garden.cell_at(at)
 	if area.has_area() and not area.has_point(at):
 		return false
@@ -182,7 +179,7 @@ func _free_cells() -> Array[Vector2i]:
 	# Nicht in den Streifen unter der Hotbar, dort kommt man nicht hin.
 	var bottom := _level.pixel_rect().end.y - _level.hud_margin_bottom
 	var result: Array[Vector2i] = []
-	for cell in _level.ground.get_used_cells():
+	for cell in _cells_in_area():
 		var center := Vector2(cell * Garden.TILE_SIZE) + Vector2(16, 16)
 		if center.y > bottom - 16:
 			continue
@@ -204,7 +201,20 @@ func _free_cells() -> Array[Vector2i]:
 	return result
 
 
+## Nur die Kacheln im eigenen Bereich, nicht jedes Mal die ganze Karte.
+func _cells_in_area() -> Array[Vector2i]:
+	if not area.has_area():
+		return _level.ground.get_used_cells()
+	var result: Array[Vector2i] = []
+	for x in range(int(area.position.x) / Garden.TILE_SIZE, ceili(area.end.x / Garden.TILE_SIZE)):
+		for y in range(int(area.position.y) / Garden.TILE_SIZE, ceili(area.end.y / Garden.TILE_SIZE)):
+			result.append(Vector2i(x, y))
+	return result
+
+
 func _has_allowed_ground(cell: Vector2i) -> bool:
+	if _level.growth_map:
+		return _level.can_grow_at(Vector2(cell * Garden.TILE_SIZE) + Vector2(16, 16))
 	var data := _level.ground.get_cell_tile_data(cell)
 	if data == null:
 		return false
@@ -225,7 +235,7 @@ func _has_allowed_ground(cell: Vector2i) -> bool:
 func _taken_positions() -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	for node in _level.objects.find_children("*", "Node2D", true, false):
-		if node.is_in_group("wild"):
+		if node.is_in_group("wild") or _is_mapped(node):
 			continue
 		if node.scene_file_path != "":
 			result.append(node.global_position)
@@ -239,6 +249,12 @@ func _taken_positions() -> Array[Vector2]:
 	return result
 
 
+## Gestreute Deko steht nur rund um die Kamera; wo sie im Weg ist, weiß schon
+## die growth_map. Hier zählte sie sonst mal mit und mal nicht.
+func _is_mapped(node: Node) -> bool:
+	return node.get_parent() is Scatter
+
+
 func _wild_positions() -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	for node in get_tree().get_nodes_in_group("wild"):
@@ -250,7 +266,7 @@ func _wild_positions() -> Array[Vector2]:
 func _cover_rects() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	for node in _level.objects.find_children("*", "Node2D", true, false):
-		if node is Decor and node.fade_when_behind:
+		if node is Decor and not _is_mapped(node) and node.fade_when_behind:
 			result.append((node as Decor).cover_rect())
 	return result
 

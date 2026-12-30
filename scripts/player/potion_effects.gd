@@ -20,6 +20,7 @@ var _time := 0.0
 var _wisp_position := Vector2.ZERO
 # Dämmertrank: Befallene Wesen bemerken die Hexe später (BlightBeetle).
 var _dusk := false
+var _wisp_attack: WispAttack
 
 # Das Irrlicht ist "top_level": Es bewegt sich nicht automatisch mit der Hexe,
 # sondern fliegt ihr in _process mit etwas Verzögerung hinterher.
@@ -30,7 +31,8 @@ var _dusk := false
 func _ready() -> void:
 	DayCycle.day_passed.connect(_on_day_passed)
 	# Im Kampf schießt das Irrlicht von selbst mit (WispAttack).
-	wisp.add_child(WispAttack.new())
+	_wisp_attack = WispAttack.new()
+	wisp.add_child(_wisp_attack)
 	_end_all()
 
 
@@ -58,7 +60,10 @@ func _process(delta: float) -> void:
 
 func _drink_selected() -> void:
 	var item := ItemData.from_id(Inventory.selected_item_id())
-	if item == null or item.use != ItemData.Use.DRINK:
+	if item == null:
+		return
+	if item.use != ItemData.Use.DRINK:
+		_say_why_not(item)
 		return
 	# Sofort aus dem Inventar, damit derselbe Trank nicht doppelt getrunken wird.
 	Inventory.remove(item.id)
@@ -76,9 +81,11 @@ func _drink_selected() -> void:
 	# Jede Trinkwirkung ist eigenes Verhalten, deshalb hier im Code statt
 	# als Zahlen in den Item-Daten.
 	match item.id:
-		"potion_will_o_wisp":
+		"potion_will_o_wisp", "potion_will_o_wisp_bright":
 			_wisp_position = global_position + WISP_OFFSET
 			wisp.show()
+			# Ein Sumpfirrlicht bleibt stark, bis die Nacht endet.
+			_wisp_attack.strong = _wisp_attack.strong or item.id == "potion_will_o_wisp_bright"
 			Sfx.play("brewing/wisp_appear")
 			Messages.post(tr("MSG_WISP_JOINS"))
 		"potion_liquid_moonlight":
@@ -93,6 +100,18 @@ func _drink_selected() -> void:
 			DayCycle.lengthen_night(ENDLESS_NIGHT_FACTOR)
 			Sfx.play("brewing/endless_night")
 			Messages.post(tr("MSG_NIGHT_STRETCHES"))
+
+
+## Q mit etwas in der Hand, das man nicht trinken kann: sagen, wie es
+## stattdessen geht, statt einfach nichts zu tun.
+func _say_why_not(item: ItemData) -> void:
+	match item.use:
+		ItemData.Use.POUR:
+			Messages.deny(tr("MSG_USE_POUR") % InputHints.key_for("interact"))
+		ItemData.Use.THROW:
+			Messages.deny(tr("MSG_USE_THROW") % [InputHints.key_for("combat"), InputHints.key_for("potion_quick")])
+		_:
+			Messages.deny(tr("MSG_NOT_DRINKABLE"))
 
 
 ## Wirkt gerade dieser Trank? Für Dinge in der Welt, die darauf reagieren
@@ -112,11 +131,35 @@ func is_active(effect: String) -> bool:
 	return false
 
 
+## Welche Trinkwirkungen gerade laufen (alle halten bis zum Ende der Nacht).
+## Ewige Nacht steckt im DayCycle und wird dort gespeichert.
+func get_save_data() -> Dictionary:
+	var active: Array[String] = []
+	for effect in ["wisp", "moonlight", "dusk"]:
+		if is_active(effect):
+			active.append(effect)
+	return {"active": active}
+
+
+## Stellt Wirkungen still wieder her (ohne Klang und Meldung wie beim Trinken).
+func load_save_data(data: Dictionary) -> void:
+	_end_all()
+	var active: Variant = data.get("active", [])
+	if not active is Array:
+		return
+	if active.has("wisp"):
+		_wisp_position = global_position + WISP_OFFSET
+		wisp.show()
+	moonlight.enabled = active.has("moonlight")
+	_dusk = active.has("dusk")
+
+
 func _on_day_passed(_day: int) -> void:
 	_end_all()
 
 
 func _end_all() -> void:
 	wisp.hide()
+	_wisp_attack.strong = false
 	moonlight.enabled = false
 	_dusk = false

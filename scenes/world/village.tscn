@@ -31,6 +31,27 @@
 [ext_resource type="PackedScene" path="res://scenes/npcs/ugo.tscn" id="u2"]
 [ext_resource type="Script" path="res://scripts/world/unlockable.gd" id="u1"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/gnarl.tscn" id="g_gnarl"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/wren.tscn" id="w_wren"]
+[ext_resource type="Script" path="res://scripts/world/wild_growth.gd" id="h_wild"]
+[ext_resource type="PackedScene" path="res://scenes/world/wild/weed_thistle.tscn" id="h_thistle"]
+[ext_resource type="PackedScene" path="res://scenes/world/wild/weed_dock.tscn" id="h_dock"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/watch_house.png" id="b_watch_house"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/watch_house_glow.png" id="bg_watch_house"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_1.png" id="b_house_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_1_glow.png" id="bg_house_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_2.png" id="b_house_2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_2_glow.png" id="bg_house_2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_3.png" id="b_house_3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_3_glow.png" id="bg_house_3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_4.png" id="b_house_4"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_4_glow.png" id="bg_house_4"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_5.png" id="b_house_5"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/house_5_glow.png" id="bg_house_5"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chapel.png" id="b_chapel"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chapel_glow.png" id="bg_chapel"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/workshop.png" id="b_workshop"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/workshop_glow.png" id="bg_workshop"]
 [node name="Village" type="Node2D"]
 script = ExtResource("r1")
 safe_zone = true
@@ -64,6 +85,8 @@ size_tiles = Vector2i(5, 5)
 roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
+texture = ExtResource("b_watch_house")
+glow_texture = ExtResource("bg_watch_house")
 
 [node name="House1" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(448, 320)
@@ -72,6 +95,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1)
+texture = ExtResource("b_house_1")
+glow_texture = ExtResource("bg_house_1")
 
 [node name="House3" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(560, 224)
@@ -80,6 +105,8 @@ size_tiles = Vector2i(3, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array()
+texture = ExtResource("b_house_3")
+glow_texture = ExtResource("bg_house_3")
 
 [node name="Chapel" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(816, 192)
@@ -91,6 +118,8 @@ roof_color = Color(0.168627, 0.0862745, 0.2, 1)
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
 lit = false
+texture = ExtResource("b_chapel")
+glow_texture = ExtResource("bg_chapel")
 
 [node name="House2" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(944, 384)
@@ -99,6 +128,8 @@ size_tiles = Vector2i(5, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(3)
+texture = ExtResource("b_house_2")
+glow_texture = ExtResource("bg_house_2")
 
 [node name="House4" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(256, 736)
@@ -107,6 +138,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(2)
+texture = ExtResource("b_house_4")
+glow_texture = ExtResource("bg_house_4")
 
 [node name="Workshop" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(496, 736)
@@ -116,6 +149,8 @@ roof_rows = 2
 door_column = 2
 window_columns = PackedInt32Array(1, 3)
 lit = false
+texture = ExtResource("b_workshop")
+glow_texture = ExtResource("bg_workshop")
 
 [node name="House5" type="Node2D" parent="Objects/Buildings"]
 position = Vector2(704, 672)
@@ -124,6 +159,8 @@ size_tiles = Vector2i(4, 4)
 roof_rows = 2
 door_column = 1
 window_columns = PackedInt32Array(2)
+texture = ExtResource("b_house_5")
+glow_texture = ExtResource("bg_house_5")
 
 [node name="Watchman" parent="Objects" instance=ExtResource("r6")]
 position = Vector2(232, 556)
@@ -672,14 +709,14 @@ position = Vector2(1000, 600)
 
 [node name="ToLakewood" parent="." instance=ExtResource("r28")]
 position = Vector2(16, 592)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToVillage"
 size = Vector2(32, 80)
 spawn_offset = Vector2(48, 0)
 
 [node name="ToLakewoodGate" parent="." instance=ExtResource("r28")]
 position = Vector2(16, 208)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToVillageGate"
 size = Vector2(32, 64)
 spawn_offset = Vector2(48, 0)
@@ -702,3 +739,43 @@ door_column = -1
 window_columns = PackedInt32Array()
 wall_color = Color(0.3, 0.24, 0.18, 1)
 roof_color = Color(0.36, 0.38, 0.18, 1)
+
+[node name="Workshop" type="Marker2D" parent="Spots"]
+position = Vector2(520, 756)
+
+[node name="Gnarl" parent="Objects" instance=ExtResource("g_gnarl")]
+position = Vector2(520, 756)
+
+[node name="WorkshopLit" type="Node2D" parent="Objects"]
+y_sort_enabled = true
+script = ExtResource("u1")
+required_flag = "gnarl_moved"
+
+[node name="WorkshopLantern" parent="Objects/WorkshopLit" instance=ExtResource("r9")]
+position = Vector2(548, 752)
+
+[node name="WrenMarket" type="Marker2D" parent="Spots"]
+position = Vector2(1124, 608)
+
+[node name="Wren" parent="Objects" instance=ExtResource("w_wren")]
+position = Vector2(1124, 608)
+
+[node name="WrenLantern" parent="Objects/HalfMoonMarket" instance=ExtResource("r9")]
+position = Vector2(1146, 600)
+
+[node name="HerbGardenBush1" parent="Objects/Decor" instance=ExtResource("r15")]
+position = Vector2(184, 228)
+
+[node name="HerbGardenBush2" parent="Objects/Decor" instance=ExtResource("r15")]
+position = Vector2(332, 140)
+
+[node name="HerbGarden" type="Node" parent="."]
+script = ExtResource("h_wild")
+group = "village_herbs"
+kinds = Array[PackedScene]([ExtResource("h_thistle"), ExtResource("h_dock")])
+cluster_size = Vector2i(1, 2)
+start_clusters = 2
+max_count = 5
+terrains = Array[int]([8])
+area = Rect2(200, 136, 112, 80)
+clearance = 14.0

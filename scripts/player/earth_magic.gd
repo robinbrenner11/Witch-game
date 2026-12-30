@@ -49,6 +49,12 @@ func can_wake_at(cell: Vector2i) -> bool:
 		and not _has_wild_growth(cell)
 
 
+## Liegt hier ein leeres Beet, das ein Schnippen wieder schlafen legt?
+func can_rest_at(cell: Vector2i) -> bool:
+	var level := get_tree().get_first_node_in_group("level") as Level
+	return level != null and level.allows_bed_at(cell) and Garden.has_bed(cell) and not Garden.has_plant(cell)
+
+
 ## Wildgras und Unkraut müssen erst weggeräumt werden (siehe WildGrowth).
 func _has_wild_growth(cell: Vector2i) -> bool:
 	for node in get_tree().get_nodes_in_group("wild"):

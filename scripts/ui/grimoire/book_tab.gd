@@ -1,12 +1,20 @@
 class_name BookTab
 extends Control
 
-## Ein Lesezeichen am rechten Buchrand: ein farbiges Band und rechts daneben
-## der Name des Kapitels. Ein Klick auf Band oder Namen schlägt das Kapitel
-## auf. Gesperrte Kapitel sind von der Bitterblüte überwuchert und blass,
-## Kapitel mit Neuem glimmen magenta. (Icons auf den Bändern kommen später.)
+## Ein Lesezeichen am rechten Buchrand: ein Stoffband mit dem Zeichen des
+## Kapitels. Das aktive ragt weit ins Buch, beim Drüberfahren rutscht ein Band
+## etwas heraus und sein Name erscheint daneben. Gesperrte Kapitel sind von
+## der Bitterblüte überwuchert, Kapitel mit Neuem glimmen magenta.
 
 signal chosen(chapter: ChapterData)
+
+const TABS := preload("res://assets/ui/grimoire/tabs.png")
+const PLATE := preload("res://assets/ui/plate_style.tres")
+const CELL := Vector2(50, 28)
+# So weit schauen Bänder im Ruhezustand und beim Drüberfahren heraus.
+const REST := 26.0
+const HOVER_SHIFT := 4.0
+const SLIDE_TIME := 0.16
 
 var chapter: ChapterData
 var active := false
@@ -15,40 +23,54 @@ var has_new := false
 
 var _hovered := false
 var _time := 0.0
-var _label: Label
+# 0 = im Buchrand, 1 = ganz herausgezogen.
+var _slide := 0.0
+var _name: Label
 
 
 func _init(for_chapter: ChapterData) -> void:
 	chapter = for_chapter
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_label = Label.new()
-	_label.text = chapter.title_key.replace("CHAPTER_", "TAB_")
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.position = Vector2(BookStyle.TAB_LABEL_X - BookStyle.TAB_X, 0)
-	add_child(_label)
-	size = Vector2(BookStyle.TAB_LABEL_X - BookStyle.TAB_X + 74, BookStyle.TAB_HEIGHT)
-	mouse_entered.connect(func() -> void:
-		_hovered = true
-		refresh())
-	mouse_exited.connect(func() -> void:
-		_hovered = false
-		refresh())
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	size = Vector2(REST, 20)
+	_name = Label.new()
+	_name.text = chapter.title_key.replace("CHAPTER_", "TAB_")
+	_name.add_theme_stylebox_override("normal", PLATE)
+	_name.add_theme_color_override("font_color", BookStyle.GOLD)
+	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name.z_index = 1
+	_name.hide()
+	add_child(_name)
+	mouse_entered.connect(_set_hovered.bind(true))
+	mouse_exited.connect(_set_hovered.bind(false))
+
+
+func _set_hovered(value: bool) -> void:
+	_hovered = value
+	_name.visible = value
+	_name.reset_size()
+	_name.position = Vector2(-_name.size.x - (24.0 if active else 6.0), roundf((20.0 - _name.size.y) / 2.0))
+	queue_redraw()
 
 
 func refresh() -> void:
-	var color := BookStyle.LABEL_LIGHT
-	if active or _hovered:
-		color = BookStyle.GOLD
-	elif locked:
-		color = BookStyle.LABEL_DIM
-	_label.add_theme_color_override("font_color", color)
+	var was := _slide > 0.0
+	if active and not was:
+		create_tween().tween_method(_set_slide, 0.0, 1.0, SLIDE_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	elif not active:
+		_slide = 0.0
+	set_process(has_new)
+	queue_redraw()
+
+
+func _set_slide(value: float) -> void:
+	_slide = maxf(value, 0.01) if active else 0.0
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	if has_new:
-		_time += delta
-		queue_redraw()
+	_time += delta
+	queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -57,20 +79,24 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## Das Band ist im Bild rechtsbündig; der Ursprung dieses Nodes ist seine
+## obere linke Ecke im Ruhezustand.
 func _draw() -> void:
-	var width := BookStyle.TAB_WIDTH_ACTIVE if active or _hovered else BookStyle.TAB_WIDTH
-	var rect := Rect2(Vector2.ZERO, Vector2(width, BookStyle.TAB_HEIGHT))
-	draw_rect(rect, BookStyle.BLACK)
-	var inner := rect.grow_individual(0, -1, -1, -1)
-	draw_rect(inner, chapter.tab_color if active else chapter.tab_color.darkened(0.25))
-	# Lichtkante oben (Licht von oben links) und ein Schatten unten.
-	draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), chapter.tab_color.lightened(0.3))
-	draw_rect(Rect2(inner.position.x, inner.end.y - 1, inner.size.x, 1), chapter.tab_color.darkened(0.5))
-	if locked:
-		draw_rect(inner, BookStyle.WILT_DARK)
-		BookStyle.draw_blight(self, inner, chapter.order)
-	elif has_new:
-		# Pulsierendes Glimmen am Band und ein Punkt vor dem Namen.
-		var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-		BookStyle.draw_frame(self, inner, Color(BookStyle.MAGENTA, 0.4 + 0.6 * pulse))
-		draw_rect(Rect2(BookStyle.TAB_LABEL_X - BookStyle.TAB_X - 4, 8, 2, 2), Color(BookStyle.MAGENTA, 0.5 + 0.5 * pulse))
+	var row := ChapterData.all().find(chapter)
+	var column := 2 if locked else (1 if active else 0)
+	var shift := 0.0
+	if active:
+		shift = roundf((1.0 - _slide) * 20.0)
+	elif _hovered:
+		shift = -HOVER_SHIFT
+	var at := Vector2(REST - CELL.x + shift, -4.0)
+	if has_new and not locked:
+		var pulse := 0.5 + 0.5 * sin(_time * 3.0)
+		var left := at.x + (CELL.x - REST if not active else 4.0) - 3.0
+		draw_rect(Rect2(left, -2, REST - left, 24), Color(BookStyle.MAGENTA, 0.20 + 0.25 * pulse))
+		draw_rect(Rect2(left + 1, -1, REST - left - 1, 22), Color("#E458B1", 0.25 + 0.35 * pulse))
+	draw_texture_rect_region(TABS, Rect2(at, CELL), Rect2(Vector2(column * CELL.x, row * CELL.y), CELL))
+	if shift < 0.0:
+		# Lücke am Bildrand mit dem Ende des Bandes füllen.
+		draw_texture_rect_region(TABS, Rect2(at + Vector2(CELL.x, 0), Vector2(-shift, CELL.y)),
+				Rect2(Vector2(column * CELL.x + CELL.x + shift, row * CELL.y), Vector2(-shift, CELL.y)))

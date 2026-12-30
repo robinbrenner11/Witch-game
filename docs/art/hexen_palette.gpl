@@ -86,3 +86,250 @@ Columns: 5
 154  60 200	Lila
 199 123 232	Lila hell
 236 200 255	Lila gluehend
+#
+# --- Ergänzungen 16.10.2026 (Blutrose: echtes Blutrot statt Magenta) ---
+192  40  76	Blutrot
+232  90 108	Blutrot hell
+#
+# --- Ergänzungen 16.10.2026 (Alraune: Wurzel und Moosgrün) ---
+166 122  80	Wurzel
+206 166 114	Wurzel hell
+ 88 113  73	Moosgruen
+120 135  78	Moosgruen hell
+#
+# --- Ergänzungen 16.10.2026 (Wasser: Blautöne aus Robins Wasser-Vorlage) ---
+ 16  21  46	Wasser tief
+ 34  46  93	Seeblau dunkel
+ 40  56 104	Seeblau
+ 72  80 124	Seeblau hell
+204 172 148	Mondglanz
+ 23  15  30	Hexe Baumstil 170f1e
+ 34  18  41	Hexe Baumstil 221229
+ 47  22  54	Hexe Baumstil 2f1636
+ 52  25  31	Hexe Baumstil 34191f
+ 63  24  64	Hexe Baumstil 3f1840
+ 74  37  39	Hexe Baumstil 4a2527
+ 82  28  71	Hexe Baumstil 521c47
+ 95  48  41	Hexe Baumstil 5f3029
+104  32  76	Hexe Baumstil 68204c
+116  64  47	Hexe Baumstil 74402f
+132  40  79	Hexe Baumstil 84284f
+140  82  56	Hexe Baumstil 8c5238
+168 108  72	Hexe Baumstil a86c48
+#
+# --- Ergänzungen 28.12.2026 (Baumstil: Farbreihen dunkel nach hell, docs/art/baumstil/stil.py) ---
+ 12  13  22	Laub 1
+ 18  26  42	Laub 2
+ 23  42  50	Laub 3
+ 29  60  58	Laub 4
+ 40  82  63	Laub 5
+ 58 108  72	Laub 6
+ 90 134  82	Laub 7
+134 160  92	Laub 8
+ 26  30  40	Laub warm 2
+ 40  52  48	Laub warm 3
+ 58  72  48	Laub warm 4
+ 88  89  47	Laub warm 5
+126 112  54	Laub warm 6
+168 138  66	Laub warm 7
+208 170  86	Laub warm 8
+ 13  21  26	Gras 1
+ 17  31  33	Gras 2
+ 22  42  40	Gras 3
+ 28  54  46	Gras 4
+ 36  69  54	Gras 5
+ 48  86  62	Gras 6
+ 66 106  70	Gras 7
+ 94 126  74	Gras 8
+ 10  12  22	Tanne 1
+ 15  22  38	Tanne 2
+ 19  36  46	Tanne 3
+ 24  52  52	Tanne 4
+ 32  70  60	Tanne 5
+ 44  90  70	Tanne 6
+ 68 114  82	Tanne 7
+108 142 100	Tanne 8
+ 12  14  26	Blaugrün 1
+ 19  26  44	Blaugrün 2
+ 24  42  60	Blaugrün 3
+ 30  62  74	Blaugrün 4
+ 40  86  88	Blaugrün 5
+ 58 114 112	Blaugrün 6
+ 92 146 136	Blaugrün 7
+148 184 164	Blaugrün 8
+ 20  13  24	Herbstlaub 1
+ 36  18  38	Herbstlaub 2
+ 62  22  40	Herbstlaub 3
+ 94  28  48	Herbstlaub 4
+134  42  60	Herbstlaub 5
+176  60  72	Herbstlaub 6
+212  96  90	Herbstlaub 7
+240 148 122	Herbstlaub 8
+ 28  19  30	Rinde 2
+ 46  28  36	Rinde 3
+ 68  42  42	Rinde 4
+ 94  58  48	Rinde 5
+124  79  58	Rinde 6
+156 108  72	Rinde 7
+192 147  94	Rinde 8
+ 15  13  24	Altholz 1
+ 28  26  40	Altholz 2
+ 44  42  58	Altholz 3
+ 64  64  78	Altholz 4
+ 88  88 100	Altholz 5
+116 116 122	Altholz 6
+148 148 144	Altholz 7
+184 182 168	Altholz 8
+ 20  16  28	Holunder 1
+ 36  30  44	Holunder 2
+ 58  50  64	Holunder 3
+ 84  73  90	Holunder 4
+116 104 120	Holunder 5
+152 140 148	Holunder 6
+188 176 172	Holunder 7
+220 210 194	Holunder 8
+ 30  20  28	Holz 2
+ 52  30  34	Holz 3
+ 78  46  42	Holz 4
+106  64  50	Holz 5
+136  86  64	Holz 6
+168 116  80	Holz 7
+204 154 104	Holz 8
+ 16  13  24	Stein 1
+ 28  24  40	Stein 2
+ 44  38  56	Stein 3
+ 64  56  78	Stein 4
+ 88  79 102	Stein 5
+116 106 128	Stein 6
+150 140 156	Stein 7
+186 178 182	Stein 8
+ 17  12  18	Erde 1
+ 26  18  23	Erde 2
+ 38  26  29	Erde 3
+ 52  36  33	Erde 4
+ 68  48  41	Erde 5
+ 87  62  49	Erde 6
+108  80  61	Erde 7
+132 102  80	Erde 8
+ 14  13  22	Pflaster 1
+ 23  23  34	Pflaster 2
+ 34  34  46	Pflaster 3
+ 47  47  59	Pflaster 4
+ 62  62  74	Pflaster 5
+ 82  82  92	Pflaster 6
+106 106 112	Pflaster 7
+134 134 132	Pflaster 8
+ 10   9  18	Eisen 1
+ 21  19  31	Eisen 2
+ 36  33  47	Eisen 3
+ 56  52  70	Eisen 4
+ 81  75  96	Eisen 5
+113 106 126	Eisen 6
+152 144 160	Eisen 7
+200 194 200	Eisen 8
+ 30  18  24	Gold 1
+ 62  36  32	Gold 2
+200 144  60	Gold 5
+228 180  80	Gold 6
+ 30  14  32	Magie 1
+ 58  18  48	Magie 2
+106  28  72	Magie 3
+154  38  96	Magie 4
+244 140 200	Magie 7
+ 26  12  22	Blutrot 1
+ 52  15  32	Blutrot 2
+ 92  22  40	Blutrot 3
+138  30  52	Blutrot 4
+244 140 132	Blutrot 7
+252 196 168	Blutrot 8
+ 18  14  34	Lila 1
+ 34  26  64	Lila 2
+ 56  42 104	Lila 3
+ 90  64 154	Lila 4
+128  96 196	Lila 5
+164 136 224	Lila 6
+200 176 244	Lila 7
+236 224 255	Lila 8
+ 30  26  38	Knochen 1
+ 60  52  64	Knochen 2
+100  88 104	Knochen 3
+146 130 140	Knochen 4
+188 170 164	Knochen 5
+216 202 184	Knochen 6
+255 248 234	Knochen 8
+  8  12  24	Wasser 1
+ 12  20  38	Wasser 2
+ 16  30  56	Wasser 3
+ 22  44  76	Wasser 4
+ 32  64 100	Wasser 5
+ 48  90 128	Wasser 6
+ 84 136 164	Wasser 7
+152 196 204	Wasser 8
+ 58  20  32	Flamme 1
+122  36  36	Flamme 2
+184  68  40	Flamme 3
+228 116  44	Flamme 4
+248 168  60	Flamme 5
+252 204 100	Flamme 6
+255 240 176	Flamme 7
+255 255 255	Flamme 8
+168  58  86	Stoff 8
+ 20  36  32	Moos 2
+ 28  52  40	Moos 3
+ 40  70  48	Moos 4
+ 56  90  56	Moos 5
+ 76 112  66	Moos 6
+106 140  80	Moos 7
+144 172 102	Moos 8
+ 12   8  18	Käfer 1
+ 26  14  34	Käfer 2
+ 46  20  56	Käfer 3
+ 70  32  78	Käfer 4
+100  48 102	Käfer 5
+136  70 126	Käfer 6
+172 100 150	Käfer 7
+208 144 180	Käfer 8
+ 16   8  14	Dornkäfer 1
+ 36  12  24	Dornkäfer 2
+ 64  14  36	Dornkäfer 3
+ 96  22  52	Dornkäfer 4
+132  36  70	Dornkäfer 5
+168  60  88	Dornkäfer 6
+200  96 112	Dornkäfer 7
+232 152 144	Dornkäfer 8
+ 10   8  20	Katze 1
+ 20  16  36	Katze 2
+ 32  26  58	Katze 3
+ 48  40  82	Katze 4
+ 68  58 112	Katze 5
+ 94  82 142	Katze 6
+126 116 174	Katze 7
+168 160 208	Katze 8
+ 22  18  26	Verdorrt 1
+ 38  32  42	Verdorrt 2
+ 58  50  56	Verdorrt 3
+ 82  72  70	Verdorrt 4
+108  96  86	Verdorrt 5
+136 122 106	Verdorrt 6
+164 152 132	Verdorrt 7
+192 182 160	Verdorrt 8
+ 11   9  20	Buch Leder 1
+ 20  16  42	Buch Leder 2
+ 30  24  56	Buch Leder 3
+ 42  33  72	Buch Leder 4
+ 56  44  92	Buch Leder 5
+ 74  58 116	Buch Leder 6
+146 116  90	Buch Papier 1
+176 148 122	Buch Papier 2
+200 176 142	Buch Papier 3
+218 198 164	Buch Papier 4
+230 214 184	Buch Papier 5
+239 228 204	Buch Papier 6
+ 94  58  36	Buch Gold 1
+138  90  44	Buch Gold 2
+180 126  56	Buch Gold 3
+240 200 112	Buch Gold 4
+255 242 204	Buch Gold 5
+112  28  72	Buch Magenta 1
+150  40  96	Buch Magenta 2
+220  84 156	Buch Magenta 3

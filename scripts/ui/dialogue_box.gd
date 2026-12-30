@@ -15,9 +15,9 @@ extends Control
 ##     var picked := await box.choose("NPC_MOTHER_MOSS", ["TRADE_…", "TRADE_NOTHING"])
 ##
 ## Wie Truhe und Kessel hält das Fenster das Spiel an, solange es offen ist,
-## also steht auch die Uhr. Grafiken in 1×, das Fenster ist auf scale = 2
-## gestellt (wie das Brau-Fenster). Aufbau nach dem Mockup in
-## docs/art/ui_generator/dialog.py.
+## also steht auch die Uhr. Grafiken und Schrift in 1× (seit 18.10.2026, wie
+## im Zielbild art_src/inspo/: flache Box über die ganze Breite statt doppelt
+## vergrößert). Aufbau nach dem Mockup in docs/art/ui_generator/dialog.py.
 
 signal finished
 signal chosen(index: int)
@@ -28,9 +28,9 @@ const NEXT_FRAMES := 4
 const NEXT_FPS := 6.0
 const NEXT_FRAME_SIZE := 8
 # Mit Portrait rückt der Text nach rechts (Mockup: Portrait 56 px breit).
-const TEXT_LEFT := 10.0
+const TEXT_LEFT := 12.0
 const TEXT_LEFT_WITH_PORTRAIT := 74.0
-const TEXT_RIGHT := 294.0
+const TEXT_RIGHT := 596.0
 # So viele Antworten passen gleichzeitig ins Fenster (wie die 3 Textzeilen).
 const CHOICE_ROWS := 3
 const CHOICE_BG := preload("res://assets/ui/dialog_choice_bg.png")
@@ -112,6 +112,9 @@ func is_choosing() -> bool:
 func _set_speaker(speaker_key: String, portrait_texture: Texture2D) -> void:
 	nameplate.visible = speaker_key != ""
 	name_label.text = tr(speaker_key)
+	# Ein PanelContainer wächst mit dem Text, schrumpft aber nicht von selbst:
+	# Ohne das bliebe das Schild nach "Mutter Moos" auch für "Ugo" so breit.
+	nameplate.reset_size()
 	portrait.texture = portrait_texture
 	portrait_frame.visible = portrait_texture != null
 	var left := TEXT_LEFT_WITH_PORTRAIT if portrait_texture else TEXT_LEFT
@@ -268,7 +271,7 @@ func _advance() -> void:
 
 
 func _show_line() -> void:
-	text_label.text = tr(_lines[_index])
+	text_label.text = fill_in(tr(_lines[_index]))
 	_shown = 0.0
 	text_label.visible_characters = 0
 	next_arrow.hide()
@@ -289,3 +292,12 @@ func _close() -> void:
 	get_tree().paused = false
 	Sfx.play("ui/close")
 	finished.emit()
+
+
+## Setzt Platzhalter in Gesprächszeilen ein: {witch} wird zum Namen, den die
+## Spielerin ihrer Hexe gegeben hat, ohne Namen zu "Hexe"/"witch".
+static func fill_in(text: String) -> String:
+	if not text.contains("{witch}"):
+		return text
+	var name: String = Grimoire.witch_name if Grimoire.witch_name != "" else TranslationServer.translate("WITCH_FALLBACK")
+	return text.replace("{witch}", name)

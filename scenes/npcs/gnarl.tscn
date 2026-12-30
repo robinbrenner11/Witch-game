@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc.tscn" id="1_npc"]
+[ext_resource type="Resource" path="res://data/npcs/gnarl.tres" id="2_data"]
+[ext_resource type="Script" path="res://scripts/systems/night_light.gd" id="3_light"]
+[ext_resource type="Texture2D" path="res://assets/effects/lights/light_round_64.png" id="4_light_texture"]
+[ext_resource type="Texture2D" path="res://assets/characters/npcs/gnarl.png" id="s1"]
+[ext_resource type="Texture2D" path="res://assets/characters/npcs/gnarl_glow.png" id="s2"]
+
+[node name="Gnarl" instance=ExtResource("1_npc")]
+data = ExtResource("2_data")
+
+[node name="Sprite" parent="Figure" index="0"]
+texture = ExtResource("s1")
+
+[node name="Glow" parent="Figure" index="1"]
+texture = ExtResource("s2")
+
+[node name="CandleLight" type="PointLight2D" parent="Figure"]
+position = Vector2(-10.5, -9)
+color = Color(1, 0.709804, 0.4, 1)
+texture = ExtResource("4_light_texture")
+texture_scale = 1.1
+script = ExtResource("3_light")
+base_energy = 0.9
+flicker = 0.15

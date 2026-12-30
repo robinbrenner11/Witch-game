@@ -18,7 +18,7 @@ Kurz: Ins Dorf (Graybox) kommt man nur über den **Seewald**, einen friedlichen,
         [Tiefer Wald]  Befall, Käfer
 ```
 
-- **Seewald** (`scenes/world/lakewood.tscn`, Node `Lakewood`): offener Wald, Wiese, See als Graybox (`Lake`, Pixelblöcke, Mondspiegelung je nach Mondphase), Trauerweiden, Kröten, Glühwürmchen. Keine Gegner, keine NPCs (vorerst).
+- **Garten und Seewald** sind seit 30.12.2026 ein Ort: die Oberwelt (`scenes/world/overworld.tscn`, Node `Overworld`), mit Hexenpforte und Waldweg ins Dorf. Früher (`scenes/world/old/lakewood.tscn`): offener Wald, Wiese, See als Graybox (`Lake`, Pixelblöcke, Mondspiegelung je nach Mondphase), Trauerweiden, Kröten, Glühwürmchen. Keine Gegner, keine NPCs (vorerst).
 - **Dorf**: unregelmäßiger Waldrand, geschwungene Pflasterstraße vom Waldweg zum unregelmäßigen Platz, Gassen aus Trampelpfad, gemauerter Markt im Osten, Häuser versetzt. Beide Eingänge im Westen, passend zur Richtung, aus der man kommt.
 - Erzeugt wurden Boden und Deko beider Orte mit einem Hilfsskript (nicht im Repo). Von Hand weiterbauen im Editor geht ganz normal.
 
@@ -51,6 +51,8 @@ GrayboxBuilding scripts/world/graybox_building.gd  Platzhalter-Haus aus Farbflä
 **einen gesperrten Weg:** am `Exit` (und ggf. am `GardenGate`) `required_flag` eintragen. Solange das Flag fehlt, bleibt das Tor zu, und der Ausgang meldet `locked_message`. Freischalten: irgendein System ruft `WorldState.set_flag("…")` auf, z. B. ein Gespräch über `sets_flag`.
 
 **Tausch bei einem NPC (16.10.):** pro Angebot eine `.tres` in `data/trades/<npc>/` (`TradeOffer`: will Item und Menge, gibt Item und Menge, optional `per_night`, Mondphasen, Flags). Kein Code nötig: Nach jedem Gespräch zeigt der NPC die Angebote in der Antwort-Auswahl der Dialogbox, nach einem Tausch erneut, bis „Gerade nichts“ oder Esc. Erster Händler: Mutter Moos im Seewald v2.
+
+**den Namen der Hexe in einer Zeile (05.11.):** `{witch}` im Text, die Dialogbox setzt den Namen ein (ohne Namen „Hexe“/„witch“, `DialogueBox.fill_in`). Sparsam einsetzen, damit es besonders bleibt.
 
 **einen NPC erst später auftauchen lassen:** `appears_flag` in seinen Daten. Laut Design erscheinen neue NPCs nur durch eine Aktion der Spielerin.
 

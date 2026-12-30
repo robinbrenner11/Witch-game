@@ -10,6 +10,8 @@ INTRO_LINE_2,The villagers keep it at bay. Barely.,Die Dorfbewohner halten sie i
 INTRO_LINE_3,The old witch they now call Mother Blight fled and never returned.,"Die alte Hexe, die sie heute Mother Blight nennen, floh und kam nie zurück."
 INTRO_LINE_4,Her garden has been waiting ever since.,Ihr Garten wartet seitdem.
 INTRO_CONTINUE,Press any key,Weiter mit einer Taste
+INTRO_NAME_PROMPT,And you? What is your name?,Und du? Wie heißt du?
+INTRO_NAME_HINT,Type a name and press %s,Name eingeben und %s drücken
 MSG_BAG_FULL,No more room in your bag.,Kein Platz mehr in der Tasche.
 MSG_SOIL_WAITS,The soil is waiting for a seed.,Die Erde wartet auf Samen.
 MSG_PLANT_HELD_BACK,Something is holding it back.,Etwas hält sie zurück.
@@ -52,7 +54,7 @@ Fang klein an:"
 GOAL_PLANT,Put a seed in the earth.,Leg einen Samen in die Erde.
 GOAL_BREW,Toss ingredients into my cauldron and see what happens.,"Wirf Zutaten in meinen Kessel und sieh, was geschieht."
 GOAL_SLEEP,Sleep. The night works for you.,Schlaf. Die Nacht arbeitet für dich.
-GOAL_WAKE,Wake the earth with a snap (R).,Weck die Erde mit einem Schnippen (R).
+GOAL_WAKE,Wake the earth with a snap (%s).,Weck die Erde mit einem Schnippen (%s).
 BOOK_UNDISCOVERED,Not yet discovered.,Noch nicht entdeckt.
 BOOK_USE_DRINK,For drinking.,Zum Trinken.
 BOOK_USE_POUR,For pouring onto a bed.,Zum Ausgießen auf ein Beet.
@@ -166,15 +168,10 @@ PATH_WILDCRAFT_MOONPICKER_DESC,"Moonmoss opens for you in any phase, once per mo
 PATH_WILDCRAFT_PATHFINDER,Pathfinder,Pfadfinderin
 PATH_WILDCRAFT_PATHFINDER_DESC,You find shortcuts through the woods.,Du findest Abkürzungen durch den Wald.
 PATH_WILDCRAFT_PAGEFINDER,Pagefinder,Seitenfinderin
-PATH_WILDCRAFT_PAGEFINDER_DESC,Page fragments show on your map.,Seitenfragmente erscheinen auf deiner Karte.
+PATH_WILDCRAFT_PAGEFINDER_DESC,"In every moon phase, your shadow points to loose pages nearby.","In jeder Mondphase zeigt dein Schatten auf lose Seiten in der Nähe."
 MSG_LEVEL_UP,%s rose to level %d.,%s ist auf Stufe %d gestiegen.
 BOOK_LEVEL,Level %d,Stufe %d
-BOOK_LEVEL_MAX,"Level %d, mastered","Stufe %d, gemeistert"
-BOOK_PATHS,Witch Paths,Hexenpfade
-BOOK_PATH_LOCKED,Opens at level %d.,Öffnet sich auf Stufe %d.
 BOOK_PATH_CHOOSE,Choose,Wählen
-BOOK_PATH_UNKNOWN,Depends on your first path.,Hängt von deinem ersten Pfad ab.
-BOOK_MILESTONE,A path opens,Ein Pfad öffnet sich
 REWARD_ITEM,%d× %s,%d× %s
 REWARD_RECIPE,Recipe: %s,Rezept: %s
 STAT_HARVEST_BONUS,+%d%% extra harvest,+%d %% Extra-Ernte
@@ -198,7 +195,6 @@ BOOK_OFFER,Offer,Opfern
 BOOK_MOON_CONDITION,Only beneath a %s.,Nur unter einem %s.
 BOOK_NOTHING_TO_RESTORE,No page is waiting here.,Hier wartet keine Seite.
 BOOK_FRAGMENTS,%d of %d pieces,%d von %d Stücken
-BOOK_PATH_CHANGE,Change path (%s),Pfad wechseln (%s)
 ENTRY_MANDRAKE_1,A root with a face. It hums when the moon is low.,"Eine Wurzel mit Gesicht. Sie summt, wenn der Mond tief steht."
 ENTRY_MANDRAKE_2,Ripe after a few nights. Pull it quickly.,Nach ein paar Nächten reif. Schnell herausziehen.
 ENTRY_MANDRAKE_3,Pairs with Ghost Fern for growth.,Mit Geisterfarn wird daraus Wachstum.
@@ -256,8 +252,6 @@ TAB_JOURNAL,Journal,Tagebuch
 TAB_PEOPLE,People,Leute
 TAB_HERBARIUM,Herbarium,Herbarium
 TAB_BESTIARY,Bestiary,Bestiarium
-BOOK_HINT,A/D turn  ·  W/S chapter  ·  B close,A/D blättern  ·  W/S Kapitel  ·  B schließen
-BOOK_HINT_LECTERN,Lectern  ·  A/D turn  ·  W/S chapter  ·  B close,Lesepult  ·  A/D blättern  ·  W/S Kapitel  ·  B schließen
 MSG_GIFT_WAITS,A gift waits in your grimoire.,Ein Geschenk wartet in deinem Grimoire.
 BOOK_CLAIM,Take,Nehmen
 BOOK_GROWS_BY,Grows by: %s,Wächst durch: %s
@@ -267,17 +261,51 @@ ACTION_HARVEST,harvesting,Ernten
 ACTION_BREW,brewing,Brauen
 ACTION_BREW_EXPERIMENT,new mixtures,neue Mischungen
 ACTION_FORAGE,foraging,Sammeln
-ACTION_CLEAR,clearing weeds,Wildgras räumen
+ACTION_CLEAR,weeding,Jäten
 ACTION_VISIT,new places,neue Orte
 ACTION_PAGE,found pages,gefundene Seiten
-BOOK_PATH_CONFIRM,Really?,Wirklich?
+BOOK_PATH_CONFIRM,Really choose?,Wirklich wählen?
+BOOK_HINT_TURN,%s/%s turn  ·  %s/%s chapter,%s/%s blättern  ·  %s/%s Kapitel
+BOOK_HINT_ACT,%s select  ·  %s close,%s wählen  ·  %s schließen
+BOOK_NOTES,Notes,Notizen
+BOOK_GROWTH,Growth,Wuchs
+BOOK_MAKES,Becomes,Daraus wird
+BOOK_MAKES_NONE,"Something, surely. The cauldron will know.",Irgendetwas bestimmt. Der Kessel weiß es.
+BOOK_TO_RECIPE,Open the recipe,Zum Rezept
+BOOK_INGREDIENTS,Ingredients,Zutaten
+BOOK_PERSON_UNKNOWN,Someone is out there.,Dort draußen ist jemand.
+BOOK_MASTERED,Mastered,Gemeistert
+BOOK_GIFT_WAITS,A gift is waiting,Geschenk wartet
+BOOK_NODE_NEXT,Up next,Als Nächstes
+BOOK_NODE_REACHED,Reached,Erreicht
+BOOK_NODE_LOCKED,Still to come,Kommt noch
+BOOK_TAKEN,Already taken.,Schon abgeholt.
+BOOK_WORKS_ALWAYS,Works from now on.,Wirkt von jetzt an.
+BOOK_XP_LEFT,%d more experience.,Noch %d Erfahrung.
+BOOK_LEVELS_LEFT,%d more levels.,Noch %d Stufen.
+BOOK_LEVEL_LEFT,One more level.,Noch eine Stufe.
+BOOK_PATH_ONE,Witch path,Hexenpfad
+BOOK_PATH_CHOOSE_TITLE,Choose your path,Wähle deinen Pfad
+BOOK_PATH_GROWS_FROM,grows from %s,wächst aus %s
+BOOK_PATH_EXCLUDES,Closes off %s.,Schließt %s aus.
+BOOK_PATH_NEEDS,Only grows from %s.,Wächst nur aus %s.
+BOOK_PATH_WILTED,Wilted when you chose %s.,"Verwelkt, seit du %s gewählt hast."
+BOOK_PATH_RESPEC_HINT,"You can change paths at the lectern, for a price.","Am Lesepult kannst du wechseln, das kostet etwas."
+BOOK_PATH_BACK,Not yet,Noch nicht
+BOOK_PATH_CHANGE_COST,Changing this path costs %s.,Diesen Pfad zu wechseln kostet %s.
+BOOK_PATH_CHANGE_BUTTON,Change path,Pfad wechseln
+BOOK_PATH_DORMANT,Still asleep: nothing in the game uses this yet.,Schläft noch: Im Spiel gibt es dafür noch nichts.
+BOOK_PATH_PARTIAL_LINGERING,So far this only lengthens clouds of thrown potions.,Verlängert bisher nur die Wolken von Wurftränken.
+BOOK_BRANCH_SEALED,Sealed branch,Versiegelter Ast
+BOOK_BRANCH_SEALED_TEXT,The Bitterbloom holds this branch shut. One day it will let go.,Die Bitterblüte hält diesen Ast geschlossen. Irgendwann lässt sie los.
 BOOK_PATH_CHOSEN,Your path,Dein Pfad
 BOOK_NEED,×%d,×%d
 BOOK_HAVE_MISSING,missing,fehlt
 BOOK_USE_POUR_SHORT,pour on a bed,aufs Beet gießen
 BOOK_USE_DRINK_SHORT,drink it,trinken
 BOOK_USE_THROW_SHORT,throw in a fight,im Kampf werfen
-BOOK_STRENGTH_TEXT,The sum of all your disciplines. Some things only answer a strong witch.,Die Summe all deiner Disziplinen. Manches antwortet nur einer starken Hexe.
+BOOK_STRENGTH_TEXT,The sum of all your disciplines.,Die Summe all deiner Disziplinen.
+BOOK_STRENGTH_TOOLTIP,Some things only answer a strong witch.,Manches antwortet nur einer starken Hexe.
 BOOK_OVERVIEW_PAGES,Pages found,Seiten gefunden
 BOOK_OVERVIEW_RECIPES,Recipes known,Rezepte bekannt
 BOOK_OVERVIEW_HERBARIUM,Herbarium,Herbarium
@@ -287,7 +315,7 @@ REWARD_XP,+%d %s,+%d %s
 BOOK_FACTS,%d of %d known,%d von %d bekannt
 BOOK_BLANK_PAGE,More of Vespera's pages are scattered out there.,Weitere Seiten von Vespera liegen irgendwo dort draußen.
 BOOK_TO_HERBARIUM,Look it up in the herbarium,Im Herbarium nachsehen
-BOOK_INDICATOR,Grimoire (B),Grimoire (B)
+BOOK_INDICATOR,Grimoire (%s),Grimoire (%s)
 MOON_NEW,New Moon,Neumond
 MOON_WAXING,Waxing Moon,Zunehmender Mond
 MOON_HALF,Half Moon,Halbmond
@@ -380,13 +408,18 @@ DLG_WATCHMAN_RUMOR_EMBER_1,See those orange mushrooms in the woods? Ember morels
 DLG_WATCHMAN_RUMOR_EMBER_2,The old hunters threw them at the beetles. Never asked how they made them fly.,"Die alten Jäger haben sie nach den Käfern geworfen. Wie sie die zum Fliegen brachten, habe ich nie gefragt."
 DLG_WATCHMAN_RUMOR_GROWTH_1,Farmers here used to bury a mandrake at the edge of the field. Said it made the crops jump.,Die Bauern hier haben früher eine Alraune am Feldrand vergraben. Angeblich sind die Pflanzen dann nur so in die Höhe geschossen.
 DLG_WATCHMAN_RUMOR_GROWTH_2,The council forbade it. Too much screaming.,Der Rat hat es verboten. Zu viel Geschrei.
+DLG_WATCHMAN_RUMOR_GNARL_1,"Most nights a candle burns deep in the woods, by the sick trees. Someone carves there.","Fast jede Nacht brennt tief im Wald eine Kerze, bei den kranken Bäumen. Da schnitzt jemand."
+DLG_WATCHMAN_RUMOR_GNARL_2,Coughs like an old cart. Never comes to the village.,Hustet wie ein alter Karren. Kommt nie ins Dorf.
+DLG_WATCHMAN_WORKSHOP_1,"The old workshop has a light again. Your carver, I hear. About time someone used it.","In der alten Werkstatt brennt wieder Licht. Dein Schnitzer, höre ich. Wurde Zeit, dass sie jemand nutzt."
 DLG_WATCHMAN_BROTHER_1,My brother walked into those woods ten years ago. Said he would be back by dawn.,"Mein Bruder ist vor zehn Jahren in diesen Wald gegangen. Er sagte, er sei bis zum Morgen zurück."
 DLG_WATCHMAN_BROTHER_2,I keep the lantern lit out here. Just in case.,Ich lasse die Laterne hier draußen brennen. Nur für alle Fälle.
-DLG_WATCHMAN_DAWN_1,"The sky is going pale. Go home, witch. The sun has no love for your kind.","Der Himmel wird blass. Geh nach Hause, Hexe. Die Sonne mag deinesgleichen nicht."
+DLG_WATCHMAN_DAWN_1,"The sky is going pale. Go home, {witch}. The sun has no love for your kind.","Der Himmel wird blass. Geh nach Hause, {witch}. Die Sonne mag deinesgleichen nicht."
+WITCH_FALLBACK,witch,Hexe
 DLG_WATCHMAN_NEW_MOON_1,No moon tonight. Darker than usual. Stay near the lanterns.,Kein Mond heute Nacht. Dunkler als sonst. Bleib in der Nähe der Laternen.
 DLG_WATCHMAN_FULL_MOON_1,Full moon. They say the mushroom ring in the woods glows on nights like this.,"Vollmond. Man sagt, der Pilzring im Wald leuchtet in solchen Nächten."
 MSG_RUMOR,A rumor. The grimoire takes note.,Ein Gerücht. Das Grimoire merkt es sich.
 MSG_GATE_LOCKED,Bolted from the other side.,Von der anderen Seite verriegelt.
+MSG_NORTH_PATH,"The path climbs on into the hills. Not tonight.","Der Weg führt weiter in die Hügel. Heute Nacht nicht."
 MSG_PATH_LOCKED,The path ends at a bolted gate.,Der Weg endet an einer verriegelten Pforte.
 MSG_WITCH_GATE_OPEN,The old gate by the lake is open now.,Die alte Pforte am See ist jetzt offen.
 CONTROLS_FULLSCREEN,Fullscreen,Vollbild
@@ -458,7 +491,7 @@ DLG_MOSS_MOON_FULL,"Full moon. Tonight the lake will carry you to the island, if
 DLG_MOSS_SMALLTALK_1,"My kin in the deep woods have gone quiet. The bloom, I think.","Meine Verwandten im tiefen Wald sind still geworden. Die Blüte, glaube ich."
 DLG_MOSS_SMALLTALK_2,Peel the bark gently. The willows remember who was rough.,"Schäl die Rinde sanft. Die Weiden merken sich, wer grob war."
 DLG_MOSS_SMALLTALK_3,Dusk berries? The night folk love them more than gold.,Dämmerbeeren? Das Nachtvolk liebt sie mehr als Gold.
-TRADE_OFFER,%d× %s for %d× %s,%d× %s gegen %d× %s
+TRADE_OFFER,%s for %d× %s,%s gegen %d× %s
 TRADE_NOTHING,Nothing for now.,Gerade nichts.
 MSG_TRADE_MISSING,You do not have enough %s.,Dir fehlt %s.
 NPC_UGO,Ugo,Ugo
@@ -469,3 +502,241 @@ DLG_UGO_FIRST_3,At half moon Ugo sits at the village market. The humans pretend 
 DLG_UGO_MARKET,"Half moon! Ugo's favourite. Even the baker buys, after dark.","Halbmond! Ugos Liebling. Sogar die Bäckerin kauft, nach Einbruch der Dunkelheit."
 DLG_UGO_SMALLTALK_1,You brew muck? Wonderful muck. Ugo takes all of it.,Du braust Schlamm? Herrlicher Schlamm. Ugo nimmt alles.
 DLG_UGO_SMALLTALK_2,"The buds from the blight? Ugo knows nothing. Ugo has some, though.",Die Knospen von der Blüte? Ugo weiß von nichts. Ugo hat aber welche.
+TRADE_UPGRADE,%s: %s,%s: %s
+TRADE_GIVE,Give %s,%s geben
+NPC_GNARL,Gnarl,Gnarl
+NPC_GNARL_ROLE,Root carver. Cuts what the bloom has grown.,"Wurzelschnitzer. Schneidet, was die Blüte gewachsen hat."
+DLG_GNARL_FIRST_1,"Careful, witch. This wood bites back. *cough*","Vorsicht, Hexe. Dieses Holz beißt zurück. *hust*"
+DLG_GNARL_FIRST_2,"Gnarl. Root carver. I cut what the bloom has grown, before it grows further.","Gnarl. Wurzelschnitzer. Ich schneide, was die Blüte gewachsen hat, bevor es weiterwächst."
+DLG_GNARL_FIRST_3,"The dust sits in my chest. Bring me a mending draught, and I will carve for you.","Der Staub sitzt mir in der Brust. Bring mir einen Heiltrank, dann schnitze ich für dich."
+DLG_GNARL_RUMOR_MENDING,Vespera brewed hers with lantern berries. Smelled like a warm stove.,Vespera hat ihren mit Laternenbeeren gebraut. Roch wie ein warmer Ofen.
+DLG_GNARL_ASK,*cough* A mending draught. That is all I ask.,*hust* Ein Heiltrank. Mehr will ich nicht.
+DLG_GNARL_FOREST_SMALLTALK,"Digitalis, hm? Fine wood. Could be finer.","Digitalis, hm? Gutes Holz. Könnte besser sein."
+DLG_GNARL_THANKS,Better already. Tomorrow I move to the old workshop in the village. Away from this dust.,Schon besser. Morgen ziehe ich in die alte Werkstatt im Dorf. Weg von diesem Staub.
+DLG_GNARL_WORKSHOP_1,"The roof leaks, but the bloom stays outside. Good trade.","Das Dach leckt, aber die Blüte bleibt draußen. Guter Tausch."
+DLG_GNARL_WORKSHOP_2,"Bring me crystal from behind the waterfall, and your staff learns to pierce.","Bring mir Kristall von hinterm Wasserfall, dann lernt dein Stab, durchzuschlagen."
+DLG_GNARL_WORKSHOP_3,Morels and willow bark harden a blade. Tough enough for bloom vines.,Glutmorcheln und Weidenrinde härten eine Klinge. Zäh genug für Blütenranken.
+DLG_GNARL_SMALLTALK_1,"Your cauldron is too small. Crystal and bark, and I widen the rim.","Dein Kessel ist zu klein. Kristall und Rinde, dann weite ich den Rand."
+DLG_GNARL_SMALLTALK_2,"The cough is better. Do not tell the watchman, he worries.","Der Husten ist besser. Sag's nicht dem Nachtwächter, der macht sich Sorgen."
+DLG_GNARL_SMALLTALK_3,Every petal you bring is one the woods do not have to carry.,"Jedes Blatt, das du bringst, muss der Wald nicht mehr tragen."
+MSG_GNARL_MOVING,Gnarl packs his tools. From tomorrow night he works in the village workshop.,Gnarl packt sein Werkzeug. Ab morgen Nacht arbeitet er in der Werkstatt im Dorf.
+MSG_VINES_TOO_TOUGH,The blade slides off. These vines are too tough for it.,Die Klinge rutscht ab. Diese Ranken sind zu zäh für sie.
+UPGRADE_STAFF_2,Staff II,Stab II
+UPGRADE_STAFF_2_NOTE,Staff II: the heavy spell now pierces one creature.,Stab II: Der starke Zauber durchschlägt jetzt ein Wesen.
+UPGRADE_SICKLE_2,Sickle II,Sichel II
+UPGRADE_SICKLE_2_NOTE,Sickle II: the blade now cuts bloom vines.,Sichel II: Die Klinge schneidet jetzt Blütenranken.
+UPGRADE_CAULDRON_2,Cauldron II,Kessel II
+UPGRADE_CAULDRON_2_NOTE,Your cauldron now holds four ingredients.,Dein Kessel fasst jetzt vier Zutaten.
+BOOK_GROUP_FAR,Far places,Ferne Orte
+ENTRY_WILLOW_BARK_1,Bitter bark from the weeping willows by the lake.,Bittere Rinde von den Trauerweiden am See.
+ENTRY_WILLOW_BARK_2,The willows grow new bark after three nights.,Die Weiden bilden nach drei Nächten neue Rinde.
+ENTRY_WILLOW_BARK_3,Old wives chew it against pain. Gnarl uses it for handles.,Alte Frauen kauen sie gegen Schmerzen. Gnarl macht Griffe daraus.
+ENTRY_MOON_WATER_1,Lake water that held the full moon.,"Seewasser, in dem der Vollmond lag."
+ENTRY_MOON_WATER_2,"Only on full moon nights, and only a little.","Nur in Vollmondnächten, und nur ein wenig."
+ENTRY_MOON_WATER_3,It shines brighter near the bloom. Or the bloom shrinks from it.,Nahe der Blüte leuchtet es heller. Oder die Blüte weicht davor zurück.
+ENTRY_CAVE_CRYSTAL_1,It grows in the dark behind the waterfall.,Er wächst im Dunkeln hinter dem Wasserfall.
+ENTRY_CAVE_CRYSTAL_2,A broken stone grows back after four nights.,Ein abgebrochener Stein wächst nach vier Nächten nach.
+ENTRY_CAVE_CRYSTAL_3,It hums with Digitalis. Gnarl knows why.,"Er summt mit Digitalis. Gnarl weiß, warum."
+ENTRY_SWAMP_LIGHT_1,A mushroom that glows like a will-o'-wisp.,"Ein Pilz, der wie ein Irrlicht leuchtet."
+ENTRY_SWAMP_LIGHT_2,It hides from the light and comes back in the bog.,Er versteckt sich vor dem Licht und kommt im Moor wieder.
+ENTRY_SWAMP_LIGHT_3,Ugo pays well for it. Ugo never says why.,"Ugo zahlt gut dafür. Ugo sagt nie, warum."
+ENTRY_BLOOM_BUD_1,"A closed bud of the bloom, like a fist.","Eine geschlossene Knospe der Blüte, wie eine Faust."
+ENTRY_BLOOM_BUD_2,Near the bloom hearts they open.,Nahe der Blütenherzen öffnen sie sich.
+ENTRY_BLOOM_BUD_3,"Brewed with moon water, it turns against its own kind.","Mit Mondwasser gebraut, wendet sie sich gegen ihresgleichen."
+MSG_BLOOM_MIST,A magenta mist hangs between the trees. Buds glow inside it.,Ein Magenta-Nebel hängt zwischen den Bäumen. Darin glimmen Knospen.
+LOOK_BLOOM_MIST,"Behind the mist, a broken tower. Something in it beats like a heart.",Hinter dem Nebel ein zerbrochener Turm. Etwas darin schlägt wie ein Herz.
+MSG_HEART_AWAKENS,The bloom heart wakes. The ground starts to move.,Das Blütenherz erwacht. Der Boden gerät in Bewegung.
+MSG_HEART_CLOSES,The heart closes its petals and calls for help.,Das Herz schließt seine Blätter und ruft um Hilfe.
+MSG_HEART_SHIELDED,The closed bud does not yield. Something has to open it.,Die geschlossene Knospe gibt nicht nach. Etwas muss sie öffnen.
+MSG_HEART_OPENS,The petals open again.,Die Blätter öffnen sich wieder.
+MSG_HEART_CLEANSED,The bloom heart withers. The woods breathe out.,Das Blütenherz welkt. Der Wald atmet auf.
+PAGE_JOURNAL_02_LORE,"They will call it a curse. It was a wish. I asked the garden to keep me as I am, and it listened too well.","Sie werden es einen Fluch nennen. Es war ein Wunsch. Ich bat den Garten, mich zu bewahren, wie ich bin, und er hörte zu gut zu."
+PAGE_JOURNAL_02_STUB,The,Sie
+BOOK_FORMS_HINT,Forms you know. Gnarl carves them finer.,"Formen, die du kennst. Gnarl schnitzt sie feiner."
+BOOK_FORM_LIGHT,Left click: %s,Linksklick: %s
+BOOK_FORM_HEAVY,Right click: %s,Rechtsklick: %s
+BOOK_FORM_WORLD,Outside a fight: %s,Außerhalb des Kampfs: %s
+BOOK_FORM_MAX,Gnarl cannot carve it any finer.,Feiner kann Gnarl sie nicht schnitzen.
+BOOK_FORM_NEXT,%s at Gnarl: %s,%s bei Gnarl: %s
+DIGITALIS_STAFF_LIGHT,a quick spark towards the cursor.,ein schneller Funke zur Maus.
+DIGITALIS_STAFF_HEAVY,a slow spell that bursts in a circle.,"ein langsamer Zauber, der im Kreis platzt."
+DIGITALIS_STAFF_WORLD,nothing yet. It listens.,noch nichts. Er lauscht.
+DIGITALIS_SICKLE_LIGHT,a short cut in an arc.,ein kurzer Schnitt im Bogen.
+DIGITALIS_SICKLE_HEAVY,a wide sweep around you.,ein weiter Hieb rund um dich.
+DIGITALIS_SICKLE_WORLD,cuts wild grass and weeds.,schneidet Wildgras und Unkraut.
+BOOK_PERSON_WHERE,Found at: %s,Zu finden: %s
+BOOK_PERSON_TRADES,Trades: %s,Tauscht: %s
+BOOK_PERSON_UPGRADES,upgrades for Digitalis,Upgrades für Digitalis
+PLACE_VILLAGE,the village,im Dorf
+PLACE_FOREST,the deep woods,im tiefen Wald
+PLACE_LAKEWOOD,the lake woods,im Seewald
+PLACE_OVERWORLD,the hut by the lake,an der Hütte am See
+PLACE_SWAMP,the swamp,im Sumpf
+NPC_WATCHMAN_IMPRESSION,"Tired eyes, a steady lantern. He worries more than he says.","Müde Augen, eine ruhige Laterne. Er sorgt sich mehr, als er sagt."
+NPC_MOTHER_MOSS_IMPRESSION,Older than the village. She smells of rain and keeps every seed.,Älter als das Dorf. Sie riecht nach Regen und hütet jeden Samen.
+NPC_UGO_IMPRESSION,Talks about himself as if he were someone else. Loves muck.,"Spricht von sich, als wäre er jemand anders. Liebt Schlamm."
+NPC_GNARL_IMPRESSION,"Small, gruff, coughing. His hands know wood better than words.","Klein, brummig, hustend. Seine Hände kennen Holz besser als Worte."
+BOOK_GROUP_BLIGHTED,Blighted,Befallen
+BEAST_BLIGHT_BEETLE,Blight Beetle,Befallener Käfer
+BEAST_BLIGHT_BEETLE_HORNED,Thorn Beetle,Dornkäfer
+BEAST_BLOOM_HEART_1,Bloom Heart of the Tower,Blütenherz im Turm
+ENTRY_BLIGHT_BEETLE_1,A beetle with a bloom on its shell. It charges along a glowing trail.,Ein Käfer mit einer Blüte auf dem Panzer. Er rennt eine leuchtende Spur entlang.
+ENTRY_BLIGHT_BEETLE_2,Step aside when the trail flares. After a charge it needs a breath.,"Weich aus, wenn die Spur aufleuchtet. Nach dem Anlauf braucht er Luft."
+ENTRY_BLIGHT_BEETLE_3,"Cleansed, it leaves a bitter petal and runs home.",Gereinigt lässt er ein bitteres Blatt zurück und rennt nach Hause.
+ENTRY_BLIGHT_BEETLE_HORNED_1,Horns and thorns. It charges twice before it rests.,"Hörner und Dornen. Er rennt zweimal an, bevor er rastet."
+ENTRY_BLIGHT_BEETLE_HORNED_2,At new moon they come in numbers.,Bei Neumond kommen sie in Scharen.
+ENTRY_BLIGHT_BEETLE_HORNED_3,Its shell is tougher. A burst hits it from all sides.,Sein Panzer ist zäher. Ein platzender Zauber trifft ihn von allen Seiten.
+ENTRY_BLOOM_HEART_1_1,A knot of roots that beat like a heart in the old tower.,"Ein Knoten aus Wurzeln, der im alten Turm wie ein Herz schlug."
+ENTRY_BLOOM_HEART_1_2,"When it closed, cleansing mist opened it again.","Als es sich schloss, öffnete Reinigungsnebel es wieder."
+ENTRY_BLOOM_HEART_1_3,"It held a page of Vespera's journal, like a seed.","Es hielt eine Seite aus Vesperas Tagebuch, wie einen Samen."
+ACTION_CLEANSE,cleansing creatures,Wesen reinigen
+PATH_WARDING_HEXBLADE,Hexblade,Hexenklinge
+PATH_WARDING_HEXBLADE_DESC,Close and sharp. Sickle cuts deal +1 damage.,Nah und scharf. Sichelhiebe machen +1 Schaden.
+PATH_WARDING_HEXCASTER,Hexcaster,Hexenruferin
+PATH_WARDING_HEXCASTER_DESC,Far and bright. Staff spells deal +1 damage.,Weit und hell. Stabzauber machen +1 Schaden.
+STAT_SLASH_DAMAGE,+%d sickle damage,+%d Sichelschaden
+STAT_BOLT_DAMAGE,+%d staff damage,+%d Stabschaden
+PAGE_RECIPE_CLEANSING_MIST_LORE,"Fern for the spirit, moon water for the eyes, and one of its own buds. The bloom cannot bear to see itself.","Farn für den Geist, Mondwasser für die Augen und eine ihrer eigenen Knospen. Die Blüte erträgt es nicht, sich selbst zu sehen."
+PAGE_JOURNAL_CAVE_LORE,"Behind the water the stones hum when I bring the staff. It chose me here, I think. Or I chose it. I no longer remember which.","Hinter dem Wasser summen die Steine, wenn ich den Stab mitbringe. Hier hat er mich gewählt, glaube ich. Oder ich ihn. Ich weiß nicht mehr, was von beidem."
+PAGE_JOURNAL_CAVE_STUB,Beh,Hin
+NPC_WREN,Wren,Wren
+NPC_WREN_ROLE,A wayfarer from the mountains. Comes with the half moon.,Eine Reisende aus den Bergen. Kommt mit dem Halbmond.
+NPC_WREN_IMPRESSION,"Boots full of snow in summer. She laughs at the bridge, but not about it.","Stiefel voller Schnee im Sommer. Sie lacht über die Brücke, aber nicht darüber."
+DLG_WREN_FIRST_1,A witch at the market. The mountains told me there would be one again.,"Eine Hexe auf dem Markt. Die Berge haben gesagt, es gäbe wieder eine."
+DLG_WREN_FIRST_2,"Wren. I walk the old road over the gorge, while it still holds.","Wren. Ich gehe die alte Straße über die Schlucht, solange sie noch hält."
+DLG_WREN_FIRST_3,I trade what the valley lacks for what the mountains lack. Every half moon.,"Ich tausche, was dem Tal fehlt, gegen das, was den Bergen fehlt. Jeden Halbmond."
+DLG_WREN_RUMOR_DUSK,Up north they brew dusk berries with nightshade. The beetles walk right past them.,Oben im Norden brauen sie Dämmerbeeren mit Nachtschatten. Die Käfer laufen an ihnen vorbei.
+DLG_WREN_SMALLTALK_1,The gorge bridge groans more each crossing. Someone should mend it.,Die Schluchtbrücke ächzt bei jedem Gang mehr. Jemand sollte sie flicken.
+DLG_WREN_SMALLTALK_2,Crystals hum louder in the cold. Did you know?,Kristalle summen in der Kälte lauter. Wusstest du das?
+DLG_WREN_SMALLTALK_3,"Half moon is honest light. Half seen, half hidden.","Halbmond ist ehrliches Licht. Halb gesehen, halb verborgen."
+DREAM_BELLS_TITLE,I dreamt of the humming stones.,Ich träumte von den summenden Steinen.
+DREAM_BELLS_1,"Water, loud as a crowd. A young woman wades behind the falls.","Wasser, laut wie eine Menge. Eine junge Frau watet hinter den Fall."
+DREAM_BELLS_2,She holds up a stalk of foxglove. The stones begin to hum.,Sie hält einen Fingerhut-Stängel hoch. Die Steine beginnen zu summen.
+DREAM_BELLS_3,"The bells ring without wind, as if they were counting years.","Die Glocken läuten ohne Wind, als zählten sie Jahre."
+DREAM_WISH_TITLE,I dreamt of a garden in daylight.,Ich träumte von einem Garten bei Tag.
+DREAM_WISH_1,"A garden in daylight. Everything is in bloom, all at once.","Ein Garten bei Tag. Alles blüht, alles zugleich."
+DREAM_WISH_2,Vespera kneels between the beds. Her hands are older than her face.,Vespera kniet zwischen den Beeten. Ihre Hände sind älter als ihr Gesicht.
+DREAM_WISH_3,"Keep me, she whispers into the soil. Just as I am.","Bewahre mich, flüstert sie in die Erde. Genau so, wie ich bin."
+DREAM_WISH_4,"The roots listen. Far away in the woods, a bud opens.",Die Wurzeln hören zu. Weit weg im Wald öffnet sich eine Knospe.
+PAGE_JOURNAL_RING_LORE,Full moon. I danced in the ring until the mushrooms glowed and the garden sang back. I should have stopped there.,"Vollmond. Ich tanzte im Ring, bis die Pilze glühten und der Garten zurücksang. Dort hätte ich aufhören sollen."
+PAGE_JOURNAL_RING_STUB,Ful,Vol
+NPC_OWL,Owl,Eule
+OWL_FIRST,"Hoo. You carry her book. I watched her write it, long ago.","Huu. Du trägst ihr Buch. Ich sah sie es schreiben, vor langer Zeit."
+OWL_HINT_CAVE,"Where the water falls loudest, stones remember a song. A page sleeps there in the dark.","Wo das Wasser am lautesten fällt, erinnern sich Steine an ein Lied. Dort schläft eine Seite im Dunkeln."
+OWL_HINT_JOURNAL_01,"Under the bloom, not far from my tree, a page is choking.","Unter der Blüte, nicht weit von meinem Baum, erstickt eine Seite."
+OWL_HINT_RING,"When the moon is bottled, the ring shows what it hides.","Wenn der Mond in der Flasche ist, zeigt der Ring, was er verbirgt."
+OWL_HINT_HEART,"In the broken tower a heart keeps a page, like a seed.","Im zerbrochenen Turm hält ein Herz eine Seite, wie einen Samen."
+OWL_NOTHING,Hoo. You have found all I know of. The rest the woods keep.,"Huu. Du hast alles gefunden, wovon ich weiß. Den Rest behält der Wald."
+OWL_SLEEPY,Hoo. One riddle a night. Owls need their sleep too.,Huu. Ein Rätsel pro Nacht. Auch Eulen brauchen Schlaf.
+TRADE_PAGE,Old page: %s,Alte Seite: %s
+MSG_UGO_PAGE,"Ugo slips you a page, wrapped in muck. It is overgrown.","Ugo steckt dir eine Seite zu, in Schlamm gewickelt. Sie ist überwuchert."
+PAGE_JOURNAL_SWAMP_LORE,They call me Mother Blight now. I left the garden gate open. Someone will come who is braver than I was.,"Sie nennen mich jetzt Mother Blight. Ich ließ das Gartentor offen. Es wird jemand kommen, der mutiger ist als ich."
+PAGE_JOURNAL_SWAMP_STUB,The,Sie
+OWL_HINT_SWAMP,The toad in the bog sells what others throw away. Even paper.,"Die Kröte im Moor verkauft, was andere wegwerfen. Sogar Papier."
+REQ_MARA_MOON_WATER,Moon water for my eyes. Old Mara,"Mondwasser, bitte. Die alte Mara"
+REQ_MARA_MOON_WATER_THANKS,Mara left two pale seeds and a drawing of the moon.,Mara hat zwei bleiche Samen und eine Zeichnung vom Mond dagelassen.
+REQ_CHAPEL_BUD,"A closed bloom bud, please. Sister Ilse",Eine geschlossene Blütenknospe. Schwester Ilse
+REQ_CHAPEL_BUD_THANKS,"Sister Ilse left two draughts, blessed and corked.","Schwester Ilse hat zwei Tränke dagelassen, gesegnet und verkorkt."
+ITEM_POTION_WILL_O_WISP_BRIGHT,Swamp Wisp,Sumpfirrlicht
+ITEM_POTION_WILL_O_WISP_BRIGHT_DESC,A greener light that bites. It does not like the bloom.,"Ein grüneres Licht, das zubeißt. Es mag die Blüte nicht."
+RECIPE_POTION_WILL_O_WISP_BRIGHT_NOTE,"Feed it something from the bog, and it hunts.","Füttere es mit etwas aus dem Moor, dann jagt es."
+ENTRY_BITTERBLOOM_PETAL_1,It falls from blighted creatures once they are cleansed.,"Es fällt von befallenen Wesen, sobald sie gereinigt sind."
+ENTRY_BITTERBLOOM_PETAL_2,"Still bitter. In a brew, it makes everything sharper.","Immer noch bitter. Im Trank macht es alles schärfer."
+ENTRY_BITTERBLOOM_PETAL_3,"With fire or thorns, it becomes something to throw.","Mit Feuer oder Dornen wird es zu etwas, das man wirft."
+BOOK_GROUP_BEYOND,Beyond the Woods,Jenseits des Waldes
+BOOK_GROUP_BLIGHT,Bitterbloom,Bitterblüte
+DIGITALIS_LIGHT,Light: %s,Leicht: %s
+DIGITALIS_HEAVY,Strong: %s,Stark: %s
+DIGITALIS_WORLD,Outside: %s,Draußen: %s
+DIGITALIS_STAFF_UPGRADE_2,the strong spell pierces one enemy.,der starke Zauber durchschlägt einen Gegner.
+DIGITALIS_SICKLE_UPGRADE_2,cuts calm bitterbloom vines.,schneidet ruhige Bitterblüten-Ranken.
+DIGITALIS_GNARL_NEEDS,Gnarl needs for %s:,Gnarl braucht für %s:
+DIGITALIS_FULLY_CARVED,Fully carved. Gnarl has nothing more to add.,Ganz ausgeschnitzt. Gnarl hat nichts mehr hinzuzufügen.
+BOOK_GROUP_MET,Met so far,Bisher getroffen
+MSG_PERSON_DISCOVERED,%s now has a page in your grimoire.,%s hat jetzt eine Seite in deinem Grimoire.
+PEOPLE_WATCHMAN_1,Walks the village every night with his lantern. Look for him at the well or the forest gate.,Geht jede Nacht mit Laterne durchs Dorf. Am Brunnen oder am Waldtor zu finden.
+PEOPLE_WATCHMAN_2,He listens more than he talks. Every rumor ends up with him.,"Er hört mehr zu, als er redet. Jedes Gerücht landet bei ihm."
+PEOPLE_WATCHMAN_3,At the forest gate he always looks the same way. Someone did not come back.,Am Waldtor schaut er immer in dieselbe Richtung. Jemand ist nicht zurückgekommen.
+PEOPLE_MOTHER_MOSS_1,Lives in the hut by the lake. Trades seeds for what the woods give.,"Wohnt in der Hütte am See. Tauscht Samen gegen das, was der Wald hergibt."
+PEOPLE_MOTHER_MOSS_2,She speaks of the woods as family. Some of them are sick.,Sie spricht vom Wald wie von Familie. Manche davon sind krank.
+PEOPLE_MOTHER_MOSS_3,On full moon nights she watches the water longer than usual.,In Vollmondnächten schaut sie länger aufs Wasser als sonst.
+PEOPLE_UGO_1,Trades in the swamp. At half moon he sits at the village market.,Handelt im Sumpf. Bei Halbmond sitzt er auf dem Markt im Dorf.
+PEOPLE_UGO_2,Calls himself Ugo when he talks about himself. Loves muck.,Nennt sich selbst Ugo. Liebt Schlamm.
+PEOPLE_UGO_3,Where do his bloom buds come from? He never says.,Woher hat er die Blütenknospen? Das sagt er nie.
+PEOPLE_GNARL_1,Root carver. I first met him at the blighted corner of the deep woods.,Wurzelschnitzer. Zuerst traf ich ihn an der befallenen Ecke im tiefen Wald.
+PEOPLE_GNARL_2,"The blighted wood makes him cough, and he carves it anyway.","Das befallene Holz lässt ihn husten, und er schnitzt es trotzdem."
+PEOPLE_GNARL_3,Under all the grumbling he is kind. The village children know it too.,Unter dem ganzen Brummen ist er freundlich. Die Dorfkinder wissen das auch.
+TRADE_NEEDS,For %s I need: %s.,Für %s brauche ich: %s.
+TRADE_DO,Do it.,Mach das.
+UPGRADE_STAFF_2_DESC,Crystal in the tip. Your strong spell will punch through the first thing it hits.,"Kristall in die Spitze. Dann schlägt dein starker Zauber durch das Erste, was er trifft."
+UPGRADE_SICKLE_2_DESC,"A bud's bitterness on the blade. Then it cuts the calm blight vines, too.",Die Bitterkeit einer Knospe auf der Klinge. Dann schneidet sie auch ruhige Ranken der Blüte.
+UPGRADE_CAULDRON_2_DESC,A crystal ring for your cauldron. Room for a fourth ingredient.,Ein Kristallring für deinen Kessel. Platz für eine vierte Zutat.
+DLG_GNARL_WAITING,"Still coughing. A mending potion, if you have one.","Ich huste immer noch. Einen Heiltrank, wenn du einen hast."
+DLG_GNARL_HELPED_1,Bitter. Good. My hands are steady again.,Bitter. Gut. Die Hände sind wieder ruhig.
+DLG_GNARL_HELPED_2,There's an empty workshop in the village. From tomorrow night I carve there.,Im Dorf steht eine Werkstatt leer. Ab morgen Nacht schnitze ich dort.
+DLG_GNARL_HELPED_3,Bring that stick of yours by. I can do more than spoons.,Bring deinen Stecken vorbei. Ich kann mehr als Löffel.
+DLG_GNARL_PACKING,Packing. Tomorrow night I'm in the village.,Ich packe. Morgen Nacht bin ich im Dorf.
+DLG_GNARL_SMALLTALK,The roots hum tonight. Not a good hum.,Die Wurzeln summen heute. Kein gutes Summen.
+DLG_GNARL_UPGRADED_STAFF,"There. The crystal sits deep now. Your strong spell will not stop at the first beetle.","So. Der Kristall sitzt jetzt tief. Dein starker Zauber hält nicht mehr am ersten Käfer an."
+DLG_GNARL_UPGRADED_SICKLE,"The bud's bitterness is in the blade. It knows the vines now, and they know it.","Die Bitterkeit der Knospe steckt in der Klinge. Sie kennt jetzt die Ranken, und die Ranken kennen sie."
+DLG_GNARL_UPGRADED_CAULDRON,"A crystal ring round the rim. Four will fit now. Do not ask me what to put in.","Ein Kristallring um den Rand. Jetzt passen vier hinein. Frag mich nicht, was."
+MSG_CREATURE_DISCOVERED,New in the bestiary: %s.,Neu im Bestiarium: %s.
+BEAST_BLIGHT_BEETLE_1,"A beetle with a bitterbloom on its back. It pauses, then charges.","Ein Käfer mit einer Bitterblüte auf dem Rücken. Er hält inne, dann rennt er los."
+BEAST_BLIGHT_BEETLE_2,"Before it charges, a trail lights up on the ground. Step aside, then strike.","Bevor er losrennt, leuchtet eine Spur am Boden auf. Zur Seite treten, dann zuschlagen."
+BEAST_BLIGHT_BEETLE_3,"Cleansed, it scuttles off and leaves a bitterbloom petal behind.",Gereinigt krabbelt er davon und lässt ein Bitterblütenblatt zurück.
+BEAST_BLIGHT_BEETLE_HORNED_1,"A thicker shell and two horns. It charges twice in a row.",Dickerer Panzer und zwei Hörner. Er rennt zweimal hintereinander los.
+BEAST_BLIGHT_BEETLE_HORNED_2,It comes out mostly when the moon is gone.,"Er kommt vor allem, wenn der Mond fehlt."
+BEAST_BLIGHT_BEETLE_HORNED_3,Sometimes a bloom bud falls from its shell.,Manchmal fällt eine Blütenknospe von seinem Panzer.
+NIGHTLOG_TITLE,Night %d · %s,Nacht %d · %s
+NIGHTLOG_GATHERED,Gathered: %s,Gesammelt: %s
+NIGHTLOG_BREWED,Brewed: %s,Gebraut: %s
+NIGHTLOG_PLANTED,Planted: %d seeds,Gepflanzt: %d Samen
+NIGHTLOG_CLEANSED,Cleansed: %d blighted creatures,Gereinigt: %d befallene Wesen
+NIGHTLOG_MET,Spoke with: %s,Gesprochen mit: %s
+NIGHTLOG_DISCOVERED,New in the grimoire: %s,Neu im Grimoire: %s
+NIGHTLOG_PAGES,loose pages ×%d,lose Seiten ×%d
+NIGHTLOG_XP,Grew in: %s,Gewachsen in: %s
+NIGHTLOG_LEVEL,(level %d),(Stufe %d)
+NIGHTLOG_MORE,and %d more,und %d weitere
+NIGHTLOG_CONTINUE,%s  Sleep,%s  Schlafen
+DLG_MOSS_MOON_WAXING,"The moon is growing. Watch your shadow tonight, child. It points at what the woods have not yet told you.","Der Mond wächst. Achte heute Nacht auf deinen Schatten, Kind. Er zeigt auf das, was dir der Wald noch nicht verraten hat."
+BOOK_PIN,Pin recipe,Rezept merken
+BOOK_UNPIN,Unpin,Nicht mehr merken
+BOOK_PIN_TOOLTIP,Shows the ingredients you still need at the top of the screen.,"Zeigt oben am Bildschirmrand, welche Zutaten noch fehlen."
+DLG_WATCHMAN_RUMOR_MIST_1,"South of the beetle hollow the path runs into a mist. Sweet, thick, glowing from inside.","Südlich der Käfersenke läuft der Weg in einen Nebel. Süßlich, dick, von innen leuchtend."
+DLG_WATCHMAN_RUMOR_MIST_2,"Behind it stood the old tower. My grandmother said the blight has its heart there.","Dahinter stand der alte Turm. Meine Großmutter sagte, dort schlägt das Herz des Befalls."
+DLG_WATCHMAN_RUMOR_MIST_3,"Fight bloom with bloom, she used to say. Whatever that means.","Blüte gegen Blüte, hat sie immer gesagt. Was immer das heißt."
+DLG_WATCHMAN_HEART_1,"{witch}. The woods were quiet tonight. Not afraid-quiet. Resting.","{witch}. Der Wald war heute still. Nicht ängstlich still. Ruhig."
+DLG_WATCHMAN_HEART_2,The mist is gone. I walked to the tower myself. Thank you.,Der Nebel ist weg. Ich bin selbst bis zum Turm gegangen. Danke.
+DLG_MOSS_HEART_1,"You felt it stop, didn't you? The lake did. It has been holding its breath for ten years.","Du hast gespürt, wie es aufhörte, nicht wahr? Der See auch. Er hat zehn Jahre den Atem angehalten."
+DLG_MOSS_HEART_2,"That was one heart, child. Only one.","Das war ein Herz, Kind. Nur eines."
+DLG_GNARL_HEART_1,"Hm. Wood stopped weeping in the south. Good work, witch.","Hm. Das Holz im Süden weint nicht mehr. Gute Arbeit, Hexe."
+PROMPT_RING_TRAVEL,Step into the ring,In den Ring treten
+LOOK_RING_DORMANT,"The mushrooms sleep. Beneath them, something still throbs with the blight.","Die Pilze schlafen. Unter ihnen pocht noch etwas vom Befall."
+RING_NAME,Witch Ring,Hexenring
+RING_TRAVEL_TO,To the %s,Zum %s
+RING_STAY,Stay,Bleiben
+RING_GARDEN,garden,Garten
+RING_FOREST,deep woods,tiefen Wald
+BEAST_BLOOM_HEART,Bloom Heart,Blütenherz
+BEAST_BLOOM_HEART_2,"Cleansed, it is only a pale husk. Something warm still glows inside.","Gereinigt ist es nur noch eine bleiche Hülle. Darin glimmt noch etwas Warmes."
+STAT_WARD_HEALTH,+%d max health,+%d Lebenspunkte
+MSG_SAVE_FAILED,Saving failed. Your game was not saved.,Speichern fehlgeschlagen. Der Spielstand wurde nicht gesichert.
+BAG_TITLE,Bag,Tasche
+BAG_HINT,Double click to move,Doppelklick verschiebt
+TIP_SPLIT,Right click splits the stack.,Rechtsklick teilt den Stapel.
+BREW_NEEDS,Needs at least %d ingredients.,Braucht mindestens %d Zutaten.
+KEYS_DRINK,Drink,Trinken
+KEYS_DRAW,Draw Digitalis,Digitalis ziehen
+KEYS_WAKE,Wake the earth,Erde wecken
+KEYS_REST_BED,Lay bed to rest,Beet schlafen legen
+KEYS_LIGHT,Attack,Angriff
+KEYS_HEAVY,Heavy attack,Starker Angriff
+KEYS_DASH,Dodge,Ausweichen
+KEYS_THROW,"Throw potion (hold)","Trank werfen (halten)"
+KEYS_POTION_NONE,No combat potion,Kein Kampftrank
+KEYS_NEXT_POTION,Next potion,Nächster Trank
+KEYS_SHEATHE,Put Digitalis away,Digitalis wegstecken
+MSG_USE_POUR,That is for pouring. Face a bed and press %s.,"Das wird gegossen. Stell dich vor ein Beet und drück %s."
+MSG_USE_THROW,"That is for throwing. Draw Digitalis with %s, then hold %s.","Das wird geworfen. Zieh Digitalis mit %s, dann halt %s."
+MSG_NOT_DRINKABLE,You cannot drink that.,Das kann man nicht trinken.

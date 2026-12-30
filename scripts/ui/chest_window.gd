@@ -3,8 +3,8 @@ extends Control
 
 ## Das Truhen-Fenster: oben die Truhe, darunter die Tasche, ganz unten wie
 ## immer die Hotbar. Items zieht man zwischen allen Plätzen hin und her; ein
-## Doppelklick legt einen ganzen Stapel auf die andere Seite. Fährt die Maus
-## über ein Item, steht sein Name in der Überschrift.
+## Doppelklick legt einen ganzen Stapel auf die andere Seite. Zum Item unter der
+## Maus zeigt ItemTip Namen und Nutzen.
 ##
 ## Solange es offen ist, ist das Spiel pausiert (wie Inventar und Kessel).
 ## Schließen mit E, Tab oder Esc. Die Truhe in der Welt (chest.gd) öffnet es.
@@ -12,7 +12,6 @@ extends Control
 ## Kommt beim Schließen, damit die Truhe in der Welt ihren Deckel zuklappt.
 signal closed
 
-@onready var title: Label = %Title
 @onready var chest_grid: InventoryGrid = %ChestGrid
 
 
@@ -24,15 +23,11 @@ func _ready() -> void:
 
 func open() -> void:
 	chest_grid.set_slot_count(Inventory.chest_capacity)
-	_show_title("")
 	show()
 	get_tree().paused = true
 	# Uhr und Mondphase lägen bei großer Truhe unter dem Fenster.
 	get_tree().call_group("clock", "hide")
 	Sfx.play("ui/open")
-	for slot in get_tree().get_nodes_in_group("inventory_slots"):
-		if not slot.hovered.is_connected(_on_slot_hovered):
-			slot.hovered.connect(_on_slot_hovered)
 
 
 func close() -> void:
@@ -61,15 +56,6 @@ func quick_move(slot: int) -> void:
 		Sfx.play("ui/item_drop")
 	else:
 		Sfx.play("ui/denied")
-
-
-func _on_slot_hovered(slot_index: int) -> void:
-	if visible:
-		_show_title(Inventory.item_in_slot(slot_index))
-
-
-func _show_title(item_id: String) -> void:
-	title.text = Inventory.display_name_for(item_id) if item_id != "" else tr("CHEST_TITLE")
 
 
 # Die Truhe kann wachsen, während das Fenster offen ist (z. B. durch eine

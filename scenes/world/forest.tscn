@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Texture2D" path="res://assets/environment/gates/bloom_mist.png" id="tex_bloom_mist"]
 [ext_resource type="Script" path="res://scripts/world/level.gd" id="1_level"]
 [ext_resource type="TileSet" path="res://assets/environment/ground/ground_tileset.tres" id="2_ground"]
 [ext_resource type="PackedScene" path="res://scenes/world/exit.tscn" id="3_exit"]
@@ -11,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/loose_page.tscn" id="o10_loose_page"]
 [ext_resource type="PackedScene" path="res://scenes/world/decor/mushroom_ember.tscn" id="o11_mushroom_ember"]
 [ext_resource type="PackedScene" path="res://scenes/world/decor/mushroom_moon.tscn" id="o12_mushroom_moon"]
-[ext_resource type="PackedScene" path="res://scenes/world/decor/mushroom_ring.tscn" id="o13_mushroom_ring"]
+[ext_resource type="PackedScene" path="res://scenes/world/witch_ring.tscn" id="o13_witch_ring"]
 [ext_resource type="PackedScene" path="res://scenes/world/owl.tscn" id="o14_owl"]
 [ext_resource type="PackedScene" path="res://scenes/world/decor/rock_1.tscn" id="o15_rock_1"]
 [ext_resource type="PackedScene" path="res://scenes/world/decor/rock_2.tscn" id="o16_rock_2"]
@@ -36,6 +37,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/blight_beetle_horned.tscn" id="k_beetle_horned"]
 [ext_resource type="Script" path="res://scripts/world/blight_patch.gd" id="k_patch"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/gnarl.tscn" id="g_gnarl"]
+[ext_resource type="Script" path="res://scripts/world/gate.gd" id="g_gate"]
 [node name="Forest" type="Node2D"]
 script = ExtResource("1_level")
 ambience = "world/forest_ambience_loop"
@@ -208,8 +211,9 @@ position = Vector2(606, 655)
 position = Vector2(455, 665)
 flip = true
 
-[node name="MushroomRing1" parent="Objects/Decor" instance=ExtResource("o13_mushroom_ring")]
+[node name="WitchRing_forest" parent="Objects" instance=ExtResource("o13_witch_ring")]
 position = Vector2(224, 376)
+ring_id = "forest"
 
 [node name="Owl1" parent="Objects" instance=ExtResource("o14_owl")]
 position = Vector2(786, 497)
@@ -627,7 +631,44 @@ surge_kinds = Array[PackedScene]([ExtResource("k_beetle"), ExtResource("k_beetle
 
 [node name="ToLakewood" parent="." instance=ExtResource("3_exit")]
 position = Vector2(528, 16)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToForest"
 size = Vector2(96, 32)
 spawn_offset = Vector2(0, 52)
+
+[node name="Spots" type="Node2D" parent="."]
+
+[node name="GnarlStump" type="Marker2D" parent="Spots"]
+position = Vector2(444, 530)
+
+[node name="Gnarl" parent="Objects" instance=ExtResource("g_gnarl")]
+position = Vector2(444, 530)
+
+[node name="ToTowerRuin" parent="." instance=ExtResource("3_exit")]
+position = Vector2(1072, 616)
+target_scene = "res://scenes/world/tower_ruin.tscn"
+target_exit = "ToForest"
+size = Vector2(32, 96)
+spawn_offset = Vector2(-72, 0)
+
+[node name="BloomMist" type="StaticBody2D" parent="."]
+position = Vector2(1036, 616)
+script = ExtResource("g_gate")
+size = Vector2(24, 112)
+required_flag = "bloom_heart_1_cleansed"
+open_with_item = "potion_cleansing_mist"
+item_opens_tonight = true
+locked_message = "MSG_BLOOM_MIST"
+look_message = "LOOK_BLOOM_MIST"
+
+[node name="Closed" type="Node2D" parent="BloomMist"]
+z_index = 2
+
+[node name="Mist" type="Sprite2D" parent="BloomMist/Closed"]
+position = Vector2(0, -4)
+texture = ExtResource("tex_bloom_mist")
+
+[node name="RingPage" parent="Objects" instance=ExtResource("o10_loose_page")]
+position = Vector2(224, 380)
+page_id = "page_journal_ring"
+moonlight_only = true

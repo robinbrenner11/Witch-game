@@ -3,6 +3,70 @@
 Alle Grafiken sind auf Palette und 32er-Raster geprüft, harte Pixelkanten, keine Skalierung nötig. Seit 07.10.2026 ist die Palette gelockert: Zwischentöne sind erlaubt und stehen alle in `docs/art/hexen_palette.gpl`.
 `docs/` enthält eine `.gdignore` und wird deshalb von Godot nicht importiert. Dort liegen nur Referenzen und Vorschauen.
 
+## Baumstil: alle Grafiken überarbeitet (28.12.2026)
+
+Alle Grafiken im Spiel sind an Robins Uraltbaum angepasst: Licht von oben links, Schatten Richtung Violett, keine geschlossenen Umrisse, feine 1-Pixel-Details, Gold und Magenta nur als Akzent. **Größen, Frames und Fußpunkte sind gleich geblieben**, die Tabellen unten gelten also weiter. Angaben zu Farben, Konturen und Generatoren in älteren Abschnitten sind überholt.
+
+- Generatoren: `docs/art/baumstil/` (`python3 <datei>.py` in diesem Ordner). `stil.py` = Werkzeug und Farbreihen, `boden.py`, `natur.py`, `sammeln.py`, `garten.py`, `unterschlupf.py`, `dorf.py`, `bewohner.py`, `kreaturen.py`, `icons.py`, `titel.py`
+- Alle alten PNGs: `art_src/alt/` (gleiche Ordner wie `assets/`). Eine Datei gefällt nicht? Einfach von dort zurückkopieren.
+- Nur leicht angepasst (weichere Umrisse), nicht neu gemalt: die sechs Gartenpflanzen, ihre Ernte-Icons und Digitalis (Stab). Unverändert: Uraltbaum, Buchbilder und Icons von Digitalis, Portraits, Fensterrahmen der UI, Trank-Effekte, Glühwürmchen, Lichter und Bodenschatten
+
+Neu, vorher aus Rechtecken gezeichnet:
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `characters/npcs/<name>.png` (+`_glow`) | 40×60 | Nachtwächter, Wren, Mother Moss, Gnarl, Ugo; Fußpunkt unten Mitte |
+| `characters/enemies/beetle.png` | 4 × 5 à 28×34 | Laufbilder; Zeilen: Käfer, Dornkäfer, gereinigt, Treffer (Dornkäfer), Treffer (Käfer); Fuß (14, 31) |
+| `characters/enemies/beetle_glow.png` | 4 × 3 à 28×34 | Blüte und Augen, unbeleuchtet |
+| `characters/enemies/bloom_heart.png` | 3 à 88×72 | Wurzelknoten: normal, verdorrt, Treffer; Fuß (44, 64) |
+| `characters/enemies/bloom_heart_glow.png` | 8 à 88×72 | Knospe zu, je Phase 2 Pulsbilder, verdorrt |
+| `characters/enemies/root_spike.png` | 12×20 | Wurzelstoß |
+| `environment/buildings/*.png` (+`_glow`) | je nach Haus | Häuser, Kapelle, Mooshütte, Werkstatt, Anschlagbrett, Höhlenspalt |
+| `environment/gates/bloom_mist.png` | 48×128 | Blütennebel vor der Ruine |
+| `items/digitalis/digitalis_sickle.png` | 3 à 44×66 | Sichel-Form: ruhig, Hieb, Ausholen; Fuß (16, 65) |
+| `ui/title_background.png` (+`_glow`) | 640×360 | Titelbild aus den Spielgrafiken |
+
+## Oberwelt – `assets/environment/world/` und neue Bäume (28.12.2026)
+
+Generatoren: `tools/oberwelt/` (Gelände, Bauwerke, Bach) und `docs/art/baumstil/karte_natur.py` (Bäume).
+
+- `oberwelt_boden.png` (2304×2048): gemaltes Gelände, wird nicht von Hand bearbeitet, sondern aus `tools/oberwelt/karte.py` erzeugt
+- `bach.png`: 6 Bilder (3 × 2) à 752×1072, 10 FPS · `zaun.png`: Zaunfelder als Atlas
+- `bruecke_steg`, `bruecke_front`, `steg`, `gewaechshaus`, `brunnen`, `gartenbogen`, `seelaterne` (teils mit `_glow`)
+- `flora/tree_maple`, `tree_maple_dark`, `tree_petrol`, `tree_olive`, `tree_cherry`, `tree_small_red`, `tree_willow_lake`: je 8 Bilder, wie die anderen Bäume; `flora/canopy_back.png`: Laubdach hinter dem Uraltbaum
+
+## Feinschliff (30.12.2026)
+
+Ersetzte Fassungen liegen in `art_src/alt/feinschliff/`. Generatoren in `docs/art/baumstil/`: `feinschliff.py` (Wege, Felsen, Flora, Tränke, Unterschlupf), `kleinkram.py` (Garten-Kleinigkeiten, Mondsteg, Hexenpforte), `ui_familie.py` (Fenster), `buch.py` + `buch_export.py` (Einband), `skilltree.py` + `baum_export.py` (Baum), `tafeln.py` (Bildtafeln), `bewohner.py` (Leute-Tafeln, Skizzen), `siegel.py`.
+
+**Welt**
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `environment/props/` `beehives`, `chopping_block`, `clay_pots`, `fishing_spot`, `garden_tools`, `herb_basket`, `herb_rack`, `log_bench`, `moon_stones`, `potion_crate`, `rowboat`, `signpost`, `wheelbarrow`, `woodpile` | je nach Ding | Kleinigkeiten für Garten und See, Fußpunkt unten Mitte, Szenen in `scenes/world/decor/` |
+| `environment/gates/witch_gate_wall.png`, `witch_gate.png` | 136×92, 2 à 96×88 | Hexenpforte zum Dorf: Mauer und Flügel (zu, offen) |
+| `environment/gates/moon_steps.png` | 306×40 | Trittsteine zur Insel (Vollmond) |
+| `environment/shelter/shelter_surround.png`, `shelter_garland`, `shelter_nightstand` | 700×420, 384×26, 24×34 | Wurzelholz rund um den Raum, Lichterkette, Nachttisch |
+| `effects/mist.png` | – | Nebel über dem See |
+
+**Hexe:** `witch_walk_diag_down/_up`, `witch_float_*` (alle Richtungen) und `witch_idle_diag` im selben Raster wie unten (32×64, Fuß bei y = 63). Schräg links = `flip_h`. Generatoren: `docs/art/character_generator/witch_baumstil/schraeg.py`, `bewegung.py`.
+
+**Fenster:** `ui/panel.png` (`panel_style.tres`) für alle Fenster, `ui/plate.png` (`plate_style.tres`) für kleine Schilder (Uhr, Meldung, Item-Tafel).
+
+**Grimoire – `assets/ui/grimoire/`** (1×, Vollbild 640×360)
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `book_1..3.png` | 640×360 | Einband mit Seiten, Seitenblock in 3 Dicken |
+| `page_turn.png` | 6 à 640×360 (untereinander) | Umblättern |
+| `tabs.png`, `slots.png`, `button.png`, `rule.png` | 150×336, 112×28, 96×19, 258×9 | Lesezeichen (3 Zustände), Plätze, Knopf, Zierlinie |
+| `sheet.png`, `plates/*.png` | 182×236, je 150×206 | Bildrahmen und gemalte Tafeln; unentdeckt per Shader `effects/shaders/hatch.gdshader` schraffiert |
+| `sketch_<kapitel>.png` | 236×92 | Tuschezeichnung unten auf der Übersicht |
+| `tree/*.png` | klein | Knoten, Ranken, Knospen und Blüten des Skilltrees je Disziplin |
+| `sealed_l/r.png`, `stub_l/r.png` | 298×326, 46×318 | versiegelte Seite, ausgerissener Stummel |
+| `seal.png` | 12 × 6 à 164×164 | Siegel der Hexenstärke: Zeile = Stufe, Spalten = Schleife (9 FPS, Stufe 1–3 stehen still). Belegt auf der Seite 120×120, Ringe und Lichthof stehen über |
+| `book_small.png` | 18×20 | Buch im HUD |
+
 ## Hexe – `assets/characters/`
 
 | Datei | Größe | Inhalt |
@@ -20,10 +84,11 @@ Alle Grafiken sind auf Palette und 32er-Raster geprüft, harte Pixelkanten, kein
 - **Kollision nur an den Füßen:** RectangleShape2D 16×8 bei `position = Vector2(0, -4)` statt des bisherigen 32×32-Quadrats. Das ist die Voraussetzung für Y-Sort (Hexe kann vor/hinter Objekten stehen).
 - Das Wippen beim Laufen ist im Bild enthalten, also nicht per Code bewegen.
 - Ersetzt `witch_placeholder.png`.
+- **Baumstil (28.12.2026):** Stehen und Laufen sind neu gezeichnet, passend zum Uraltbaum. Generator: `docs/art/character_generator/witch_baumstil/walk.py`. Die alten Grafiken liegen in `art_src/witch_alt/`. Die Aktionen (`witch_pour_*`, `witch_harvest_*`, `witch_drink_*`, `witch_snap_*`) kommen aus `actions.py` daneben: Körper wie im Stand, nur der rechte Arm bewegt sich.
 
 ### Aktionen der Hexe (07.10.2026)
 
-Generator: `docs/art/character_generator/witch_actions.py` · Vorschauen: `vorschau/vorschau_<aktion>_4x.gif` (alle drei Richtungen nebeneinander), `vorschau/vergleich_<aktion>_4x.png` (Idle links, danach alle Frames)
+Generator: `docs/art/character_generator/witch_baumstil/actions.py` (früher `witch_actions.py`) · Vorschauen: `vorschau/vorschau_<aktion>_4x.gif` (alle drei Richtungen nebeneinander), `vorschau/vergleich_<aktion>_4x.png` (Idle links, danach alle Frames)
 
 Jede Aktion gibt es als `_down`, `_up` und `_side` (Blick nach **rechts**, links = `flip_h = true`). Alle Frames sind 32×64 groß und liegen waagerecht nebeneinander. Gleiches Setup wie Walk (`centered = true`, `offset = Vector2(0, -32)`). Der Unterkörper ab y = 56 ist pixelgleich mit Idle, die Füße stehen also exakt wie bei Idle und Walk.
 
@@ -342,12 +407,12 @@ Generator: `docs/art/nature_generator/shelter.py` · Vorschauen: `vorschau/vorsc
 
 | Datei | Frame | Frames | FPS | Hinweis |
 |---|---|---|---|---|
-| `hollow_tree.png` (+`_glow`) | 192×224 | 8 | 6 | Uraltbaum mit breiter Schirmkrone in zwei Etagen und hängender Bartflechte. Tür tief im Stamm, von einem Wurzelbogen gerahmt, Mondsichel darüber, Trittstein davor. Glow-Ebene: Türspalt, Fenster, Laterne |
+| `hollow_tree.png` (+`_glow`) | 256×309 | 1 | – | Uraltbaum nach Robins Vorlage (`art_src/inspo/baumhaus.png`, 16.10.2026): Krone in Blutrot und Magenta, hängende Flechten, zwei leuchtende Fenster, Laterne links, Tür mit Treppe, Wurzeln mit lila Kristallen und Pilzen. Glow-Ebene: Fenster, Tür, Laterne, Kerzen, Kristalle. Quelle mit Ebenen: `art_src/shelter/hollow_tree.aseprite` |
 
-- **Fußpunkt** unten Mitte (96, 223). `centered = true`, `offset = Vector2(0, -112)`.
-- **Tür** unten Mitte, 22 px breit, Unterkante 4 px über dem Fußpunkt → hier liegt der Ausgang `ToShelter` (Exit-Bereich ca. 24×12 direkt vor der Tür).
-- **Kollision:** zwei Rechtecke links und rechts der Tür (je ca. 32×14 am Stammfuß), damit man nur durch die Tür hineingeht. Die Wurzeln sind begehbar.
-- **Lichter** (PointLight2D + `NightLight`, relativ zum Fußpunkt): Tür `(+14, −5)` warm, Energie 1.0, Radius ca. 50 · Laterne `(−52, −67)` warm, 1.1, Radius ca. 40, `flicker` 0.1 · Fenster `(+18, −65)` warm, 0.6, Radius ca. 30.
+- **Fußpunkt** an der Tür (oberste Treppenstufe), nicht unten Mitte: `foot_offset = Vector2(12, 59)` in `hollow_tree.tscn` (12 px rechts der Bildmitte, 59 px über der Unterkante). Die Wurzeln davor gelten als Boden, die Hexe läuft darüber.
+- **Tür** etwa 20 px breit direkt über dem Fußpunkt → dort liegt der Ausgang `ToShelter`.
+- **Kollision:** zwei Rechtecke links und rechts der Tür (je 34×16), damit man nur durch die Tür hineingeht.
+- **Lichter** (relativ zum Fußpunkt): Tür `(2, −15)`, Laterne `(−78, −70)` mit Flackern, Fenster unten `(22, −72)`, Fenster oben `(−16, −103)`.
 
 ### Innen (Szene `shelter.tscn`)
 
@@ -564,3 +629,12 @@ Der Stab ist ein Fingerhut: Goldgriff mit Golddraht-Wicklung und Magenta-Stein a
   - 🔮 Später: ein kleines Hand-Overlay (schwarze Finger, goldener Armreif) über dem Griff, damit man das Halten auch ohne Arm-Animation sieht.
 - Noch nicht gebaut: Garten-Version („wartet im Garten“), Grimoire-Abbildung groß, weitere Formen (Sickle, Thornwhip, Rootmaul).
 
+
+## Sperren im Seewald – `assets/environment/gates/` (06.11.2026, Platzhalter)
+
+Erzeugt mit `docs/art/world_generator/gates.py`. Echte Grafiken kommen später von Robin, gleiche Größe, dann nur die PNGs ersetzen.
+
+- `swamp_vines.png` (64×64): Ranken-Treppe S4 zu. Dichtes Geflecht aus Bitterblüten-Ranken mit Dornen und fünf geschlossenen Magenta-Knospen; im Spiel mit schwachem Magenta-Licht.
+- `swamp_vines_open.png` (64×64): nach Glutbombe oder Sichel II. Verkohlte Stümpfe an den Rändern, Asche auf den Stufen.
+- `moon_bridge.png` (192×32): Mondsteg S1, Planken aus Mondlicht (Silber-Mondlicht, Kanten Geisterblau). Offen mit 85 % Deckkraft und kühlem Licht; zu nur als Schimmer (8–25 % Deckkraft, `scripts/world/shimmer.gd`), damit man schon vorher sieht, dass hier ein Weg zur Insel ist.
+- Beim Öffnen blenden alle Gates in 0,8 s von zu nach offen über (`Gate.FADE_TIME`).

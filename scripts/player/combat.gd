@@ -249,11 +249,15 @@ func _fire(attack: AttackData) -> void:
 		AttackData.Kind.BOLT:
 			var spell := Spell.new()
 			spell.setup(attack, (get_global_mouse_position() - staff.tip_position()).normalized())
+			# Boni aus dem Grimoire (Warding-Pfad Hexcaster).
+			spell.damage += Grimoire.get_stat("bolt_damage")
 			level.objects.add_child(spell)
 			spell.global_position = staff.tip_position()
 		AttackData.Kind.SLASH:
 			var slash := Slash.new()
 			slash.attack = attack
+			# Boni aus dem Grimoire (Warding-Pfad Hexblade).
+			slash.bonus_damage = Grimoire.get_stat("slash_damage")
 			slash.source = player
 			slash.aim = _aim()
 			slash.mirrored = _slash_mirrored
@@ -284,7 +288,10 @@ func _end_windup() -> void:
 ## Stellt Digitalis je nach Blickrichtung neben die Hexe.
 func _place_staff() -> void:
 	staff.position = STAFF_FOOT[player.facing]
-	staff.set_flipped(player.facing == Vector2.LEFT)
+	# Von hinten steht die Sichel links neben ihr: Klinge nach außen, sonst
+	# verschwindet sie hinter der Hexe.
+	var sickle_behind := player.facing == Vector2.UP and staff.form_id == "sickle"
+	staff.set_flipped(player.facing == Vector2.LEFT or sickle_behind)
 	# Den Stab hinter der Hexe zeichnen, wenn sie nach oben schaut.
 	z_index = -1 if player.facing == Vector2.UP else 1
 
@@ -336,7 +343,7 @@ func _refresh_forms() -> void:
 	var current_id := current_form().id if current_form() else ""
 	_forms.clear()
 	for form_id in Grimoire.known_forms():
-		var form := DigitalisForm.from_id(form_id)
+		var form := DigitalisForm.from_id(form_id, Grimoire.upgrade_level(form_id))
 		if form:
 			_forms.append(form)
 	var index := 0

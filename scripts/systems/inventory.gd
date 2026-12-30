@@ -160,19 +160,21 @@ func get_save_data() -> Dictionary:
 func load_save_data(data: Dictionary) -> void:
 	_slot_items.fill("")
 	_slot_counts.fill(0)
-	var saved_items: Array = data.get("slots", [])
-	var saved_counts: Array = data.get("slot_counts", [])
-	var old_counts: Dictionary = data.get("counts", {})
+	# Alles über SaveRead: Ein falscher Typ an irgendeiner Stelle soll nur
+	# diesen Platz kosten, nicht das Laden abbrechen.
+	var saved_items := SaveRead.as_array(data.get("slots"))
+	var saved_counts := SaveRead.as_array(data.get("slot_counts"))
+	var old_counts := SaveRead.as_dict(data.get("counts"))
 	# Ältere Spielstände haben noch keine Truhe; deren Plätze bleiben leer.
-	chest_capacity = clampi(int(data.get("chest_capacity", CHEST_START_CAPACITY)), 0, CHEST_MAX)
+	chest_capacity = clampi(SaveRead.as_int(data.get("chest_capacity"), CHEST_START_CAPACITY), 0, CHEST_MAX)
 	for slot in mini(saved_items.size(), SIZE + CHEST_MAX):
-		var item_id := String(saved_items[slot])
+		var item_id := SaveRead.as_string(saved_items[slot])
 		var amount := 0
 		if slot < saved_counts.size():
-			amount = int(saved_counts[slot])
+			amount = SaveRead.as_int(saved_counts[slot])
 		elif item_id != "":
 			# Älterer Spielstand: Anzahl stand pro Item statt pro Platz.
-			amount = int(old_counts.get(item_id, 1))
+			amount = SaveRead.as_int(old_counts.get(item_id), 1)
 		# Items, die es nicht mehr gibt (umbenannt, entfernt), fallen weg,
 		# statt als leeres Icon ohne Namen in der Tasche zu liegen.
 		if item_id == "" or amount <= 0 or ItemData.from_id(item_id) == null:
@@ -181,7 +183,7 @@ func load_save_data(data: Dictionary) -> void:
 			continue
 		_slot_items[slot] = item_id
 		_slot_counts[slot] = mini(amount, max_stack(item_id))
-	selected_slot = int(data.get("selected_slot", 0))
+	selected_slot = SaveRead.as_int(data.get("selected_slot"))
 	changed.emit()
 
 
@@ -236,16 +238,30 @@ func upgrade_chest(extra_slots: int) -> void:
 	changed.emit()
 
 
-## Legt den ganzen Stapel in den anderen Bereich (Tasche ↔ Truhe): erst auf
-## angefangene Stapel desselben Items, dann auf freie Plätze. Gibt false
+## Legt den ganzen Stapel in den anderen Bereich (Tasche ↔ Truhe). Gibt false
 ## zurück, wenn drüben gar kein Platz war.
 func transfer(slot: int) -> bool:
 	var item_id := _slot_items[slot]
 	if item_id == "" or not is_usable_slot(slot):
 		return false
-	var to_chest := not is_chest_slot(slot)
-	var first := CHEST_START if to_chest else 0
-	var last := CHEST_START + chest_capacity if to_chest else SIZE
+	if is_chest_slot(slot):
+		return _shift_stack(slot, 0, SIZE)
+	return _shift_stack(slot, CHEST_START, CHEST_START + chest_capacity)
+
+
+## Dasselbe innerhalb der Tasche: zwischen Hotbar und den übrigen Plätzen.
+func transfer_hotbar(slot: int) -> bool:
+	if is_chest_slot(slot) or _slot_items[slot] == "":
+		return false
+	if slot < HOTBAR_SIZE:
+		return _shift_stack(slot, HOTBAR_SIZE, SIZE)
+	return _shift_stack(slot, 0, HOTBAR_SIZE)
+
+
+# Verteilt einen Stapel auf die Plätze [first, last): erst angefangene Stapel
+# desselben Items, dann freie Plätze. false, wenn dort gar kein Platz war.
+func _shift_stack(slot: int, first: int, last: int) -> bool:
+	var item_id := _slot_items[slot]
 	var stack_size := max_stack(item_id)
 	var moved := false
 	for pass_item in [item_id, ""]:

@@ -12,6 +12,7 @@ extends Node2D
 # Terrain-Nummern der Erde im TileSet, auf der Beete gehen: die alte Erde
 # (soil 1) und die Gartenerde (earth 6, Böden v2).
 const SOIL_TERRAINS: Array[int] = [1, 6]
+const GROWTH_STEP := 2
 # Welcher Schritt-Sound (assets/audio/sfx/player/step_<name>) zu welchem
 # Terrain im TileSet gehört. Waldboden mit Laub raschelt wie Gras.
 const STEP_SURFACES := {
@@ -27,6 +28,9 @@ const STEP_SURFACES := {
 @export var indoors: bool = false
 # Nur in diesem Bereich (Pixel), im Garten innerhalb des Zauns. Leer = überall.
 @export var bed_area: Rect2 = Rect2()
+# Für gemalte Orte: genau diese Kacheln sind Beeterde. Leer = die Bodenkacheln
+# entscheiden (is_soil).
+@export var bed_cells: Array[Rect2i] = []
 # So viele Pixel am unteren Kartenrand sieht man, kann sie aber nicht
 # betreten. Dort liegt die Hotbar über dem Bild, also soll dort nichts
 # Wichtiges sein. Die Wand steht entsprechend höher.
@@ -39,6 +43,10 @@ const STEP_SURFACES := {
 # Wie dunkel es hier zusätzlich zur Nacht ist (0 = normal, 1 = fast schwarz),
 # z. B. in Höhlen. Lichter (Irrlicht, Laternen) leuchten trotzdem.
 @export_range(0.0, 1.0) var darkness: float = 0.0
+# Wo Sammelbares wachsen darf: weiß = frei, 1 Bildpunkt = GROWTH_STEP Pixel.
+# Für gemalte Orte, deren Bäume und Wege die Kacheln nicht kennen. Leer = die
+# Bodenkacheln entscheiden (terrains in WildGrowth).
+@export var growth_map: Image
 # Schritt-Sound, wo kein Kachelboden liegt (Innenräume aus einer Raumgrafik).
 @export var step_surface_fallback: String = "stone"
 
@@ -59,7 +67,11 @@ func allows_bed_at(cell: Vector2i) -> bool:
 	var center := Vector2(cell * Garden.TILE_SIZE) + Vector2.ONE * Garden.TILE_SIZE / 2.0
 	if bed_area.has_area() and not bed_area.has_point(center):
 		return false
-	return allows_beds and is_soil(cell)
+	if not allows_beds:
+		return false
+	if bed_cells.is_empty():
+		return is_soil(cell)
+	return bed_cells.any(func(area: Rect2i) -> bool: return area.has_point(cell))
 
 
 ## Liegt an dieser Zelle reine Erde? Bei Ecken-Terrains heißt das: alle vier
@@ -73,6 +85,14 @@ func is_soil(cell: Vector2i) -> bool:
 		if data.get_terrain_peering_bit(corner) not in SOIL_TERRAINS:
 			return false
 	return true
+
+
+## Ist diese Stelle auf der growth_map frei?
+func can_grow_at(at: Vector2) -> bool:
+	var pixel := Vector2i((at / GROWTH_STEP).floor())
+	if not Rect2i(Vector2i.ZERO, growth_map.get_size()).has_point(pixel):
+		return false
+	return growth_map.get_pixelv(pixel).r > 0.5
 
 
 ## Worauf die Hexe hier gerade tritt: "grass", "soil", "path" oder "stone".
@@ -117,6 +137,13 @@ func apply_camera_limits(camera: Camera2D) -> void:
 
 
 ## Ausgang mit diesem Namen, oder null.
+## Ankunftsort beim Reisen: ein Ausgang oder alles andere mit
+## spawn_position() (z. B. ein Hexenring).
+func find_spawn(spawn_name: String) -> Node2D:
+	var node := find_child(spawn_name, true, false) as Node2D
+	return node if node and node.has_method("spawn_position") else null
+
+
 func find_exit(exit_name: String) -> Exit:
 	return find_child(exit_name, true, false) as Exit
 

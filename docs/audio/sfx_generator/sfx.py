@@ -876,6 +876,31 @@ def sleep_sound(rng):
     return add_reverb(lp(out, 4500), rng, wet=0.2, sec=1.0, decay=0.35)
 
 
+def cave_drip(rng, variant):
+    """Tropfen im Höhlenspalt (S2, „man hört Tropfen“): kurzes helles Plink,
+    das nach oben gleitet, mit hohlem Nachhall. Je Variante eine andere Höhe."""
+    sec = 1.0
+    n = int(SR * sec)
+    out = np.zeros(n)
+    base = (900, 1150, 780)[variant - 1] * rng.uniform(0.97, 1.03)
+    m = int(SR * 0.09)
+    plink = osc(glide(base, base * 1.9, 0.09, glide_sec=0.05)) * env_exp(m, 0.022, 0.001)
+    place(out, plink, 0.0, 0.6)
+    for delay, gain in ((0.11, 0.25), (0.23, 0.1)):
+        place(out, lp(plink, 2500), delay, gain)
+    return add_reverb(out, rng, wet=0.45, sec=0.9, decay=0.4, bright=2200)
+
+
+def rustle(rng, variant):
+    """Blätter streifen am Kleid: kurzes, weiches Rascheln in zwei Wellen."""
+    n = int(SR * 0.42)
+    x = grains(n, rng, 70 + 12 * variant, 0.0, 0.30, 2200, 9000, dur=(0.004, 0.014), amp=(0.05, 0.22))
+    bed = bp(rng.standard_normal(n), 1800, 6500) * env_swell(n, 0.05, 0.09) * 0.5
+    late = np.zeros(n)
+    place(late, bp(rng.standard_normal(n), 2600, 8000)[: int(SR * 0.2)] * env_swell(int(SR * 0.2), 0.03, 0.05), 0.14 + 0.02 * variant, 0.35)
+    return lp(x + bed + late, 8000)
+
+
 def well_splash(rng):
     """Etwas fällt in den Brunnen: tiefes Platschen, Echo von unten."""
     sec = 1.2
@@ -910,6 +935,18 @@ def book_pickup(rng):
     out += 0.4 * pad((D4, F4, A4, 523.25, E5), sec, rng, attack=0.3, tau=0.6)
     place(out, bell(A5, 1.0, rng, tau=0.45), 0.25, 0.15)
     return add_reverb(lp(out, 6500), rng, wet=0.3, sec=1.5, decay=0.6)
+
+
+def level_up(rng):
+    """Eine Disziplin steigt auf: aufsteigende Glöckchen in D-dorisch über
+    einem warmen Akkord, kurz und hell, wie ein kleiner Lichtschein."""
+    sec = 1.4
+    n = int(SR * sec)
+    out = 0.25 * pad((D4, A4, D5), sec, rng, attack=0.08, tau=0.5)
+    for i, freq in enumerate((D5, F5, A5, D6)):
+        place(out, bell(freq, 0.9, rng, tau=0.35), 0.02 + i * 0.09, 0.28 - i * 0.03)
+    place(out, glass_hit(A6, rng, tau=0.12, sec=0.5), 0.36, 0.12)
+    return add_reverb(lp(out, 7500), rng, wet=0.28, sec=1.2, decay=0.45)
 
 
 def travel(rng):
@@ -1098,12 +1135,16 @@ _add("ui/item_pick", ui_item_pick, level=-6)
 _add("ui/item_drop", ui_item_drop, level=-6)
 _add("ui/item_get", ui_item_get, level=-2, max_sec=0.55)
 _add("ui/denied", ui_denied, level=-4)
+_add("ui/level_up", level_up, level=-1, max_sec=1.6)
 
 _add("world/night_ambience_loop", night_ambience_loop, loop=True, level=-6)
 _add("world/forest_ambience_loop", forest_ambience_loop, loop=True, level=-6)
 _add("world/shelter_ambience_loop", shelter_ambience_loop, loop=True, level=-7)
 _add("world/campfire_loop", campfire_loop, loop=True, level=-6)
 _add("world/waterfall_loop", waterfall_loop, loop=True, level=-8)
+for v in (1, 2, 3):
+    _add(f"world/rustle_{v}", lambda r, v=v: rustle(r, v), level=-9)
+    _add(f"world/cave_drip_{v}", lambda r, v=v: cave_drip(r, v), level=-5)
 _add("world/fast_forward", fast_forward, level=-2, max_sec=1.4)
 _add("world/sleep", sleep_sound, max_sec=2.6)
 _add("world/well_splash", well_splash, max_sec=1.4)

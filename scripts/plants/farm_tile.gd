@@ -88,10 +88,12 @@ func _pour_held_item(player: Player) -> bool:
 func _plant_seed(seed_data: PlantData) -> void:
 	# Ohne Samen in der Hand oder wenn die Sorte aufgebraucht ist, passiert nichts.
 	if seed_data == null or not Inventory.remove(seed_data.seed_item_id):
-		Messages.post(tr("MSG_SOIL_WAITS"))
+		Messages.deny(tr("MSG_SOIL_WAITS"))
 		return
 	Garden.plant_seed(cell, seed_data.id)
 	Sfx.play_at("garden/plant_seed", global_position)
+	# Ein paar Erdkrümel springen, wo der Samen hineinfällt.
+	CombatFx.sparks(get_parent(), global_position, Color("#846650"), 10, 22.0, 90.0)
 	Grimoire.complete_goal("plant")
 	Grimoire.report("plant", {"id": seed_data.id})
 
@@ -109,6 +111,7 @@ func _harvest(player: Player) -> void:
 		return
 	# Das Herausziehen selbst klingt über PlayerSounds, das hier ist die Tasche.
 	Sfx.play("ui/item_get")
+	CombatFx.sparks(get_parent(), global_position + Vector2(0, -6), Color("#D9A441"), 10, 26.0, 40.0)
 	# Ist das Inventar genau jetzt voll geworden, gehen die Samen verloren –
 	# die Ernte selbst ist wichtiger.
 	if data.seeds_on_harvest > 0:
