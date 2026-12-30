@@ -4,35 +4,20 @@ Stand: 30.12.2026. Aufgabenliste für Sessions, die ohne Robin laufen (Regeln: `
 
 - **Bereit**: darf ohne Rückfrage umgesetzt werden, von oben nach unten.
 - **Wartet auf Robin**: erst anfangen, wenn Robin es nach „Bereit“ verschiebt.
-- Eine Aufgabe pro Session. Branch `claude/<thema>`, PR gegen den Arbeitsbranch aus `docs/START.md` (gerade `claude/feinschliff`, nach Robins Test `overworld`).
+- Eine Aufgabe pro Session. Branch `claude/<thema>`, PR gegen den Arbeitsbranch aus `docs/START.md` (gerade `overworld`).
 - Erledigtes nach „Erledigt“ verschieben, mit Datum und PR.
 
 ## Bereit
 
-_(leer: erst Robins Test der Zusammenführung)_
+_(leer)_
 
 ## Wartet auf Robin
 
-- **Feinschliff testen** (`claude/feinschliff`, baut auf `claude/oberwelt` auf, enthält alles davor):
-  - Neues Spiel und ein alter Spielstand: Stehen die alten Pflanzen in den neuen Beeten? Was keinen Platz fand, kommt als Samen in die Tasche (ist sie voll, beim nächsten Laden)
-  - Laufen: weiches Anlaufen und Bremsen, acht Ansichten, Schweben mit Shift. Fühlt sich das gut an oder zu träge?
-  - Oberwelt: Helligkeit an deinem Monitor, Ausgänge zu Wald, Dorf, Sumpf und Höhle, Mondsteg bei Vollmond, neue Hexenpforte
-  - Bedienung: E nimmt das angeschaute Ziel, Tastenanzeige neben der Leiste, Tafel mit Angaben zum Item
-  - Grimoire: Blättern (A/D), Kapitel (W/S), Pfeile und E im Skilltree, Pfad wählen, Geschenke nehmen
-- **Alle Grafiken im Baumstil testen** (`claude/grafik-ueberarbeitung`, baut auf `claude/hexe-baumstil` und `claude/werkzeuge` auf): einmal durch alle Orte laufen, dazu Käfer und Blütenherz bekämpfen, brauen, Buch öffnen. Alte Grafiken liegen in `art_src/alt/`.
-- **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`), danach `claude/werkzeuge` mergen
-- **Zusammenführung testen** (`claude/zusammenfuehrung`, 15.11.): Robins lokaler Stand vom 18.10. plus alles vom Autopilot, was ihm fehlte. Danach nach `overworld` und `main` mergen. Zum Testen:
-  - Neues Spiel (F2 löscht den Spielstand): Titelbildschirm, Intro mit Namensfrage, Einstieg am Lesepult
-  - Garten: Südausgang führt jetzt in den Seewald (lag vorher unter der Kartenwand)
-  - Seewald (früher v2, F9 entfällt): Ranken-Treppe und Mondsteg mit eigenen Grafiken, Tropfen am Höhlenspalt
-  - Schlafen: erst die Nachtbilanz, dann ein Traum (falls einer ansteht). Nervt die Bilanz jede Nacht?
-  - Rezept merken (Knopf auf der Rezeptseite), lange Schatten bei zunehmendem Mond, Uhr pulsiert ab 5 Uhr
-  - Gnarl antwortet jetzt direkt nach Gabe und Upgrade; Nachtwächter erzählt von Gnarls Kerze und vom Nebel
-  - Nach dem Blütenherz: Reaktionen von Nachtwächter, Mutter Moos und Gnarl; die Pilzringe in Garten und Wald werden zum Hexenring (Schnellreise)
+- **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`)
 - **Nicht übernommen vom Autopilot, weil Robins Fassung anders entschieden hat:** Eule fliegt bei Annäherung weg (bei Robin spricht man sie an), eigene Fassungen von Gnarl, Herbarium, Wasser-Animation, Digitalis-, People- und Bestiarium-Kapitel, Bannkunst (Autopilot: +2 Leben, Hexenklinge/Hexenwirkerin) und Blütenherz (Autopilot: Heilung des Waldes, Glühwürmchen in der Ruine, eigene Grafiken). Einzelnes davon nachholen? Alles liegt noch auf `claude/autopilot`.
 - ❓ **Hexenpfade ohne Wirkung:** „Wurzelweise“ (`quality_bonus`), „Mondblut“ (`rare_variants`), „Wirksam“ (`potency`) und „Pfadfinderin“ (`pathfinder`) tun noch nichts; „Nachklang“ verlängert nur Wurfwolken. Das Buch sagt das seit 30.12. ehrlich dazu. Ideen für die Wirkung stehen unter „Vorschläge“.
 - **Blütenherz balancieren**, nachdem Robin es gespielt hat (Schwierigkeit, Lesbarkeit der Angriffe)
-- **Alte Branches löschen?** `combat-overhaul`, `quality-overhaul`, `claude/agent-setup`, `claude/gnarl-upgrades`, `claude/herbarium-eintraege` sind überholt. Nur mit Robins Okay.
+- **Alte Branches löschen?** Alles vollständig in `overworld` oder überholt: `combat-overhaul`, `quality-overhaul`, `village-hub`, `robin/garten-neu`, `claude/agent-setup`, `claude/gnarl-upgrades`, `claude/herbarium-eintraege`, `claude/zusammenfuehrung`, `claude/werkzeuge`, `claude/hexe-baumstil`, `claude/grafik-ueberarbeitung`, `claude/oberwelt`, `claude/feinschliff`. Nur mit Robins Okay.
 - ❓ **Freundschaftssystem** (Herzen, Geschenke): Umfang klären
 - **Große Welt-Sprites der Bitterblüte** (`docs/auftraege/grafik_auftrag_bitterbloom.md`), macht Robin
 
@@ -55,6 +40,7 @@ Aus dem Feinschliff (30.12.2026):
 
 ## Erledigt
 
+- 30.12.2026: **Alles in `overworld` zusammengeführt** (PR 5–10), von Robin abgenommen.
 - 30.12.2026: **Feinschliff** auf `claude/feinschliff`: Oberwelt als Hauptspiel statt F9 (ersetzt Garten und Seewald), Landschaft mit freien Wegen und bewohntem Garten, Hexe in acht Ansichten, Fenster als eine Familie, Grimoire und Skilltree neu. 129 Tests grün, Dauerlauf ohne Fehler. Vorher/Nachher: `docs/vorher_nachher/feinschliff/`, Mängelliste: `docs/auftraege/feinschliff/MAENGEL.md`.
 - 28.12.2026: **Werkzeuge** auf `claude/werkzeuge`: Tests laufen bei jedem Push auf GitHub, Aseprite Wizard 9.8.0, GodotPrompter für Claude Code. Einrichtung am PC: `docs/WERKZEUGE.md`.
 - 15.11.2026: **Zusammenführung** von `robin/garten-neu` und `claude/autopilot` auf `claude/zusammenfuehrung`. Fix: Südausgang im Garten war unerreichbar. Übernommen: Tests und QA-Werkzeuge, Titelbildschirm, Name der Hexe, Einstieg, Nachtbuch, Rezept merken, lange Schatten, Hexenring, Uhr-Warnung, Funkeln reifer Pflanzen, HUD-Symbole, Dornkäfer-Knospen, Hexenpfad-Wirkungen, Seewald v2 als Seewald, Gate-Grafiken, Höhlentropfen, NPC-Silhouetten, Hinweise und Reaktionen der NPCs, Speichern und Laden gehärtet. 100 Tests grün, Dauerlauf ohne Fehler.
