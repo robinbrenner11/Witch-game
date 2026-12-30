@@ -14,8 +14,11 @@ const GOAL_KEYS := {
 	"wake": "GOAL_WAKE",
 }
 # Ab so viel Hexenstärke wird die nächste der 6 Stufen des Siegels erreicht.
-const SEAL_STEPS: Array[int] = [0, 5, 12, 20, 30, 45]
-const SEAL := preload("res://assets/ui/grimoire/seal.png")
+# Die letzte heißt: alle vier Disziplinen gemeistert (4 × 10). Kommt Bindung
+# dazu, kann sie steigen.
+const SEAL_STEPS: Array[int] = [0, 5, 12, 20, 30, 40]
+# Platz auf der Seite. Die Bilder sind größer, damit Ringe und Lichthof
+# überstehen können, ohne dass der Text ausweichen muss.
 const SEAL_SIZE := Vector2(120, 120)
 
 
@@ -66,11 +69,7 @@ func _build_overview(page: Control) -> void:
 	var strength := Grimoire.witch_strength()
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
-	var seal := TextureRect.new()
-	var picture := AtlasTexture.new()
-	picture.atlas = SEAL
-	picture.region = Rect2(Vector2(seal_stage(strength) * SEAL_SIZE.x, 0), SEAL_SIZE)
-	seal.texture = picture
+	var seal := Seal.new(seal_stage(strength))
 	# Der Satz zur Bedeutung steht als Tooltip am Siegel.
 	seal.tooltip_text = "BOOK_STRENGTH_TOOLTIP"
 	top.add_child(seal)
@@ -134,6 +133,39 @@ static func seal_stage(strength: int) -> int:
 		if strength >= SEAL_STEPS[i]:
 			stage = i
 	return stage
+
+
+## Das Siegel: eine Zeile je Stufe, die Bilder einer Schleife nebeneinander.
+## Ab Stufe 4 bewegt es sich, vorher steht nur das erste Bild.
+class Seal:
+	extends Control
+
+	const SHEET := preload("res://assets/ui/grimoire/seal.png")
+	const FRAME := Vector2(164, 164)
+	const FRAMES := 12
+	const FPS := 9.0
+	const FIRST_LIVING_STAGE := 3
+
+	var stage: int
+	var frame := 0
+	var _time := 0.0
+
+	func _init(new_stage: int) -> void:
+		stage = new_stage
+		custom_minimum_size = SEAL_SIZE
+		size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		set_process(stage >= FIRST_LIVING_STAGE)
+
+	func _process(delta: float) -> void:
+		_time += delta
+		var next := int(_time * FPS) % FRAMES
+		if next != frame:
+			frame = next
+			queue_redraw()
+
+	func _draw() -> void:
+		var at := ((SEAL_SIZE - FRAME) / 2.0).round()
+		draw_texture_rect_region(SHEET, Rect2(at, FRAME), Rect2(Vector2(frame, stage) * FRAME, FRAME))
 
 
 ## Kleiner Tintentropfen in der Farbe der Disziplin.

@@ -3,7 +3,7 @@ class_name BookStyle
 ## Farben, Maße und kleine Bausteine für das Grimoire, damit alle Seiten
 ## gleich aussehen. Alles aus docs/design/grimoire.md, Abschnitt 4 (Optik).
 ## Die Buchgrafiken liegen in assets/ui/grimoire/ und entstehen in
-## docs/art/baumstil/ (buch_export.py, baum_export.py, tafeln.py, hexenhand.py).
+## docs/art/baumstil/ (buch_export.py, baum_export.py, tafeln.py, siegel.py).
 
 # --- Palette (docs/art/hexen_palette.gpl) ---
 const BLACK := Color("#0E0A14")

@@ -19,7 +19,6 @@ _(leer: erst Robins Test der Zusammenführung)_
   - Oberwelt: Helligkeit an deinem Monitor, Ausgänge zu Wald, Dorf, Sumpf und Höhle, Mondsteg bei Vollmond, neue Hexenpforte
   - Bedienung: E nimmt das angeschaute Ziel, Tastenanzeige neben der Leiste, Tafel mit Angaben zum Item
   - Grimoire: Blättern (A/D), Kapitel (W/S), Pfeile und E im Skilltree, Pfad wählen, Geschenke nehmen
-- ❓ **Symbol der Hexenstärke:** Siegel (eingebaut) oder Hand (Stufe 1 liegt als Entwurf in `assets/ui/grimoire/hand.png`)? Bei „Hand“ fehlen noch die Stufen 2–6
 - **Alle Grafiken im Baumstil testen** (`claude/grafik-ueberarbeitung`, baut auf `claude/hexe-baumstil` und `claude/werkzeuge` auf): einmal durch alle Orte laufen, dazu Käfer und Blütenherz bekämpfen, brauen, Buch öffnen. Alte Grafiken liegen in `art_src/alt/`.
 - **Werkzeuge am PC einrichten** (`docs/WERKZEUGE.md`), danach `claude/werkzeuge` mergen
 - **Zusammenführung testen** (`claude/zusammenfuehrung`, 15.11.): Robins lokaler Stand vom 18.10. plus alles vom Autopilot, was ihm fehlte. Danach nach `overworld` und `main` mergen. Zum Testen:

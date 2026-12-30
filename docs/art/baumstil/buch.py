@@ -75,7 +75,7 @@ def stapel(b,x,y,w,hh,seite,n=6):
         xx=x-i if seite=='l' else x+i; m=(b.x>=xx)&(b.x<xx+w)&(b.y>=y+2+i//2)&(b.y<y+hh+i); b.set(m,'perg',(.52 if i%2 else .80)-.03*i+(fbm(b.w,b.h,18,70+i,sy=18)-.5)*.3)
         b.set(m&(b.y==y+hh+i-1),'perg',.30)
 IC={ # 13x13, o = Hauptton, h = Licht, d = Schatten, m = Magenta, g = Gold
- 'cover':['...o.o.......','...o.o.o.....','.o.oho.o.....','.o.oho.o.....','.o.ohooo.....','.ooohooo..oo.','.oohhooo.oo..','.oohhoooooo..','..ohhoooood..','..oohooood...','...ooooood...','...gggggg....','...ooooo.....'],
+ 'cover':['....ooooo....','..ooo.h.ooo..','.oo...h...oo.','.o....h....o.','oo...hhh...oo','o...hmMmh...o','ohhhhMMMhhhho','o...hmMmh...o','oo...hhh...oo','.o....h....o.','.oo...h...oo.','..ooo.h.ooo..','....ooooo....'],
  'recipes':['.....ggg.....','.....hod.....','.....hod.....','.....hod.....','....hoood....','...h...ood...','..h.....ood..','.hmmmmmmmmod.','.hmMmmmmmmod.','.hmmmmMmmmod.','..hmmmmmmod..','...hoooood...','.............'],
  'digitalis':['....oooo.....','...o....o....','..o......o...','..o.....mm...','..o....mMMm..','..o....mMMm..','..o.....m....','..o...mm.....','..g..mMMm....','..o..mMMm....','..o...m......','..o..........','..g..........'],
  'herbalism':['..........hh.','.......hhhoo.','.....hhhooo..','....hhoohoo..','...hhoohooo..','...hoohoood..','..hoohoood...','..ohhooood...','..hooood.....','..hoddd......','.o...........','o............','.............'],

@@ -37,7 +37,7 @@ Generatoren: `tools/oberwelt/` (Gelände, Bauwerke, Bach) und `docs/art/baumstil
 
 ## Feinschliff (30.12.2026)
 
-Ersetzte Fassungen liegen in `art_src/alt/feinschliff/`. Generatoren in `docs/art/baumstil/`: `feinschliff.py` (Wege, Felsen, Flora, Tränke, Unterschlupf), `kleinkram.py` (Garten-Kleinigkeiten, Mondsteg, Hexenpforte), `ui_familie.py` (Fenster), `buch.py` + `buch_export.py` (Einband), `skilltree.py` + `baum_export.py` (Baum), `tafeln.py` (Bildtafeln), `bewohner.py` (Leute-Tafeln, Skizzen), `siegel.py`, `hexenhand.py`.
+Ersetzte Fassungen liegen in `art_src/alt/feinschliff/`. Generatoren in `docs/art/baumstil/`: `feinschliff.py` (Wege, Felsen, Flora, Tränke, Unterschlupf), `kleinkram.py` (Garten-Kleinigkeiten, Mondsteg, Hexenpforte), `ui_familie.py` (Fenster), `buch.py` + `buch_export.py` (Einband), `skilltree.py` + `baum_export.py` (Baum), `tafeln.py` (Bildtafeln), `bewohner.py` (Leute-Tafeln, Skizzen), `siegel.py`.
 
 **Welt**
 
@@ -64,8 +64,7 @@ Ersetzte Fassungen liegen in `art_src/alt/feinschliff/`. Generatoren in `docs/ar
 | `sketch_<kapitel>.png` | 236×92 | Tuschezeichnung unten auf der Übersicht |
 | `tree/*.png` | klein | Knoten, Ranken, Knospen und Blüten des Skilltrees je Disziplin |
 | `sealed_l/r.png`, `stub_l/r.png` | 298×326, 46×318 | versiegelte Seite, ausgerissener Stummel |
-| `seal.png` | 6 à 120×120 | Siegel der Hexenstärke, 6 Stufen |
-| `hand.png` | 80×112 | Entwurf der Hand, Stufe 1 (nicht benutzt, Entscheidung offen) |
+| `seal.png` | 12 × 6 à 164×164 | Siegel der Hexenstärke: Zeile = Stufe, Spalten = Schleife (9 FPS, Stufe 1–3 stehen still). Belegt auf der Seite 120×120, Ringe und Lichthof stehen über |
 | `book_small.png` | 18×20 | Buch im HUD |
 
 ## Hexe – `assets/characters/`

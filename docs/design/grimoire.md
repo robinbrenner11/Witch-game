@@ -177,7 +177,7 @@ Behalten aus dem alten Buch:
 
 ### Hexenstärke
 - ✅ **Summe aller Disziplin-Stufen.** Bringt mehr maximale Hexenkraft und ist Bedingung für große Dinge (z. B. „Dieses Blütenherz verlangt Hexenstärke 15“).
-- Wird auf dem Innendeckel als Symbol mit **6 Stufen** gezeigt. ❓ Siegel oder Hand, siehe Abschnitt 5d.
+- Wird auf dem Innendeckel als Symbol mit **6 Stufen** gezeigt: ✅ das Siegel, siehe Abschnitt 5d.
 
 ---
 
@@ -324,7 +324,7 @@ Abschnitt 5c ist gebaut, mit Grafiken aus `docs/art/baumstil/` (Tabelle in `docs
 - **Skilltree** (`SkillTree` in `skill_tree.gd`, `spread_discipline.gd`): Stufen 1–10 wachsen als Ranke, Pfade zweigen auf Stufe 5 und 10 ab. Zustände: gesperrt, als Nächstes, erreicht, Geschenk, offen, gewählt, verwelkt, versiegelt. Regeln, Werte und Pfadwechsel sind unverändert.
 - **Pfade ohne Wirkung** sind im Buch gekennzeichnet (`DORMANT_STATS`, `PARTIAL_STATS`). Wenn ein Pfad eine Wirkung bekommt, seinen Wert dort austragen.
 - **Bedienung:** A/D blättern, W/S Kapitel, Pfeile wählen, E bestätigt, Esc bricht erst eine Rückfrage ab und schließt dann. Alles geht auch mit der Maus.
-- ❓ **Symbol der Hexenstärke:** Eingebaut ist ein Siegel (Himmelsscheibe wie auf dem Einband, `SpreadCover.SEAL_STEPS` = 0, 5, 12, 20, 30, 45). Alternativ die Hand; Stufe 1 ist neu gezeichnet. Robin entscheidet.
+- ✅ **Symbol der Hexenstärke: das Siegel** (Robin, 30.12.), eine Himmelsscheibe wie auf dem Einband. Sechs Stufen: stumpf → der Stein erwacht → Runen und acht Spitzen → Magie dringt in die Scheibe → Umlaufringe, Mondsicheln und Lichthof → alles glüht. Ab Stufe 4 bewegt es sich. `SpreadCover.SEAL_STEPS` = 0, 5, 12, 20, 30, 40; 40 ist mit vier Disziplinen das Maximum. Die Hand ist verworfen.
 
 ## 5c. Überarbeitung 09.10.2026 (Grafiken und Aufbau)
 
@@ -346,9 +346,9 @@ Gilt vor Abschnitt 1 und 4, wo sie sich widersprechen. **Gebaut am 30.12., siehe
 - ✅ **Leseband** aus Magenta-Seide (Farbe der Spielerin) hängt unten aus dem Buch.
 
 ### Hand (Hexenstärke)
-- Überholt durch 5d (Siegel oder Hand offen, Grafik kommt von Claude).
+- ❌ Verworfen (30.12.), stattdessen das Siegel, siehe 5d.
 - ✅ **6 Stufen** statt 5: Nägel → erstes Glied → zwei Glieder → ganze Finger schwarz → Dunkelheit frisst sich in die Handfläche → ganze Hand schwarz mit **leuchtenden Magenta-Adern** und glühenden Fingerspitzen. Goldring, Goldpunkte an den Knöcheln, Armreif, Ärmel der Robe.
-- `SpreadCover.HAND_STEPS` braucht dafür einen sechsten Wert (🔮 Vorschlag: `[0, 5, 12, 20, 30, 45]`).
+
 
 ### Eine Doppelseite pro Eintrag
 - ✅ (Wunsch Robin) Nicht mehr ein Kapitel = eine Doppelseite, sondern **jeder Eintrag bekommt eine eigene Doppelseite** mit Bild und Infos: jedes Rezept, jede Zutat und Pflanze, jeder Gegner, jede Person, jede Digitalis-Form.
