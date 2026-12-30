@@ -709,14 +709,14 @@ position = Vector2(1000, 600)
 
 [node name="ToLakewood" parent="." instance=ExtResource("r28")]
 position = Vector2(16, 592)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToVillage"
 size = Vector2(32, 80)
 spawn_offset = Vector2(48, 0)
 
 [node name="ToLakewoodGate" parent="." instance=ExtResource("r28")]
 position = Vector2(16, 208)
-target_scene = "res://scenes/world/lakewood.tscn"
+target_scene = "res://scenes/world/overworld.tscn"
 target_exit = "ToVillageGate"
 size = Vector2(32, 64)
 spawn_offset = Vector2(48, 0)

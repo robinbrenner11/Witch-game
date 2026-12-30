@@ -1,5 +1,5 @@
 {
- "scene": "res://scenes/world/test/oberwelt.tscn",
+ "scene": "res://scenes/world/overworld/overworld_base.tscn",
  "levels": 3,
  "default_level": 1,
  "default_ground": "grass",

@@ -13,16 +13,16 @@ extends Control
 
 const FRAME := preload("res://assets/ui/hotbar_slot.png")
 const FRAME_SELECTED := preload("res://assets/ui/hotbar_slot_selected.png")
-const PANEL := preload("res://assets/ui/hotbar_panel.png")
+const PANEL := preload("res://assets/ui/panel_style.tres")
 const FONT := preload("res://assets/ui/fonts/game_font.tres")
 const DIGITS := preload("res://assets/ui/hotbar_digits.fnt")
 
 # Maße wie bei der Hotbar: 40er-Plätze (Grafik 2× vorskaliert), 2 px Abstand,
-# 4 px Rand im Panel. Zwischen Formen und Trank etwas mehr Luft.
+# 10 und 8 px Rand im Panel. Zwischen Formen und Trank etwas mehr Luft.
 const SLOT := 40
 const SLOT_GAP := 2
 const GROUP_GAP := 10
-const MARGIN := 4
+const MARGIN := Vector2(10, 8)
 const ICON_INSET := 4
 const ICON_SIZE := 32
 
@@ -33,7 +33,6 @@ const PIP_COLOR := Color("#D9A441")
 const PIP_DIM := Color("#4D2A57")
 const FONT_SIZE := 16
 
-var _panel_style: StyleBoxTexture
 var _player: Player
 var _combat: Combat
 var _potions: CombatPotions
@@ -41,10 +40,6 @@ var _potions: CombatPotions
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel_style = StyleBoxTexture.new()
-	_panel_style.texture = PANEL
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		_panel_style.set_texture_margin(side, 6.0)
 	custom_minimum_size = _bar_size(2)
 
 
@@ -65,18 +60,18 @@ func _process(_delta: float) -> void:
 
 func _bar_size(form_count: int) -> Vector2:
 	var forms := maxi(form_count, 1)
-	var width := MARGIN * 2 + forms * SLOT + (forms - 1) * SLOT_GAP + GROUP_GAP + SLOT
-	return Vector2(width, MARGIN * 2 + SLOT)
+	var width := MARGIN.x * 2 + forms * SLOT + (forms - 1) * SLOT_GAP + GROUP_GAP + SLOT
+	return Vector2(width, MARGIN.y * 2 + SLOT)
 
 
 func _draw() -> void:
 	if _combat == null:
 		return
-	draw_style_box(_panel_style, Rect2(Vector2.ZERO, size))
-	var x := float(MARGIN)
+	draw_style_box(PANEL, Rect2(Vector2.ZERO, size))
+	var x := MARGIN.x
 	var forms := _combat.known_forms()
 	for i in forms.size():
-		var slot := Vector2(x, MARGIN)
+		var slot := Vector2(x, MARGIN.y)
 		draw_texture(FRAME_SELECTED if i == _combat.form_index else FRAME, slot)
 		if forms[i].icon:
 			draw_texture_rect(forms[i].icon, Rect2(slot + Vector2.ONE * ICON_INSET, Vector2.ONE * ICON_SIZE), false)
@@ -84,7 +79,7 @@ func _draw() -> void:
 			_draw_key(slot + Vector2(2, 2), InputHints.key_for("hotbar_%d" % (i + 1)), 1.0)
 		x += SLOT + SLOT_GAP
 	x += GROUP_GAP - SLOT_GAP
-	_draw_potion_slot(Vector2(x, MARGIN))
+	_draw_potion_slot(Vector2(x, MARGIN.y))
 
 
 func _draw_potion_slot(slot: Vector2) -> void:

@@ -50,25 +50,25 @@ func test_already_open_shows_instantly() -> void:
 
 ## Die Sperren im Seewald haben echte Bilder für beide Zustände (keine
 ## Farbflächen mehr), der Mondsteg ist auch geschlossen schwach zu sehen.
-func test_lakewood_gates_have_looks() -> void:
-	var lakewood := (load("res://scenes/world/lakewood.tscn") as PackedScene).instantiate()
+func test_overworld_gates_have_looks() -> void:
+	var overworld := (load("res://scenes/world/overworld.tscn") as PackedScene).instantiate()
 	for gate_name in ["SwampVines", "MoonBridge"]:
-		var gate := lakewood.get_node(gate_name)
+		var gate := overworld.get_node(gate_name)
 		for state in ["Closed", "Open"]:
 			var look := gate.get_node_or_null(state)
 			check(look != null, "%s hat %s" % [gate_name, state])
 			if look:
 				check(not look.find_children("*", "Sprite2D").is_empty(), "%s/%s zeigt ein Bild" % [gate_name, state])
 				check(look.find_children("*", "ColorRect").is_empty(), "%s/%s ohne Farbflächen" % [gate_name, state])
-	check(lakewood.get_node("MoonBridge/Closed/Glimmer") is Shimmer, "Geschlossener Mondsteg schimmert")
-	lakewood.free()
+	check(overworld.get_node("MoonBridge/Closed/Glimmer") is Shimmer, "Geschlossener Mondsteg schimmert")
+	overworld.free()
 
 
 ## Am Höhlenspalt (S2) und in der Höhle tropft es hörbar, aber nur in Hörweite.
 func test_cave_drips() -> void:
-	var lakewood := (load("res://scenes/world/lakewood.tscn") as PackedScene).instantiate()
-	check(lakewood.get_node_or_null("CaveGate/Drips") is DripSounds, "Spalt hat Tropfen")
-	lakewood.free()
+	var overworld := (load("res://scenes/world/overworld.tscn") as PackedScene).instantiate()
+	check(overworld.get_node_or_null("CaveGate/Drips") is DripSounds, "Spalt hat Tropfen")
+	overworld.free()
 	var cave := (load("res://scenes/world/waterfall_cave.tscn") as PackedScene).instantiate()
 	check(not cave.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is DripSounds).is_empty(), "Höhle tropft")
 	cave.free()

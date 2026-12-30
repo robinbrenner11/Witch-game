@@ -22,10 +22,10 @@ def arm(sh,hand,view,flask=False,openhand=False):
     img,_=compose([a]); put_=lambda x,y,c:img.__setitem__((int(y),int(x)),G(c)) if 0<=int(x)<W and 0<=int(y)<H else None
     for t in np.linspace(-1,1,9):                         # Goldsaum quer über das Ärmelende
         X,Y=wx+nx*t*2.4,wy+ny*t*2.4+(droop*.5 if t*ny>0 else 0); put_(X,Y,['9c6834','d9a441','f4cc78','d9a441','9c6834'][int((t+1)*2.2)%5])
-    hxs=[(0,0,'181224'),(ux,uy,'0e0a14'),(ux+nx*.9,uy+ny*.9,'181224'),(ux-nx*.9,uy-ny*.9,'0e0a14'),(ux*2,uy*2,'0e0a14'),(ux*2+nx,uy*2+ny,'0e0a14'),(ux*2-nx,uy*2-ny,'0e0a14')]
+    hxs=[(0,0,'181224'),(ux,uy,'58302c'),(ux+nx*.9,uy+ny*.9,'3a1a24'),(ux-nx*.9,uy-ny*.9,'0e0a14'),(ux*2,uy*2,'58302c'),(ux*2+nx,uy*2+ny,'0e0a14'),(ux*2-nx,uy*2-ny,'0e0a14')]
     for dx,dy,c in hxs: put_(x2+dx-ux,y2+dy-uy,c)
     sp=1.5 if openhand else .9
-    for q,c in((1,'e458b1'),(-1,'c2307a'),(0,'c2307a')): put_(x2+ux*2+nx*q*sp,y2+uy*2+ny*q*sp,c)
+    for q,c in((1,'9a2c62'),(-1,'84245e'),(0,'84245e')): put_(x2+ux*2+nx*q*sp,y2+uy*2+ny*q*sp,c)
     if flask:
         fx,fy=int(x2+(0 if view=='side' else 0)),int(y2-3)
         for j,row in enumerate(['.w.','.o.','bBb','BCB','bBb']):

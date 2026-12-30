@@ -24,6 +24,8 @@ const MAX_QUEUE := 5
 # Breiter als die Hotbar, damit lange Meldungen nicht über den Bildrand
 # laufen. Was dann noch nicht passt, bricht in eine zweite Zeile um.
 const TEXT_WIDTH := 600.0
+# Rand der Plakette links und rechts zusammen (plate_style.tres), plus Luft.
+const PLATE_PADDING := 18.0
 
 # Eine Meldung ist ein kleines Dictionary: {"text": …} oder für Items
 # {"item": ID, "amount": n}. Item-Meldungen werden erst beim Anzeigen zu
@@ -151,7 +153,8 @@ func _balanced_width(text: String) -> float:
 		return roundi(height / font.get_height(font_size))
 	var target: int = lines.call(TEXT_WIDTH)
 	if target <= 1:
-		return TEXT_WIDTH
+		var single := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		return ceilf(single) + PLATE_PADDING
 	var low := TEXT_WIDTH / target
 	var high := TEXT_WIDTH
 	while high - low > 4.0:
@@ -160,7 +163,7 @@ func _balanced_width(text: String) -> float:
 			low = middle
 		else:
 			high = middle
-	return ceilf(high)
+	return ceilf(high) + PLATE_PADDING
 
 
 func _show_time(text: String) -> float:

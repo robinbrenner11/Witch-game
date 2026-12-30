@@ -44,8 +44,17 @@ func test_every_exit_leads_somewhere_and_back() -> void:
 		root.free()
 
 
-func test_old_lakewood_is_gone() -> void:
-	check(not ResourceLoader.exists(WORLD + "lakewood_v2.tscn"), "Seewald v2 heißt jetzt lakewood.tscn")
-	var lakewood_exits := _exit_names(WORLD + "lakewood.tscn")
-	for name in ["ToCave", "ToSwamp", "ToGarden", "ToForest", "ToVillage"]:
-		check(lakewood_exits.has(name), "Seewald hat %s" % name)
+## Garten und Seewald sind in der Oberwelt aufgegangen (30.12.2026). Alles, was
+## man dort tun konnte, gibt es jetzt hier.
+func test_overworld_replaces_garden_and_lakewood() -> void:
+	for old in ["garden.tscn", "lakewood.tscn"]:
+		check(not ResourceLoader.exists(WORLD + old), "%s liegt nur noch in old/" % old)
+	var exits := _exit_names(WORLD + "overworld.tscn")
+	for name in ["ToShelter", "ToForest", "ToVillage", "ToVillageGate", "ToCave", "ToSwamp"]:
+		check(exits.has(name), "Oberwelt hat %s" % name)
+	var root := (load(WORLD + "overworld.tscn") as PackedScene).instantiate()
+	check_eq(String(root.name), "Overworld", "Name passt zu den Tagesabläufen der Bewohner")
+	for path in ["Objects/Cauldron", "Objects/Campfire", "Objects/Well", "Objects/FarmTiles", "Objects/WitchRing_garden",
+			"Objects/MotherMoss", "Objects/IslandPage", "MoonWater", "WildBark", "WildMoonChalice", "WildWeeds"]:
+		check(root.get_node_or_null(path) != null, "Oberwelt hat %s" % path)
+	root.free()

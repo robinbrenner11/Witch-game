@@ -75,7 +75,7 @@ ground.save(os.path.join(HERE, "ground.png"))
 marks.save(os.path.join(HERE, "marks.png"))
 with open(os.path.join(HERE, "plan.json"), "w", encoding="utf-8") as f:
     json.dump({
-        "scene": "res://scenes/world/garden.tscn",
+        "scene": "res://scenes/world/old/garden.tscn",
         "levels": 3,
         "default_level": 1,
         "default_ground": "grass",

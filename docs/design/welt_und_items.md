@@ -114,8 +114,8 @@ Lage nach der KI-Karte. Höhe: 0 tief, 1 normal, 2 hoch (wie im Höhen-Test).
 | Ort | Höhe | Szene | Eigene Ressource | Wer lebt dort | Ab wann |
 |---|---|---|---|---|---|
 | Unterschlupf | innen | ✅ `shelter.tscn` | – | – | Nacht 1 |
-| Garten | 2 (Plateau, Stützmauer nach Süden) | ✅ `garden.tscn`, bekommt Höhe | Gartenpflanzen | – | Nacht 1 |
-| Seewald | 1, See und Insel 0 | ✅ `lakewood.tscn`, bekommt Höhe | 🆕 Weidenrinde (Trauerweiden), 🆕 Mondwasser (am See, nur Vollmond) | 🔮 Mother Moss in der Uferhütte | Nacht 1 |
+| Garten | 2 (Plateau, Stützmauer nach Süden) | ✅ seit 30.12. Teil der Oberwelt `overworld.tscn` | Gartenpflanzen | – | Nacht 1 |
+| Seewald | 1, See und Insel 0 | ✅ seit 30.12. Teil der Oberwelt `overworld.tscn` | 🆕 Weidenrinde (Trauerweiden), 🆕 Mondwasser (am See, nur Vollmond) | 🔮 Mother Moss in der Uferhütte | Nacht 1 |
 | Insel im See | 0 | Teil des Seewalds | wilde Mondkelch-Samen, eine Grimoire-Seite | – | erster Vollmond |
 | Wasserfall-Höhle | innen, dunkel | 🆕 klein | 🆕 Höhlenkristall | – | mit Irrlicht |
 | Dorf | 1 | ✅ `village.tscn` | Gesuche, Kräutergärtchen (Wildkraut) | ✅ Nachtwächter, 🔮 Gnarl (Werkstatt) | Nacht 1 |
@@ -333,7 +333,7 @@ Offen und bewusst nicht hier: Mondeffekte für die Nächte 2–3 und 5–7, Craf
 
 Akt 1 aus Abschnitt 9 ist komplett gebaut (Schritte 1–8, alles Graybox). Was jetzt an Robin hängt:
 
-1. ✅ **Ausgänge auf Seewald v2 umgestellt** (von Robin am 06.11. freigegeben, auf seinem Stand am 15.11. übernommen): `lakewood.tscn` ist jetzt der Seewald, F9 entfällt.
+1. ✅ **Ausgänge auf Seewald v2 umgestellt** (von Robin am 06.11. freigegeben, auf seinem Stand am 15.11. übernommen): `lakewood.tscn` ist jetzt der Seewald, F9 entfällt. **Seit 30.12. überholt:** Garten und Seewald sind in der Oberwelt aufgegangen.
 2. **Robins Test** von Gnarl und den Upgrades, Blütenherz 1 (Entwurf Abschnitt 11), Wren, den Grimoire-Kapiteln Digitalis, People, Bestiary, Warding und den Träumen.
 3. **Entscheidungen:** Was nach Blütenherz 1 passiert (vorbereitet nur als Flag `bloom_heart_1_cleansed`: Heilung des Walds, Hexenring als Schnellreise, Apprentice, Moor S8; game_design.md 4 und 10). Warding Stufe 10. Mondeffekte für die Nächte 2–3 und 5–7. Seltene Ereignisse und Fest. Katze und Bonding. Crafting über den Kessel. Akt-2-Sperren S3, S6, S7.
 4. **Grafiken** (Robin): echte Sprites für alle Platzhalter (Liste in der Session-Zusammenfassung vom 18.10.), Grimoire-Grafikpaket (danach Umblättern, Tintenkleckse, Ranken-Welken).
