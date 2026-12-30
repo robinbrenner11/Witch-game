@@ -7,6 +7,7 @@ import cv2
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'docs'/'art'/'baumstil'))
 from stil import *
 import karte as K
+from feinschliff import felsblock
 OUT=ASSETS/'environment'/'world'; DATA=Path(__file__).parent/'daten'; OUT.mkdir(exist_ok=True); DATA.mkdir(exist_ok=True)
 S=3.2; X0,Y0,BW,BH=K.AUSSCHNITT; W,H=int(BW*S),int(BH*S)
 R['sand']=h('1a1214 2c1d1c 463028 63463a 84624a a48060 c0a07a d8c09c'); R['floor']=h('120c16 1b1320 261a27 33232d 432f36 574043 72574f 947466')
@@ -66,7 +67,7 @@ for pts,w,art in K.WEGE:
     if art=='weg': wege=np.minimum(wege,d)
     else: platten=np.minimum(platten,d)
 rx,ry,rr,rw=K.RONDELL; cx,cy=P(rx,ry); platten=np.minimum(platten,np.abs(np.hypot(xx-cx,(yy-cy)*1.12)-rr*S)-rw*S/2)
-wn=(fb(13,16)-.5)*13; weg=(wege+wn<0)&land; plt=(platten+(fb(8,17)-.5)*7<0)&land
+wn=(fb(13,16)-.5)*13+(fb(4.5,215)-.5)*7; weg=(wege+wn<0)&land; plt=(platten+(fb(8,17)-.5)*7<0)&land
 wald=np.zeros((H,W),bool)
 for p in K.WALD: wald|=fill(p)
 for lx,ly,lr,_ in K.LICHTUNGEN: wald&=~(np.hypot(xx-P(lx,ly)[0],(yy-P(lx,ly)[1])*1.3)<lr*S+14)
@@ -78,19 +79,41 @@ print('Boden')
 big=fb(120,20); mid=fb(30,21); fine=fb(5,22); mix=fb(60,23)
 v=.24+.30*mid+.22*(big-.5)+.16*(fine-.5); hell=np.clip(1-np.maximum(np.minimum(wege,platten),0)/70,0,1)*.07; v=v+hell+garten*.05
 C[:]=col('grass',v); m=mix+(fine-.5)*.3>.44; put(m,'wiese',v-.01)
-fv=.24+.34*mid+.20*(fine-.5)+.1*(big-.5); put(wald,'floor',fv)
+fv=.27+.36*mid+.20*(fine-.5)+.16*(big-.5); put(wald,'floor',fv)
+# Waldboden: Moospolster, Laubteppich und Nadelstreu wechseln sich ab, statt einer dunklen Fläche
+mo_=fb(52,231)+(fine-.5)*.42; put(wald&(mo_>.60),'moss',.20+.34*mid+.22*(fine-.5)); put(wald&(mo_>.55)&(mo_<=.60)&(fine>.52),'moss',.24+.2*mid)
+la_=fb(66,235)+(nz(2.2,236)-.5)*.5; m=wald&(la_>.66)&(mo_<.55); put(m,'warm',.20+.30*mid+.30*(fine-.5)); m&=nz(1.6,237)>.62; put(m,'autumn',.34+.3*(fine-.5))
 edge=(sdf(wald)>-14)&(sdf(wald)<6)&(fine+mid*.6>.86)&land; put(edge,'moss',v-.04)
 # Weg: Erde mit eingetretenen Steinen
-def pfad(m,d,cu,cv,seed,r,lo,stein):
-    u,w=xx[m]+(nz(9,seed)[m]-.5)*6,yy[m]+(nz(9,seed+1)[m]-.5)*6; g,rid,ox,oy=voro(u,w,cu,cv,seed); vv=lo+.30*(mid[m]-.5)+.26*(fine[m]-.5)
-    st=(rid<stein)&(g>.16+.1*(d[m]>-7)); vs=lo+.10+.20*(rid*7%1-.5)-.30*ox-.42*oy; fu=(rid<stein)&~st&(oy>.1); vv=np.where(st,vs,np.where(fu,lo-.20,vv)); vv-=np.clip((d[m]+7)/7,0,1)*.13; C[m]=col(r,vv)
-pfad(weg,wege+wn,15,10,30,'sand',.50,.34); pfad(plt,platten,17,12,34,'sand',.55,.86)
+def pfad(m,d,cu,cv,seed,r,lo,stein,breite):
+    """stein: Anteil der Steine, Zahl oder Karte. breite: halbe Wegbreite, damit die Mitte heller getreten ist."""
+    u,w=xx[m]+(nz(9,seed)[m]-.5)*6,yy[m]+(nz(9,seed+1)[m]-.5)*6; g,rid,ox,oy=voro(u,w,cu,cv,seed); mitte=np.clip(-d[m]/breite,0,1); vv=lo-.07+.17*mitte+.30*(mid[m]-.5)+.24*(fine[m]-.5)
+    if np.ndim(stein): stein=stein[m]*(1-.55*mitte)
+    st=(rid<stein)&(g>.16+.1*(d[m]>-7)); vs=lo+.10+.20*(rid*7%1-.5)-.30*ox-.42*oy; fu=(rid<stein)&~st&(oy>.1); vv=np.where(st,vs,np.where(fu,lo-.20,vv)); vv-=np.clip((d[m]+6)/6,0,1)*.10; C[m]=col(r,vv)
+    return np.where(st,1,0)
+sk=np.clip((fb(78,241)-.42)*4,0.05,.62); pfad(weg,wege+wn,15,10,30,'sand',.48,sk,20.); pst=pfad(plt,platten,17,12,34,'sand',.55,.86,19.)
+fu=np.zeros((H,W),bool); fu[plt]=pst==0; fu&=(fb(26,243)>.52)&(fine>.36); put(fu,'moss',.40+.34*(fine-.5))                     # Moos in den Fugen
+# Trittspuren: kleine Mulden links und rechts der Mitte
+g=rng(245)
+for pts,w_,art in K.WEGE:
+    if art!='weg': continue
+    q=smooth(pts,False,60); L=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(q,axis=0).T))]); s_=1
+    for t in np.arange(8,L[-1],15):
+        i=min(int(np.searchsorted(L,t)),len(q)-2); dx,dy=q[i+1]-q[i]; n=math.hypot(dx,dy)+1e-6; s_=-s_
+        if g.random()<.34: continue
+        x,y=q[i][0]-dy/n*3.6*s_+g.normal(0,1.2),q[i][1]+dx/n*3.6*s_+g.normal(0,1.2)
+        for a in range(-2,3):
+            for b_ in range(-1,3):
+                X,Y=int(x+a),int(y+b_)
+                if 0<=X<W and 0<=Y<H and weg[Y,X] and (a/2.2)**2+(b_/1.4)**2<=1.1: C[Y,X]=(C[Y,X]*(.80 if b_<1 else 1.10)).clip(0,255).astype(np.uint8)
 def pflaster(w,hh,seed):
     # Pflaster für den Brückensteg: gleiche Steine wie der Gartenweg
     b,a=np.mgrid[0:hh,0:w].astype(float); g,rid,ox,oy=voro(a,b,17,12,seed,.8); vv=.62+.20*(rid-.5)-.30*ox-.42*oy; vv=np.where(g<.14,.20,vv)+.16*(fine[:hh,:w]-.5); return col('sand',vv)
 np.save(Path(__file__).parent/'zwischenstand'/'pflaster.npy',pflaster(300,48,36))
 # Kante des Wegs: oben dunkel (liegt tiefer), unten Lichtsaum
-allw=weg|plt; up=np.roll(allw,1,0); put(allw&~up,'earth',.16); put(np.roll(allw,1,0)&~allw&land&~wald,'wiese',v+.16)
+allw=weg|plt; up=np.roll(allw,1,0); put(allw&~up&(fb(9,251)>.40),'earth',.20)
+rs_=weg&(wege+wn>-7)&(fb(17,253)>.56)&(fine>.42); put(rs_,'moss',.42+.40*(fine-.5)); rs_=plt&(platten>-5)&(fb(15,254)>.60)&(fine>.46); put(rs_,'moss',.42+.40*(fine-.5))   # Moos wächst vom Rand herein
+put(np.roll(allw,1,0)&~allw&land&~wald,'wiese',v+.16)
 print('Beete')
 for c,r,w,hh in K.BEETE:
     x0,y0,x1,y1=c*32,r*32,(c+w)*32,(r+hh)*32; g=rng(c*7+r)
@@ -136,7 +159,8 @@ def streu(m,anz,seed,rs,lo,hi_,off):
         for j,r in enumerate(rs): cc[q==j]=col(r,b[q==j]*mm)
         stamp(xs[i]+dx*f,ys[i]+dy,cc)
 LAUB=[(0,0,1),(1,0,.85),(0,-1,1.1),(1,-1,1.15),(2,-1,.9),(0,1,.45),(1,1,.35)]; KIES=[(0,1,.35),(1,1,.35),(2,1,.25),(0,0,.9),(1,0,.7),(0,-1,1.1),(1,-1,.95),(2,0,.5)]
-streu(wald,int(wald.sum()/330),110,['autumn','warm','autumn','floor'],.36,.66,LAUB); streu(land&(wege<16)&(wege>-3)&~beet,2300,111,['fels','sand'],.40,.72,KIES); streu(land&~wald&~allw&~beet,1500,112,['autumn','warm'],.34,.6,LAUB[:5])
+streu(wald,int(wald.sum()/260),110,['autumn','warm','autumn','floor'],.36,.66,LAUB); streu(wald&(la_>.60),int(wald.sum()/420),114,['autumn','warm','red'],.40,.70,LAUB); streu(wald,int(wald.sum()/1500),115,['bark','bark','wood'],.40,.62,[(0,0,1),(1,0,.95),(2,-1,.9),(3,-1,.85),(4,-2,.8),(1,1,.35),(2,0,.4),(3,0,.35)])
+streu(allw&(np.minimum(wege,platten)>-9),900,116,['autumn','warm'],.40,.66,LAUB[:6]); streu(land&(wege<16)&(wege>-3)&~beet,2300,111,['fels','sand'],.40,.72,KIES); streu(land&~wald&~allw&~beet,1500,112,['autumn','warm'],.34,.6,LAUB[:5])
 bk=np.hypot((xx-P(*K.BAUM)[0])/420,(yy-P(*K.BAUM)[1])/190)<1; streu(bk&land&~beet,1500,113,['autumn','red','mag'],.40,.66,LAUB[:5])
 print('Blumen')
 def blume(x,y,r,gold=True):
@@ -193,13 +217,10 @@ sh&=~wm; C[sh]=(C[sh]*[.50,.50,.60]).astype(np.uint8); C[wm]=WU.a[wm][:,:3]; mo=
 # Bachfelsen
 fe=np.zeros((H,W),bool); g=rng(130)
 def fels(x,y,r,seed):
-    n=fbm(int(r*3),int(r*3),6,seed); 
-    for dy in range(int(-r*.95),int(r*.85)):
-        for dx in range(int(-r*1.15),int(r*1.15)):
-            nx,ny=dx/(r*(1.02+.16*math.sin(seed))),dy/(r*.86); a_=math.atan2(ny,nx); e=(abs(nx)**2.3+abs(ny)**2.3)*(1+.16*math.sin(a_*3+seed)+.12*math.sin(a_*5+seed*2.3))
-            X,Y=int(x+dx),int(y+dy)
-            if e<=1 and 0<=X<W and 0<=Y<H:
-                w_=n[int(dy+r)%n.shape[0],int(dx+r*1.3)%n.shape[1]]; vv=.16+.70*max(0,-.45*nx-.62*ny+.45*math.sqrt(1-e))+(w_-.5)*.5; C[Y,X]=col('moss' if ny<-.15 and w_>.50 else 'fels',vv*.9+(.08 if ny<-.15 and w_>.5 else 0)); fe[Y,X]=True
+    def p(X,Y,c):
+        X,Y=int(X),int(Y)
+        if 0<=X<W and 0<=Y<H: C[Y,X]=c[:3]; fe[Y,X]=True
+    x,y=int(x),int(y); X,Y=np.ogrid[0:H,0:W]; sch=((Y-x-3)/(r*1.12))**2+((X-y-r*.42)/(r*.62))**2<1; sch&=land|wand; C[sch]=(C[sch]*[.56,.56,.66]).astype(np.uint8); felsblock(p,x,y,r*1.06,r*.84,seed,.46)
 for i,(x,y,r) in enumerate(K.BACHFELSEN): fels(*P(x,y),r*S,300+i)
 rand=smooth(K.SCHLUCHT); 
 for i in range(0,len(rand),2):

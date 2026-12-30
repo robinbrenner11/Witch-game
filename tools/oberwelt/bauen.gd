@@ -102,6 +102,19 @@ func _build() -> void:
 	_add(_root, (load("res://scenes/world/bat_flyer.tscn") as PackedScene).instantiate(), "BatFlyer")
 
 	var tree: Node2D = objects.get_node("HollowTree")
+	var leaves := Node2D.new()
+	leaves.set_script(load("res://scripts/world/overworld/falling_leaves.gd"))
+	leaves.position = tree.position
+	leaves.z_index = 5
+	_add(_root, leaves, "FallendeBlaetter")
+	var mist := Node2D.new()
+	mist.set_script(load("res://scripts/world/overworld/lake_mist.gd"))
+	mist.z_index = -6
+	var spots := PackedVector2Array()
+	for spot: Array in things["nebel"]:
+		spots.append(Vector2(spot[0], spot[1]))
+	mist.set("spots", spots)
+	_add(_root, mist, "Nebel")
 	var door: Node2D = (load("res://scenes/world/exit.tscn") as PackedScene).instantiate()
 	door.position = tree.position + Vector2(0, -2)
 	door.set("target_scene", "res://scenes/world/shelter.tscn")

@@ -202,6 +202,8 @@ for i,(c,r,w,h_) in enumerate(K.BEETE):
 fl=[]; orte=[P(x,y) for x,y,_,_ in K.LICHTUNGEN]+[(ix,iy),(1090,560),(2060,640),(300,1500),(1880,1640),(700,1920),(1290,1130)]
 for x,y in orte:
     for _ in range(3): q=x+g.normal(0,34),y+g.normal(0,22)-10; (0<q[0]<W and 0<q[1]<H) and fl.append(q)
-json.dump(dict(objekte=O,bauten=B,pflanzen=Pf,gluehwuermchen=[[int(a),int(b)] for a,b in fl]),open(HIER/'daten'/'objekte.json','w')); print(len(O),'Objekte',len(fl),'Glühwürmchen')
+# --- Nebel: Mitten der Schwaden, weit genug vom Ufer (hinter Klippe und Wasserfall keine)
+see_d=cv2.distanceTransform(see.astype(np.uint8),2,5); nebel=suche(lambda x,y:see_d[y,x]>34 and y>1080,13,170)
+json.dump(dict(nebel=[[int(a),int(b)] for a,b in nebel],objekte=O,bauten=B,pflanzen=Pf,gluehwuermchen=[[int(a),int(b)] for a,b in fl]),open(HIER/'daten'/'objekte.json','w')); print(len(O),'Objekte',len(fl),'Glühwürmchen')
 # Freiflächen für tests/test_oberwelt.gd: 255 = hier darf nichts stehen (Weg, Treppe, Brücke, Steg, Beet), 128 = Zaun
 F=np.zeros((H,W),np.uint8); F[zaun]=128; F[weg|beet]=255; Image.fromarray(F[::2,::2]).save(HIER/'daten'/'freiflaechen.png')

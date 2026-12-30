@@ -163,3 +163,34 @@ func _near(reached: Dictionary[Vector2i, bool], spot: Vector2) -> bool:
 			if reached.has(cell + Vector2i(x, y)):
 				return true
 	return false
+
+
+## Büsche rascheln, wenn die Hexe daran vorbeiläuft, aber nur einmal je Vorbeigehen.
+func test_bushes_rustle_when_passed() -> void:
+	var scatter := Scatter.new()
+	var data := ScatterData.new()
+	data.scenes = [load("res://scenes/world/decor/bush_1.tscn"), load("res://scenes/world/decor/rock_1.tscn")]
+	data.kinds = [0, 1]
+	data.positions = [Vector2(100, 100), Vector2(100, 104)]
+	data.flips = [0, 0]
+	scatter.data = data
+	tree.root.add_child(scatter)
+	scatter.set_process(false)
+	var bush := scatter._make(0)
+	var rock := scatter._make(1)
+	scatter.add_child(bush)
+	scatter.add_child(rock)
+	scatter._loaded[Vector2i.ZERO] = [bush, rock]
+	var walker := Node2D.new()
+	walker.add_to_group("player")
+	tree.root.add_child(walker)
+	walker.position = Vector2(300, 100)
+	scatter._rustle_near_player()
+	check(scatter._touching.is_empty(), "weit weg raschelt nichts")
+	walker.position = Vector2(112, 100)
+	scatter._rustle_near_player()
+	check(scatter._touching.has(bush), "Busch neben der Hexe raschelt")
+	check(not scatter._touching.has(rock), "Steine rascheln nicht")
+	walker.free()
+	scatter.free()
+	await tree.process_frame

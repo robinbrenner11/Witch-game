@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/decor.gd" id="1_decor"]
+[ext_resource type="Texture2D" path="res://assets/environment/shelter/shelter_nightstand.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/environment/shelter/shelter_nightstand_glow.png" id="3_glow"]
+
+[node name="ShelterNightstand" type="Node2D"]
+script = ExtResource("1_decor")
+texture = ExtResource("2_tex")
+glow_texture = ExtResource("3_glow")
+collision_size = Vector2(18, 6)
+light_energy = 0.9
+light_color = Color(1, 0.71, 0.4, 1)
+light_radius = 64.0
+light_offset = Vector2(-5, -28)
+light_flicker = 0.1

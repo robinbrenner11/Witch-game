@@ -21,6 +21,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/decor/shelter_shelf.tscn" id="d_shelter_shelf"]
 [ext_resource type="PackedScene" path="res://scenes/world/decor/shelter_stove.tscn" id="d_shelter_stove"]
 [ext_resource type="PackedScene" path="res://scenes/world/moth.tscn" id="f_moth"]
+[ext_resource type="Texture2D" path="res://assets/environment/shelter/shelter_surround.png" id="20_surround"]
+[ext_resource type="PackedScene" path="res://scenes/world/decor/shelter_nightstand.tscn" id="d_nightstand"]
+[ext_resource type="PackedScene" path="res://scenes/world/decor/shelter_garland.tscn" id="d_garland"]
+[ext_resource type="Script" path="res://scripts/ui/moon_icon.gd" id="21_moon"]
 
 [node name="Shelter" type="Node2D"]
 script = ExtResource("1_level")
@@ -33,6 +37,21 @@ fixed_rect = Rect2(-160, -52, 640, 360)
 z_index = -20
 color = Color(0.054902, 0.0392157, 0.0784314, 1)
 polygon = PackedVector2Array(-200, -100, 520, -100, 520, 360, -200, 360)
+
+[node name="Surround" type="Sprite2D" parent="."]
+z_index = -19
+position = Vector2(-200, -100)
+texture = ExtResource("20_surround")
+centered = false
+
+[node name="WindowMoon" type="Control" parent="."]
+z_index = -9
+offset_left = 144.0
+offset_top = 38.0
+offset_right = 159.0
+offset_bottom = 53.0
+mouse_filter = 2
+script = ExtResource("21_moon")
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -10
@@ -104,6 +123,15 @@ position = Vector2(128, 29)
 
 [node name="Jar2" parent="Objects" instance=ExtResource("d_shelter_jar")]
 position = Vector2(168, 28)
+
+[node name="Nightstand" parent="Objects" instance=ExtResource("d_nightstand")]
+position = Vector2(92, 176)
+
+[node name="GarlandLeft" parent="Objects" instance=ExtResource("d_garland")]
+position = Vector2(76, 22)
+
+[node name="GarlandRight" parent="Objects" instance=ExtResource("d_garland")]
+position = Vector2(222, 20)
 
 [node name="MothCandles" parent="." instance=ExtResource("f_moth")]
 position = Vector2(122, 90)
