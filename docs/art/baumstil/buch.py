@@ -1,4 +1,4 @@
-"""Grimoire: aufgeschlagenes Buch (640x360), Einband geschlossen, Lesezeichen. Zwei Einband-Varianten.
+"""Grimoire: aufgeschlagenes Buch (640x360), Einband geschlossen, Lesezeichen. Zwei Einband-Varianten; das Spiel benutzt 'nacht' (Robins Wahl), exportiert von buch_export.py.
 Aufruf für die Entwürfe: python buch.py <zielordner>. Malt Metall und Leder als Höhenbild und beleuchtet es von oben links."""
 import sys
 from stil import *
@@ -118,10 +118,10 @@ def rücken(b,var):
         for yy in((3,9) if y0==0 else (342,353)): q=(b.x>=296)&(b.x<332)&(np.abs(b.y-yy)<=1); b.relief(q,'messing',1.6,1,.58,.9)
 def band(b,x=326,y0=322,y1=359):
     s=b.y-y0; cx=x+2.2*np.sin(s*.16); m=(np.abs(b.x-cx)<=5)&(b.y>=y0)&(b.y<=y1)&~((b.y>y1-6)&(np.abs(b.x-cx)<(b.y-(y1-6)))); u=(b.x-cx)/5; sh=np.roll(np.roll(m,2,0),3,1)&~m; b.dunkel(sh,(.55,.48,.58)); v=.50-.18*u+.14*np.sin(s*.30)+(np.abs(u+.45)<.18)*.20-(np.abs(u)>.86)*.16; b.set(m,'seide',v)
-def buch(var='bordeaux',aktiv='herbarium',zu=('bonding',)):
+def buch(var='nacht',aktiv='herbarium',zu=('bonding',),tabs=True,dick=6):
     b=Bild(640,360); V=VAR[var]; al=np.ones((360,640),bool); leder(b,al,V['leder']); d=np.minimum(np.minimum(b.x,639-b.x),np.minimum(b.y,359-b.y)); b.dunkel(d<1,(.3,.26,.34)); b.set((d==1)&((b.x<4)|(b.y<4)),V['leder'],.74)
     k=(d==5); b.relief(d==5,'messing',1,1,.60,0,kontur=False); b.dunkel(d==6,(.5,.45,.55))
-    for i in range(20,620,26):                               # Prägung am unteren und rechten Rand
+    for i in range(20,620,26) if tabs else ():                               # Prägung am unteren und rechten Rand
         if 288<i<340: continue
         yy=352; 
         if var=='bordeaux': 
@@ -129,12 +129,13 @@ def buch(var='bordeaux',aktiv='herbarium',zu=('bonding',)):
         else:
             for dx,dy,v in((0,-3,.5),(0,-2,.7),(0,-1,.9),(0,0,.99),(0,1,.8),(0,2,.6),(0,3,.4),(-3,0,.5),(-2,0,.7),(-1,0,.9),(1,0,.8),(2,0,.6),(3,0,.4)) if (i//26)%2 else ((-1,-2,.8),(0,-3,.8),(-2,-1,.8),(-2,0,.7),(-2,1,.7),(-1,2,.6),(0,3,.6),(1,3,.5),(1,-3,.7)): b.a[yy+dy,i+dx]=ramp('messing',v*.8)
     rücken(b,var); m=(b.x>=9)&(b.x<620)&(b.y>=11)&(b.y<346); b.dunkel((edt(~((b.x>=8)&(b.x<622)&(b.y>=12)&(b.y<346)))<4)&~m,(.5,.45,.55))
-    stapel(b,14,12,296,326,'l'); stapel(b,318,12,296,326,'r'); f=(b.x>=308)&(b.x<320)&(b.y>=12)&(b.y<340); b.set(f,V['leder'],.10)
+    stapel(b,14,12,296,326,'l',dick); stapel(b,318,12,296,326,'r',dick); f=(b.x>=308)&(b.x<320)&(b.y>=12)&(b.y<340); b.set(f,V['leder'],.10)
     papier(b,14,12,298,326,'l',5); papier(b,316,12,298,326,'r',9); f=(b.x>=312)&(b.x<316)&(b.y>=12)&(b.y<339); b.set(f,V['leder'],.16+.10*(b.x==313)); fad=f&((b.y%40)<7)&(b.x>312)&(b.x<315); b.set(fad,'perg',.46-.14*(b.x>313)); 
     y=45; g=-1; T=[]
     for i,kn in enumerate(KAP):
         if g>=0 and GRP[i]!=g: y+=6
         g=GRP[i]; T.append((y,kn,i)); y+=21
+    if not tabs: T=[]
     for y,kn,i in T:
         if kn!=aktiv: lesezeichen(b,614,y,kn,False,kn in zu,i+3)
     for x,y,sx,sy in((2,2,1,1),(637,2,-1,1),(2,357,1,-1),(637,357,-1,-1)): 
@@ -216,7 +217,7 @@ def zu(var):
     cx,cy=103.5,108; D=np.hypot(b.x+.5-cx,(b.y+.5-cy)); an=np.arctan2(b.y+.5-cy,b.x+.5-cx)
     b.relief(np.abs(D-45)<1.6,'messing',1.6,1,.56,.9); b.relief(np.abs(D-33)<1.1,'messing',1.2,1,.50,.8)
     for i in range(8):                                        # Mondphasen im Ring
-        a=-math.pi/2+i*math.pi/4; X,Y=cx+math.cos(a)*39,cy+math.sin(a)*39; q=np.hypot(b.x+.5-X,b.y+.5-Y); s=(b.x+.5-X); ph=math.cos(i*math.pi/4); hell=(q<4.6)&((s>-ph*4.6) if i<4 else (s<ph*4.6)) if i not in(0,4) else ((q<4.6) if i==4 else (np.abs(q-4)<.7)); b.set(q<5.2,V['leder'],.10); b.set(hell,'bone' if i==4 else 'messing',.90 if i==4 else .74); b.set((np.abs(q-5)<.55),'messing',.44)
+        a=-math.pi/2+i*math.pi/4; X,Y=cx+math.cos(a)*39,cy+math.sin(a)*39; q=np.hypot(b.x+.5-X,b.y+.5-Y); s=(b.x+.5-X); ph=math.cos(i*math.pi/4); hell=(q<4.6)&((s>ph*4.6) if i<4 else (s<-ph*4.6)) if i not in(0,4) else ((q<4.6) if i==4 else (np.abs(q-4)<.7)); b.set(q<5.2,V['leder'],.10); b.set(hell,'bone' if i==4 else 'messing',.90 if i==4 else .74); b.set((np.abs(q-5)<.55),'messing',.44)
     for n_,off,l_,br in((4,math.pi/4,25,.42),(4,0,31.5,.50)):
         q=(an-off+math.pi/n_)%(2*math.pi/n_)-math.pi/n_; quer=np.abs(np.sin(q))*D; lg=np.cos(q)*D; st=(quer<(l_-lg)*br)&(lg<l_)&(lg>0); b.relief(st,'messing',5,1.2,.50 if off else .60,1.0); b.dunkel(st&(quer<.6),(.72,.66,.6)); b.relief(np.hypot(b.x+.5-cx,b.y+.5-cy)<14.5,'messing',4,1.2,.60,1.0); edel(b,cx,cy,10.4,V['stein'])
     if var=='bordeaux':                                       # Fingerhut-Ranken oben und unten

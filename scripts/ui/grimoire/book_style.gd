@@ -2,8 +2,8 @@ class_name BookStyle
 
 ## Farben, Maße und kleine Bausteine für das Grimoire, damit alle Seiten
 ## gleich aussehen. Alles aus docs/design/grimoire.md, Abschnitt 4 (Optik).
-## Solange es noch keine Buchgrafiken gibt, zeichnet das Buch Einband, Papier
-## und Lesezeichen selbst in diesen Farben (Platzhalter).
+## Die Buchgrafiken liegen in assets/ui/grimoire/ und entstehen in
+## docs/art/baumstil/ (buch_export.py, baum_export.py, tafeln.py, hexenhand.py).
 
 # --- Palette (docs/art/hexen_palette.gpl) ---
 const BLACK := Color("#0E0A14")
@@ -26,31 +26,27 @@ const MISSING := Color("#A3243C")
 const INK := AUBERGINE                 # Fließtext
 const INK_VESPERA := BORDEAUX_DEEP     # was von Vesperas Seiten stammt
 const INK_VESPERA_TITLE := BORDEAUX
-const INK_PLAYER := MAGENTA            # was die Spielerin selbst entdeckt
-const INK_FAINT := SHEET_SHADOW_DEEP   # Nebeninfos
+const INK_PLAYER := Color("#8A1C55")   # was die Spielerin selbst entdeckt
+const INK_FAINT := Color("#47291C")    # Nebeninfos: dunkles Sepia, nie blass
+const INK_NUMBER := Color("#7A4E22")   # Zahlen
+const PENCIL := Color("#92745A")       # feine Striche und Rahmen auf dem Papier
 
-# --- Maße (1×, Viewport 640×360) ---
-# Das Buch sitzt etwas links der Mitte: Rechts neben den Lesezeichen stehen
-# ihre Namen, unten eine Zeile mit der Bedienung.
-# Seit Alagard (18.10.2026) 10 px weiter links, damit lange Lesezeichen-Namen
-# wie "Bestiarium" (80 px) noch ins Bild passen.
-const COVER := Rect2(34, 22, 500, 312)
-const LEFT_PAGE := Rect2(46, 30, 234, 292)
-const RIGHT_PAGE := Rect2(288, 30, 234, 292)
-const FOLD := Rect2(280, 30, 8, 292)
-# Innenrand der Seiten, dort beginnt der Text.
-const PAGE_MARGIN := 12
-const TAB_X := 534.0
-const TAB_WIDTH := 13.0
-const TAB_WIDTH_ACTIVE := 18.0
-const TAB_HEIGHT := 18.0
-const TAB_GAP := 2.0
+# --- Maße (1×, Viewport 640×360): Das Buch füllt den ganzen Bildschirm ---
+const GRAPHICS := "res://assets/ui/grimoire/"
+const LEFT_PAGE := Rect2(14, 12, 298, 326)
+const RIGHT_PAGE := Rect2(316, 12, 298, 326)
+# Hier steht Text, mit Abstand zu Ecken, Falz und Doppelrahmen.
+const TEXT_LEFT := Rect2(32, 24, 252, 288)
+const TEXT_RIGHT := Rect2(336, 24, 252, 288)
+const TEXT_WIDTH := 252.0
+const NUMBER_Y := 316.0
+const HINT_Y := 339.0
+# Bänder am rechten Rand: Ecke des ersten und Abstand.
+const TAB_X := 614.0
+const TAB_TOP := 45.0
+const TAB_STEP := 21.0
 const TAB_GROUP_GAP := 6.0
-# Die Namen der Lesezeichen beginnen hier (rechts vom Buch).
-const TAB_LABEL_X := 556.0
-const TAB_LABEL_WIDTH := 84.0
-const HINT_Y := 338.0
-const SLOT_SIZE := 24.0
+const SLOT_SIZE := 28.0
 const LABEL_LIGHT := BONE
 const LABEL_DIM := Color("#6E6478")
 # Seitentext in der Textschrift, Überschriften und Lesezeichen in der
@@ -84,7 +80,7 @@ static func heading(text: String, color: Color, width: float) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 1)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(title(text, color))
+	box.add_child(title(text, color, width))
 	box.add_child(rule(width))
 	return box
 
@@ -92,52 +88,23 @@ static func heading(text: String, color: Color, width: float) -> VBoxContainer:
 ## Eine Goldlinie unter Überschriften, mit einer kleinen Raute in der Mitte.
 static func rule(width: float) -> Control:
 	var line := Rule.new()
-	line.custom_minimum_size = Vector2(width, 5)
+	line.custom_minimum_size = Vector2(width, 9)
 	return line
 
 
 class Rule:
 	extends Control
 
+	const TEXTURE := preload("res://assets/ui/grimoire/rule.png")
+
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	## Die Raute sitzt in der Mitte des Bildes, die Enden werden abgeschnitten.
 	func _draw() -> void:
-		var mid := floorf(size.x / 2.0)
-		draw_rect(Rect2(0, 2, size.x, 1), BookStyle.GOLD_DARK)
-		# Raute: 5 Pixel breit, Licht oben links.
-		draw_rect(Rect2(mid - 2, 2, 5, 1), BookStyle.GOLD)
-		draw_rect(Rect2(mid - 1, 1, 3, 3), BookStyle.GOLD)
-		draw_rect(Rect2(mid, 0, 1, 5), BookStyle.GOLD)
-		draw_rect(Rect2(mid - 1, 1, 1, 1), BookStyle.BONE)
-		# Kleine Punkte an den Enden.
-		draw_rect(Rect2(0, 1, 2, 3), BookStyle.GOLD_DARK)
-		draw_rect(Rect2(size.x - 2, 1, 2, 3), BookStyle.GOLD_DARK)
-
-
-## Kleiner Fingerhut (Digitalis) als Pixelzeichnung: Seitenschmuck und
-## Zeichen für wiederhergestellte Seiten. origin = oben links, 7×11 Pixel.
-static func draw_foxglove(canvas: CanvasItem, origin: Vector2, alpha: float = 1.0) -> void:
-	var rows := [
-		"...g...",
-		"...g...",
-		"..Mm...",
-		"..MMg..",
-		"...g.Mm",
-		"..Mm.MM",
-		"..MMg..",
-		"...gMm.",
-		"...gMM.",
-		"...g...",
-		"..ggg..",
-	]
-	var colors := {"g": Color("#30624A"), "M": MAGENTA, "m": Color("#E458B1")}
-	for y in rows.size():
-		var row: String = rows[y]
-		for x in row.length():
-			var key := row[x]
-			if colors.has(key):
-				canvas.draw_rect(Rect2(origin + Vector2(x, y), Vector2.ONE), Color(colors[key], alpha))
+		var width := minf(size.x, TEXTURE.get_width())
+		var from := floorf((TEXTURE.get_width() - width) / 2.0)
+		draw_texture_rect_region(TEXTURE, Rect2(floorf((size.x - width) / 2.0), 0, width, 9), Rect2(from, 0, width, 9))
 
 
 ## Kleines Häkchen (die Schrift hat keins), 7×5 Pixel.
@@ -173,16 +140,6 @@ static func text_button(text: String, color: Color = INK) -> Button:
 	for style in ["normal", "hover", "pressed", "focus", "disabled"]:
 		button.add_theme_stylebox_override(style, empty)
 	return button
-
-
-## Gepunkteter Rahmen (leere Plätze im Raster).
-static func draw_dotted_rect(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
-	for x in range(int(rect.position.x), int(rect.end.x), 2):
-		canvas.draw_rect(Rect2(x, rect.position.y, 1, 1), color)
-		canvas.draw_rect(Rect2(x, rect.end.y - 1, 1, 1), color)
-	for y in range(int(rect.position.y), int(rect.end.y), 2):
-		canvas.draw_rect(Rect2(rect.position.x, y, 1, 1), color)
-		canvas.draw_rect(Rect2(rect.end.x - 1, y, 1, 1), color)
 
 
 ## Ein Rahmen aus 1-Pixel-Linien (draw_rect mit filled = false wäre unscharf).
@@ -227,8 +184,8 @@ static func draw_blight(canvas: CanvasItem, rect: Rect2, seed_value: int) -> voi
 				canvas.draw_rect(Rect2(pos.floor() + Vector2(1, 0), Vector2(2, 2)), MAGENTA)
 
 
-## Ein richtiger Knopf im Buch (z. B. "Brew this", "Take"): Bordeaux mit
-## Goldrand, beim Überfahren heller. Für wichtige Handlungen; Verweise und
+## Ein richtiger Knopf im Buch (z. B. "Das brauen", "Nehmen"): nachtblaues
+## Leder mit Goldrand wie der Einband. Für wichtige Handlungen; Verweise und
 ## Filter bleiben text_button.
 static func button(text: String) -> Button:
 	var result := Button.new()
@@ -236,37 +193,35 @@ static func button(text: String) -> Button:
 	result.focus_mode = Control.FOCUS_NONE
 	# Textschrift: Die Knöpfe stehen in schmalen Zeilen (Nehmen, Wählen).
 	result.add_theme_font_override("font", TEXT_FONT)
-	result.add_theme_color_override("font_color", GOLD)
+	result.add_theme_color_override("font_color", Color("#F0C870"))
 	result.add_theme_color_override("font_hover_color", BONE)
 	result.add_theme_color_override("font_pressed_color", BONE)
-	result.add_theme_color_override("font_disabled_color", SHEET_SHADOW_DEEP)
-	result.add_theme_stylebox_override("normal", _box(BORDEAUX, GOLD_DARK))
-	result.add_theme_stylebox_override("hover", _box(Color("#962C48"), GOLD))
-	result.add_theme_stylebox_override("pressed", _box(BORDEAUX_DARK, GOLD))
-	result.add_theme_stylebox_override("disabled", _box(SHEET_SHADOW, SHEET_SHADOW_DEEP))
+	result.add_theme_color_override("font_disabled_color", Color("#B8B0C0"))
+	for i in 4:
+		result.add_theme_stylebox_override(["normal", "hover", "pressed", "disabled"][i], _box(i))
 	result.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	result.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return result
 
 
-static func _box(fill: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(1)
-	box.anti_aliasing = false
-	box.content_margin_left = 5
-	box.content_margin_right = 5
-	box.content_margin_top = 0
-	box.content_margin_bottom = 1
+static func _box(column: int) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = preload("res://assets/ui/grimoire/button.png")
+	box.region_rect = Rect2(column * 24, 0, 24, 19)
+	box.set_texture_margin_all(5)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 1
+	box.content_margin_bottom = 3
 	return box
 
 
 ## Ein Balken für Fortschritt (Erfahrung bis zur nächsten Stufe).
-static func progress_bar(fraction: float, width: float) -> Control:
+static func progress_bar(fraction: float, width: float, color: Color = GOLD) -> Control:
 	var bar := Bar.new()
 	bar.fraction = clampf(fraction, 0.0, 1.0)
-	bar.custom_minimum_size = Vector2(width, 6)
+	bar.custom_minimum_size = Vector2(width, 7)
+	bar.color = color
 	return bar
 
 
@@ -274,26 +229,27 @@ class Bar:
 	extends Control
 
 	var fraction := 0.0
+	var color := BookStyle.GOLD
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
 		var rect := Rect2(Vector2.ZERO, size)
-		draw_rect(rect, BookStyle.SHEET_SHADOW)
+		draw_rect(rect, BookStyle.INK_FAINT)
+		draw_rect(rect.grow(-1), Color("#B0947A"))
 		var filled := floorf((size.x - 2) * fraction)
 		if filled > 0:
-			draw_rect(Rect2(1, 1, filled, size.y - 2), BookStyle.GOLD)
+			draw_rect(Rect2(1, 1, filled, size.y - 2), color)
 			# Licht oben, Schatten unten.
-			draw_rect(Rect2(1, 1, filled, 1), Color("#F4CC78"))
-			draw_rect(Rect2(1, size.y - 2, filled, 1), BookStyle.GOLD_DARK)
-		BookStyle.draw_frame(self, rect, BookStyle.INK_FAINT)
+			draw_rect(Rect2(1, 1, filled, 1), color.lightened(0.4))
+			draw_rect(Rect2(1, size.y - 2, filled, 1), color.darkened(0.35))
 
 
 ## Eine schlichte, dünne Trennlinie (ohne Raute).
 static func rule_plain(width: float) -> ColorRect:
 	var line := ColorRect.new()
-	line.color = SHEET_SHADOW
+	line.color = PENCIL
 	line.custom_minimum_size = Vector2(width, 1)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line
@@ -311,3 +267,48 @@ static func margin_note(text: String, width: float) -> Control:
 	row.add_child(line)
 	row.add_child(label(text, INK_VESPERA, width - 8))
 	return row
+
+
+## Macht aus einem Bild eine schraffierte Silhouette (Unentdecktes).
+static func hatched() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://assets/effects/shaders/hatch.gdshader")
+	return material
+
+
+## Ein Bild aus assets/ui/grimoire/, oder null, wenn es (noch) keins gibt.
+static func graphic(path: String) -> Texture2D:
+	var full := GRAPHICS + path + ".png"
+	return load(full) as Texture2D if ResourceLoader.exists(full) else null
+
+
+## Eine noch verborgene Textzeile: verwischte Tuschestriche statt Fragezeichen.
+static func smudge(width: float, seed_value: int) -> Control:
+	var line := Smudge.new()
+	line.custom_minimum_size = Vector2(width, 14)
+	line.seed_value = seed_value
+	return line
+
+
+class Smudge:
+	extends Control
+
+	var seed_value := 0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## Wörter als schraffierte Kästchen, wie durchgestrichen.
+	func _draw() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var x := 0.0
+		while x < size.x - 14.0:
+			var width := minf(float(rng.randi_range(12, 44)), size.x - x)
+			for i in range(0, int(width) + 5, 3):
+				for d in 6:
+					var at := Vector2(x + i - d, 4 + d)
+					if at.x >= x and at.x < x + width:
+						draw_rect(Rect2(at, Vector2.ONE), BookStyle.PENCIL)
+			draw_rect(Rect2(x, 10, width, 1), BookStyle.INK_FAINT)
+			x += width + 5.0

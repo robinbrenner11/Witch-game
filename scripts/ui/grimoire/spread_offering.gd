@@ -32,10 +32,12 @@ func build(left: Control, right: Control) -> void:
 
 
 func _build_page(page_box: Control, page: PageData, pending: Array[String]) -> void:
-	page_box.add_child(BookStyle.heading(KIND_KEYS[page.kind], BookStyle.INK_VESPERA_TITLE, text_width))
-	page_box.add_child(BookStyle.label("BOOK_PAGE_BLIGHTED", BookStyle.INK_FAINT, text_width))
+	var parts: Array[Control] = []
 	# Mehrere befallene Seiten: zwischen ihnen wählen.
-	if pending.size() > 1:
+	if pending.size() == 1:
+		parts.append(BookStyle.title(KIND_KEYS[page.kind], BookStyle.INK_VESPERA_TITLE, 190))
+		parts.append(BookStyle.label("BOOK_PAGE_BLIGHTED", BookStyle.INK_FAINT, 190))
+	else:
 		for other in pending:
 			var other_page := PageData.from_id(other)
 			var button := BookStyle.text_button(KIND_KEYS[other_page.kind],
@@ -44,12 +46,9 @@ func _build_page(page_box: Control, page: PageData, pending: Array[String]) -> v
 				on_close()
 				page_id = other
 				book.refresh())
-			page_box.add_child(button)
-	var vines := SpreadBlank.Vines.new()
-	vines.seed_value = page_id.hash()
-	page_box.get_parent().add_child(vines)
-	vines.position = page_box.position + Vector2(0, 40)
-	vines.size = page_box.size - Vector2(0, 40)
+			parts.append(button)
+	SpreadBlank.overgrow(page_box, true)
+	SpreadBlank.place_in_gap(self, page_box, true, parts)
 
 
 func _build_offering(page_box: Control, page: PageData) -> void:

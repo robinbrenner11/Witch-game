@@ -171,12 +171,7 @@ PATH_WILDCRAFT_PAGEFINDER,Pagefinder,Seitenfinderin
 PATH_WILDCRAFT_PAGEFINDER_DESC,"In every moon phase, your shadow points to loose pages nearby.","In jeder Mondphase zeigt dein Schatten auf lose Seiten in der Nähe."
 MSG_LEVEL_UP,%s rose to level %d.,%s ist auf Stufe %d gestiegen.
 BOOK_LEVEL,Level %d,Stufe %d
-BOOK_LEVEL_MAX,"Level %d, mastered","Stufe %d, gemeistert"
-BOOK_PATHS,Witch Paths,Hexenpfade
-BOOK_PATH_LOCKED,Opens at level %d.,Öffnet sich auf Stufe %d.
 BOOK_PATH_CHOOSE,Choose,Wählen
-BOOK_PATH_UNKNOWN,Depends on your first path.,Folgt deinem ersten Pfad.
-BOOK_MILESTONE,A path opens,Ein Pfad öffnet sich
 REWARD_ITEM,%d× %s,%d× %s
 REWARD_RECIPE,Recipe: %s,Rezept: %s
 STAT_HARVEST_BONUS,+%d%% extra harvest,+%d %% Extra-Ernte
@@ -200,7 +195,6 @@ BOOK_OFFER,Offer,Opfern
 BOOK_MOON_CONDITION,Only beneath a %s.,Nur unter einem %s.
 BOOK_NOTHING_TO_RESTORE,No page is waiting here.,Hier wartet keine Seite.
 BOOK_FRAGMENTS,%d of %d pieces,%d von %d Stücken
-BOOK_PATH_CHANGE,Change path (%s),Pfad wechseln (%s)
 ENTRY_MANDRAKE_1,A root with a face. It hums when the moon is low.,"Eine Wurzel mit Gesicht. Sie summt, wenn der Mond tief steht."
 ENTRY_MANDRAKE_2,Ripe after a few nights. Pull it quickly.,Nach ein paar Nächten reif. Schnell herausziehen.
 ENTRY_MANDRAKE_3,Pairs with Ghost Fern for growth.,Mit Geisterfarn wird daraus Wachstum.
@@ -258,8 +252,6 @@ TAB_JOURNAL,Journal,Tagebuch
 TAB_PEOPLE,People,Leute
 TAB_HERBARIUM,Herbarium,Herbarium
 TAB_BESTIARY,Bestiary,Bestiarium
-BOOK_HINT,A/D turn  ·  W/S chapter  ·  B close,A/D blättern  ·  W/S Kapitel  ·  B schließen
-BOOK_HINT_LECTERN,Lectern  ·  A/D turn  ·  W/S chapter  ·  B close,Lesepult  ·  A/D blättern  ·  W/S Kapitel  ·  B schließen
 MSG_GIFT_WAITS,A gift waits in your grimoire.,Ein Geschenk wartet in deinem Grimoire.
 BOOK_CLAIM,Take,Nehmen
 BOOK_GROWS_BY,Grows by: %s,Wächst durch: %s
@@ -272,7 +264,40 @@ ACTION_FORAGE,foraging,Sammeln
 ACTION_CLEAR,weeding,Jäten
 ACTION_VISIT,new places,neue Orte
 ACTION_PAGE,found pages,gefundene Seiten
-BOOK_PATH_CONFIRM,Really?,Wirklich?
+BOOK_PATH_CONFIRM,Really choose?,Wirklich wählen?
+BOOK_HINT_TURN,%s/%s turn  ·  %s/%s chapter,%s/%s blättern  ·  %s/%s Kapitel
+BOOK_HINT_ACT,%s select  ·  %s close,%s wählen  ·  %s schließen
+BOOK_NOTES,Notes,Notizen
+BOOK_GROWTH,Growth,Wuchs
+BOOK_MAKES,Becomes,Daraus wird
+BOOK_MAKES_NONE,"Something, surely. The cauldron will know.",Irgendetwas bestimmt. Der Kessel weiß es.
+BOOK_TO_RECIPE,Open the recipe,Zum Rezept
+BOOK_INGREDIENTS,Ingredients,Zutaten
+BOOK_PERSON_UNKNOWN,Someone is out there.,Dort draußen ist jemand.
+BOOK_MASTERED,Mastered,Gemeistert
+BOOK_GIFT_WAITS,A gift is waiting,Geschenk wartet
+BOOK_NODE_NEXT,Up next,Als Nächstes
+BOOK_NODE_REACHED,Reached,Erreicht
+BOOK_NODE_LOCKED,Still to come,Kommt noch
+BOOK_TAKEN,Already taken.,Schon abgeholt.
+BOOK_WORKS_ALWAYS,Works from now on.,Wirkt von jetzt an.
+BOOK_XP_LEFT,%d more experience.,Noch %d Erfahrung.
+BOOK_LEVELS_LEFT,%d more levels.,Noch %d Stufen.
+BOOK_LEVEL_LEFT,One more level.,Noch eine Stufe.
+BOOK_PATH_ONE,Witch path,Hexenpfad
+BOOK_PATH_CHOOSE_TITLE,Choose your path,Wähle deinen Pfad
+BOOK_PATH_GROWS_FROM,grows from %s,wächst aus %s
+BOOK_PATH_EXCLUDES,Closes off %s.,Schließt %s aus.
+BOOK_PATH_NEEDS,Only grows from %s.,Wächst nur aus %s.
+BOOK_PATH_WILTED,Wilted when you chose %s.,"Verwelkt, seit du %s gewählt hast."
+BOOK_PATH_RESPEC_HINT,"You can change paths at the lectern, for a price.","Am Lesepult kannst du wechseln, das kostet etwas."
+BOOK_PATH_BACK,Not yet,Noch nicht
+BOOK_PATH_CHANGE_COST,Changing this path costs %s.,Diesen Pfad zu wechseln kostet %s.
+BOOK_PATH_CHANGE_BUTTON,Change path,Pfad wechseln
+BOOK_PATH_DORMANT,Still asleep: nothing in the game uses this yet.,Schläft noch: Im Spiel gibt es dafür noch nichts.
+BOOK_PATH_PARTIAL_LINGERING,So far this only lengthens clouds of thrown potions.,Verlängert bisher nur die Wolken von Wurftränken.
+BOOK_BRANCH_SEALED,Sealed branch,Versiegelter Ast
+BOOK_BRANCH_SEALED_TEXT,The Bitterbloom holds this branch shut. One day it will let go.,Die Bitterblüte hält diesen Ast geschlossen. Irgendwann lässt sie los.
 BOOK_PATH_CHOSEN,Your path,Dein Pfad
 BOOK_NEED,×%d,×%d
 BOOK_HAVE_MISSING,missing,fehlt
@@ -545,6 +570,7 @@ BOOK_PERSON_UPGRADES,upgrades for Digitalis,Upgrades für Digitalis
 PLACE_VILLAGE,the village,im Dorf
 PLACE_FOREST,the deep woods,im tiefen Wald
 PLACE_LAKEWOOD,the lake woods,im Seewald
+PLACE_OVERWORLD,the hut by the lake,an der Hütte am See
 PLACE_SWAMP,the swamp,im Sumpf
 NPC_WATCHMAN_IMPRESSION,"Tired eyes, a steady lantern. He worries more than he says.","Müde Augen, eine ruhige Laterne. Er sorgt sich mehr, als er sagt."
 NPC_MOTHER_MOSS_IMPRESSION,Older than the village. She smells of rain and keeps every seed.,Älter als das Dorf. Sie riecht nach Regen und hütet jeden Samen.

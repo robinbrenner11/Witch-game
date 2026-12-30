@@ -18,6 +18,9 @@ extends SceneTree
 ## freeze=0.3 hält eingesetzte Käfer im Innehalten vor dem Anlauf fest,
 ## call=Pfad:methode:arg ruft eine Methode an einem Node unter main.tscn auf.
 ## journal=1 zeigt die Nachtbilanz. map=1 zeigt den ganzen Ort auf einmal. day=N stellt die Nacht ein (und damit die Mondphase).
+## xp=herbalism:742,… setzt Erfahrung, paths=herbalism_wildheart,… wählt Pfade,
+## entry=N schlägt den N-ten Eintrag des Kapitels auf (ab 0), brews=all kennt alle Rezepte,
+## pages=page_journal_02,… hat Seiten gefunden.
 ## Alle Angaben sind optional. pos=x,y setzt die Hexe direkt an eine Stelle.
 ## frames=N wartet so viele Frames vor dem Bild (Standard 60).
 
@@ -98,10 +101,25 @@ func _initialize() -> void:
 		main.player.global_position = rect.get_center()
 		cam.position_smoothing_enabled = false
 	main.player.camera.reset_smoothing()
+	for entry in String(args.get("xp", "")).split(",", false):
+		grimoire._xp[entry.get_slice(":", 0)] = int(entry.get_slice(":", 1))
+	for path_id in String(args.get("paths", "")).split(",", false):
+		grimoire.choose_path(load("res://data/grimoire/paths/%s.tres" % path_id))
+	for page_id in String(args.get("pages", "")).split(",", false):
+		for part in load("res://data/grimoire/pages/%s.tres" % page_id).fragment_count:
+			grimoire.find_page(page_id, part)
+	if args.get("brews", "") == "all":
+		for file in DirAccess.get_files_at("res://data/recipes"):
+			var recipe: Resource = load("res://data/recipes/" + file.trim_suffix(".remap"))
+			root.get_node("Brewing").learn(recipe.ingredients, recipe.result_item_id)
 	if args.has("book"):
 		grimoire.has_book = true
 		var book := root.get_tree().get_first_node_in_group("grimoire_book")
 		book.open(String(args["book"]))
+		if args.has("entry"):
+			var spread: RefCounted = book._current_spread()
+			spread.open_entry(spread.entries()[int(args["entry"])])
+			book.refresh()
 	if args.has("message"):
 		root.get_node("Messages").post(TranslationServer.translate(String(args["message"])))
 	# interact=Objects/NoticeBoard tut, was E an diesem Objekt im Ort tut.

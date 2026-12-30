@@ -2,10 +2,9 @@ class_name SpreadCover
 extends GrimoireSpread
 
 ## Innendeckel: links Vesperas Notiz mit den ersten Zielen (durchgestrichen,
-## sobald erledigt). Rechts die Übersicht der neuen Besitzerin: die Hand, deren
-## Fingerspitzen mit der Hexenstärke schwarz werden (Summe aller
-## Disziplin-Stufen), darunter alle Disziplinen und wie viel vom Buch schon
-## gefunden ist. Design: docs/design/grimoire.md, Abschnitte 1 und 3.
+## sobald erledigt). Rechts die Übersicht der neuen Besitzerin: das Siegel vom
+## Einband, das mit der Hexenstärke erwacht (Summe aller Disziplin-Stufen),
+## daneben alle Disziplinen, darunter wie viel vom Buch schon gefunden ist. Design: docs/design/grimoire.md, Abschnitte 1 und 3.
 
 const NOTE_KEY := "BOOK_NOTE_START"
 const GOAL_KEYS := {
@@ -14,11 +13,14 @@ const GOAL_KEYS := {
 	"sleep": "GOAL_SLEEP",
 	"wake": "GOAL_WAKE",
 }
-# Ab so viel Hexenstärke wird die nächste der 5 Stufen der Hand erreicht.
-const HAND_STEPS: Array[int] = [0, 5, 12, 20, 30]
+# Ab so viel Hexenstärke wird die nächste der 6 Stufen des Siegels erreicht.
+const SEAL_STEPS: Array[int] = [0, 5, 12, 20, 30, 45]
+const SEAL := preload("res://assets/ui/grimoire/seal.png")
+const SEAL_SIZE := Vector2(120, 120)
 
 
 func build(left: Control, right: Control) -> void:
+	add_title(left)
 	_build_note(left)
 	_build_overview(right)
 
@@ -63,32 +65,30 @@ func _build_overview(page: Control) -> void:
 	page.add_child(BookStyle.heading("COVER_STRENGTH", BookStyle.INK_VESPERA_TITLE, text_width))
 	var strength := Grimoire.witch_strength()
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
-	var hand := WitchHand.new()
-	hand.stage = _hand_stage(strength)
-	# Der Satz zur Bedeutung steht als Tooltip an der Hand: Als Text unter der
-	# Zahl ließ er die Seite überlaufen.
-	hand.tooltip_text = "BOOK_STRENGTH_TOOLTIP"
-	top.add_child(hand)
+	top.add_theme_constant_override("separation", 10)
+	var seal := TextureRect.new()
+	var picture := AtlasTexture.new()
+	picture.atlas = SEAL
+	picture.region = Rect2(Vector2(seal_stage(strength) * SEAL_SIZE.x, 0), SEAL_SIZE)
+	seal.texture = picture
+	# Der Satz zur Bedeutung steht als Tooltip am Siegel.
+	seal.tooltip_text = "BOOK_STRENGTH_TOOLTIP"
+	top.add_child(seal)
 	var info := VBoxContainer.new()
-	info.add_theme_constant_override("separation", 0)
-	var number := BookStyle.title(str(strength), BookStyle.GOLD_DARK)
+	info.add_theme_constant_override("separation", 1)
+	var number := BookStyle.title(str(strength), BookStyle.INK_NUMBER)
 	number.add_theme_font_size_override("font_size", 32)
 	info.add_child(number)
-	info.add_child(BookStyle.label("BOOK_STRENGTH_TEXT", BookStyle.INK_FAINT, text_width - 52))
+	# Alle Disziplinen mit ihrer Farbe und Stufe.
+	for discipline_chapter in ChapterData.all():
+		var discipline := DisciplineData.from_id(discipline_chapter.id)
+		if discipline:
+			info.add_child(_overview_row(discipline_chapter.title_key.replace("CHAPTER_", "TAB_"), str(Grimoire.level(discipline.id)),
+					SkillTree.TONES.get(discipline.id, discipline_chapter.tab_color), text_width - SEAL_SIZE.x - 10))
 	top.add_child(info)
 	page.add_child(top)
-	page.add_child(BookStyle.rule_plain(text_width))
-
-	# Alle Disziplinen mit ihrer Farbe und Stufe. Die Zeilen eines Blocks
-	# stehen ohne Abstand untereinander, sonst reicht die Seite nicht.
-	var levels := _rows_block(page)
-	for chapter in ChapterData.all():
-		var discipline := DisciplineData.from_id(chapter.id)
-		if discipline == null:
-			continue
-		levels.add_child(_overview_row(chapter.title_key, tr("BOOK_LEVEL") % Grimoire.level(discipline.id), chapter.tab_color))
-	page.add_child(BookStyle.rule_plain(text_width))
+	page.add_child(BookStyle.label("BOOK_STRENGTH_TEXT", BookStyle.INK_FAINT, text_width))
+	page.add_child(BookStyle.rule(text_width))
 	var pages := PageData.all().size()
 	var found := 0
 	for page_id: String in PageData.all():
@@ -102,7 +102,7 @@ func _build_overview(page: Control) -> void:
 	counts.add_child(_overview_row("BOOK_OVERVIEW_PAGES", "%d/%d" % [found, pages], Color.TRANSPARENT))
 	counts.add_child(_overview_row("BOOK_OVERVIEW_RECIPES", "%d/%d" % [known, recipes.size()], Color.TRANSPARENT))
 	counts.add_child(_overview_row("BOOK_OVERVIEW_HERBARIUM", "%d/%d" % [discovered, entries.size()], Color.TRANSPARENT))
-	page.add_child(BookStyle.rule_plain(text_width))
+	page.add_child(BookStyle.rule(text_width))
 	var until_full := Moon.nights_until(Moon.Phase.FULL)
 	var moon_text := tr("BOOK_MOON_FULL_NOW") if until_full == 0 else tr("BOOK_MOON_FULL_IN") % until_full
 	page.add_child(_overview_row(Moon.phase_name(), moon_text, Color.TRANSPARENT))
@@ -117,81 +117,38 @@ func _rows_block(page: Control) -> VBoxContainer:
 
 
 ## Name links, Wert rechts, davor optional ein kleines Farbfeld.
-func _overview_row(name_key: String, value: String, swatch: Color) -> Control:
+func _overview_row(name_key: String, value: String, swatch: Color, width: float = text_width) -> Control:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.x = text_width
+	row.custom_minimum_size.x = width
 	if swatch.a > 0.0:
-		var box := ColorRect.new()
-		box.color = swatch
-		box.custom_minimum_size = Vector2(6, 6)
-		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(box)
+		row.add_child(Dot.new(swatch))
 	row.add_child(BookStyle.label(name_key, BookStyle.INK))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-	row.add_child(BookStyle.label(value, BookStyle.GOLD_DARK))
+	row.add_child(_spacer())
+	row.add_child(BookStyle.label(value, BookStyle.INK_NUMBER))
 	return row
 
 
-func _hand_stage(strength: int) -> int:
+static func seal_stage(strength: int) -> int:
 	var stage := 0
-	for i in HAND_STEPS.size():
-		if strength >= HAND_STEPS[i]:
+	for i in SEAL_STEPS.size():
+		if strength >= SEAL_STEPS[i]:
 			stage = i
 	return stage
 
 
-## Die Hand der Hexe als Pixelzeichnung (Platzhalter bis zur Grafik).
-## Licht von oben links. Die Fingerspitzen werden in 5 Stufen schwarz,
-## bei Stufe 4 sind die Finger fast ganz dunkel wie bei Vespera.
-class WitchHand:
+## Kleiner Tintentropfen in der Farbe der Disziplin.
+class Dot:
 	extends Control
 
-	const OUTLINE := Color("#2B1633")
-	const SKIN_DARK := Color("#4A2B27")
-	const SKIN := Color("#6B3F33")
-	const SKIN_LIGHT := Color("#8A5240")
-	const NAIL := Color("#0E0A14")
-	const NAIL_EDGE := Color("#2B1633")
-	# x, Länge der vier Finger (von links: Zeigefinger bis kleiner Finger).
-	const FINGERS := [[6, 26], [12, 30], [18, 28], [24, 22]]
-	const FINGER_WIDTH := 5
-	const PALM_TOP := 34
+	var _color: Color
 
-	var stage := 0
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(44, 70)
-		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _init(color: Color) -> void:
+		_color = color
+		custom_minimum_size = Vector2(9, 9)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		# Handfläche mit abgerundeten Ecken.
-		_blob(Rect2(5, PALM_TOP, 25, 22))
-		for finger in FINGERS:
-			var x: int = finger[0]
-			var length: int = finger[1]
-			var rect := Rect2(x, PALM_TOP - length + 4, FINGER_WIDTH, length)
-			_blob(rect)
-			# Schwarze Spitzen, je nach Hexenstärke länger.
-			var tip := 3 + stage * 4
-			draw_rect(Rect2(rect.position.x + 1, rect.position.y + 1, FINGER_WIDTH - 2, tip), NAIL)
-			draw_rect(Rect2(rect.position.x + 1, rect.position.y + 1 + tip, FINGER_WIDTH - 2, 1), NAIL_EDGE)
-		# Daumen schräg nach links.
-		for i in 4:
-			_blob(Rect2(1 + i, PALM_TOP + 12 - i * 3, 7, 6))
-		draw_rect(Rect2(2, PALM_TOP + 4, 5, 3 + stage), NAIL)
-		# Goldener Armreif und Handgelenk.
-		_blob(Rect2(9, PALM_TOP + 21, 17, 12))
-		draw_rect(Rect2(8, PALM_TOP + 23, 19, 3), BookStyle.GOLD)
-		draw_rect(Rect2(8, PALM_TOP + 23, 19, 1), Color("#F4CC78"))
-		draw_rect(Rect2(8, PALM_TOP + 25, 19, 1), BookStyle.GOLD_DARK)
-
-	## Eine gefüllte Form mit Kontur, Licht links oben, Schatten rechts.
-	func _blob(rect: Rect2) -> void:
-		draw_rect(Rect2(rect.position.x + 1, rect.position.y, rect.size.x - 2, rect.size.y), OUTLINE)
-		draw_rect(Rect2(rect.position.x, rect.position.y + 1, rect.size.x, rect.size.y - 2), OUTLINE)
-		var inner := rect.grow(-1)
-		draw_rect(inner, SKIN)
-		draw_rect(Rect2(inner.position, Vector2(1, inner.size.y)), SKIN_LIGHT)
-		draw_rect(Rect2(inner.end.x - 1, inner.position.y, 1, inner.size.y), SKIN_DARK)
+		draw_circle(Vector2(4.5, 4.5), 4.0, BookStyle.INK_FAINT, true, -1.0, false)
+		draw_circle(Vector2(4.5, 4.5), 3.0, _color, true, -1.0, false)
+		draw_rect(Rect2(3, 2, 1, 1), _color.lightened(0.6))
