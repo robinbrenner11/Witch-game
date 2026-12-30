@@ -72,6 +72,7 @@ func available() -> Array[String]:
 func select_next() -> void:
 	var ids := available()
 	if ids.size() <= 1:
+		Sfx.play("ui/denied")
 		return
 	selected_id = ids[(ids.find(selected_id) + 1) % ids.size()]
 	# Wechsel mitten im Zielen: Zielen endet, sonst würde beim Loslassen die

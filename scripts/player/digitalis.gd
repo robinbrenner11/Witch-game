@@ -4,8 +4,8 @@ extends Node2D
 ## Digitalis, der Fingerhut-Stab, so wie die Hexe ihn im Kampf neben sich
 ## führt. Zeigt nur an: Combat entscheidet, wo er steht, welche Form er hat
 ## und wann er zuschlägt. Der Ursprung ist der Fuß des Stabs. Grafik und Maße:
-## docs/ASSETS.md, Abschnitt Digitalis. Die Sichel ist eine Platzhalter-
-## Zeichnung (SickleShape), bis es eine Grafik gibt.
+## docs/ASSETS.md, Abschnitt Digitalis. Die Sichel hat eine
+## eigene Ebene (SickleShape).
 
 const IDLE := preload("res://assets/items/digitalis/digitalis_idle.png")
 const IDLE_GLOW := preload("res://assets/items/digitalis/digitalis_idle_glow.png")
@@ -69,8 +69,8 @@ func _process(delta: float) -> void:
 	_sickle.queue_redraw()
 
 
-## Verwandelt Digitalis in eine andere Form. Bekannt sind "staff" (Grafik)
-## und "sickle" (Platzhalter); unbekannte Formen zeigen vorerst den Stab.
+## Verwandelt Digitalis in eine andere Form. Bekannt sind "staff"
+## und "sickle"; unbekannte Formen zeigen vorerst den Stab.
 func set_form(new_form: String) -> void:
 	form_id = new_form
 	var is_sickle := form_id == "sickle"
@@ -166,19 +166,15 @@ func _add_strip(frames: SpriteFrames, animation: StringName, strip: Texture2D, s
 		frames.add_frame(animation, atlas)
 
 
-## Platzhalter für die Sichel-Form, gleiche Fußhöhe wie der Stab: dunkler
-## Stängel, Goldgriff mit Wicklung, oben eine helle Klinge als Sichelmond mit
-## Magenta-Schneide. Licht von oben links. Blitzt beim Hieb, glüht beim Ausholen.
+## Die Sichel-Form: der Stab mit heller Klinge, gleiche Fußhöhe. Drei Bilder
+## (ruhig, Hieb, Ausholen) aus docs/art/baumstil/icons.py.
 class SickleShape:
 	extends Node2D
 
-	const STEM := Color("#2B1633")
-	const STEM_LIGHT := Color("#4D2A57")
-	const GOLD := Color("#D9A441")
-	const GOLD_DARK := Color("#9C6834")
-	const BLADE := Color("#EADFCB")
-	const BLADE_SHADE := Color("#C6B8BE")
-	const EDGE := Color("#E458B1")
+	const SHEET := preload("res://assets/items/digitalis/digitalis_sickle.png")
+	const FRAME := Vector2(44, 66)
+	## Fußpunkt des Stabs im Bild.
+	const FRAME_ORIGIN := Vector2(16, 65)
 
 	var flash := 0.0
 	var charge := 0.0
@@ -188,20 +184,10 @@ class SickleShape:
 		material = CombatFx.unshaded()
 
 	func _draw() -> void:
-		# Stängel, 2 px breit, links etwas heller.
-		draw_rect(Rect2(-1, -44, 2, 42), STEM)
-		draw_rect(Rect2(-1, -44, 1, 42), STEM_LIGHT)
-		# Goldgriff mit Wicklung auf Handhöhe.
-		draw_rect(Rect2(-2, -24, 4, 8), GOLD_DARK)
-		draw_rect(Rect2(-2, -24, 2, 8), GOLD)
-		for y in [-23, -20, -17]:
-			draw_rect(Rect2(-2, y, 4, 1), GOLD_DARK)
-		# Klinge: Sichelmond nach vorne (rechts), oben am Stängel.
-		var blade := BLADE.lerp(Color.WHITE, minf(flash * 6.0, 1.0))
-		draw_arc(Vector2(6, -44), 8.0, PI * 1.05, PI * 2.1, 10, BLADE_SHADE, 3.0)
-		draw_arc(Vector2(6, -45), 8.0, PI * 1.05, PI * 2.1, 10, blade, 2.0)
-		var edge := EDGE.lerp(Color("#FFD2EC"), charge)
-		draw_arc(Vector2(6, -44), 10.0, PI * 1.1, PI * 2.0, 10, Color(edge, 0.6 + 0.4 * charge), 1.0)
-		# Kragen mit Magenta-Stein wie beim Stab.
-		draw_rect(Rect2(-2, -45, 4, 2), GOLD)
-		draw_rect(Rect2(-1, -45, 2, 1), EDGE)
+		var column := 0
+		if flash > 0.0:
+			column = 1
+		elif charge > 0.4:
+			column = 2
+		draw_texture_rect_region(SHEET, Rect2(-FRAME_ORIGIN, FRAME), Rect2(Vector2(column, 0) * FRAME, FRAME))
+

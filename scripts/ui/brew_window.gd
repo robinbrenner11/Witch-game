@@ -36,6 +36,11 @@ const SLOT_SPACING := 22
 const PIP_Y := 76
 const PIP_SPACING := 7
 
+const RESULT_COLOR := Color("#D9A441")
+const HINT_COLOR := Color("#A08CA4")
+
+# Item-ID des bekannten Ergebnisses, für die Tafel unter der Maus.
+var _result_id := ""
 # Was gerade im Kessel liegt (aus dem Inventar genommen).
 var _ingredients: Array[String] = []
 
@@ -53,6 +58,10 @@ func _ready() -> void:
 	hide()
 	add_to_group("brew_window")
 	_build_divider()
+	var result_slot: Control = $Window/Art/ResultSlot
+	result_slot.mouse_filter = Control.MOUSE_FILTER_STOP
+	result_slot.mouse_entered.connect(func() -> void: ItemTip.show_for(result_slot, _result_id))
+	result_slot.mouse_exited.connect(func() -> void: ItemTip.hide_for(result_slot))
 
 
 func open() -> void:
@@ -86,7 +95,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Liegt das Grimoire darüber, ist das Fenster nicht dran.
 	if not visible or _book_is_open():
 		return
-	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("interact") or event.is_action_pressed("inventory") \
+			or event.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("book"):
@@ -198,11 +208,15 @@ func _refresh() -> void:
 ## Bekannte Kombinationen zeigen Trank und Namen, unbekannte nur "???" –
 ## was herauskommt, erfährt man erst beim Brauen.
 func _show_result(ready: bool) -> void:
+	_result_id = ""
+	result_name.add_theme_color_override("font_color", RESULT_COLOR if ready else HINT_COLOR)
 	if not ready:
+		# Warum der Knopf noch blass ist, steht da, wo sonst der Trank steht.
 		result_icon.texture = null
-		result_name.text = ""
+		result_name.text = tr("BREW_NEEDS") % Brewing.MIN_INGREDIENTS
 		return
 	var known := Brewing.known_result(_shown_ingredients())
+	_result_id = known
 	if known == "":
 		result_icon.texture = UNKNOWN
 		result_name.text = "???"
@@ -225,6 +239,7 @@ func _build_slots() -> void:
 		slots.add_child(slot)
 		if i < shown.size():
 			slot.show_ingredient(Inventory.icon_for(shown[i]))
+			slot.item_id = shown[i]
 
 
 ## Felder im flachen Bogen über dem Kessel, außen etwas tiefer.
@@ -252,5 +267,5 @@ func _build_pips() -> void:
 func _build_divider() -> void:
 	var image := Image.create(int(divider.size.x), 1, false, Image.FORMAT_RGBA8)
 	for x in image.get_width():
-		image.set_pixel(x, 0, Color("#8A5240") if x % 4 == 0 else Color("#4D1230"))
+		image.set_pixel(x, 0, Color("#B47E38") if x % 4 == 0 else Color("#342654"))
 	divider.texture = ImageTexture.create_from_image(image)

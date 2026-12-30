@@ -891,6 +891,16 @@ def cave_drip(rng, variant):
     return add_reverb(out, rng, wet=0.45, sec=0.9, decay=0.4, bright=2200)
 
 
+def rustle(rng, variant):
+    """Blätter streifen am Kleid: kurzes, weiches Rascheln in zwei Wellen."""
+    n = int(SR * 0.42)
+    x = grains(n, rng, 70 + 12 * variant, 0.0, 0.30, 2200, 9000, dur=(0.004, 0.014), amp=(0.05, 0.22))
+    bed = bp(rng.standard_normal(n), 1800, 6500) * env_swell(n, 0.05, 0.09) * 0.5
+    late = np.zeros(n)
+    place(late, bp(rng.standard_normal(n), 2600, 8000)[: int(SR * 0.2)] * env_swell(int(SR * 0.2), 0.03, 0.05), 0.14 + 0.02 * variant, 0.35)
+    return lp(x + bed + late, 8000)
+
+
 def well_splash(rng):
     """Etwas fällt in den Brunnen: tiefes Platschen, Echo von unten."""
     sec = 1.2
@@ -1133,6 +1143,7 @@ _add("world/shelter_ambience_loop", shelter_ambience_loop, loop=True, level=-7)
 _add("world/campfire_loop", campfire_loop, loop=True, level=-6)
 _add("world/waterfall_loop", waterfall_loop, loop=True, level=-8)
 for v in (1, 2, 3):
+    _add(f"world/rustle_{v}", lambda r, v=v: rustle(r, v), level=-9)
     _add(f"world/cave_drip_{v}", lambda r, v=v: cave_drip(r, v), level=-5)
 _add("world/fast_forward", fast_forward, level=-2, max_sec=1.4)
 _add("world/sleep", sleep_sound, max_sec=2.6)

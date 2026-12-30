@@ -3,9 +3,9 @@ class_name GrayboxBuilding
 extends Node2D
 
 ## Platzhalter für ein Gebäude, solange es noch keine Grafik gibt (Dorf-Graybox).
-## Zeichnet Dach, Wand, Tür und Fenster als Farbflächen und bekommt eine
-## Kollision an der Wand. Später ersetzt eine Decor-Szene mit Bild diesen
-## Baustein an derselben Stelle.
+## Mit `texture` zeigt er das fertige Haus (docs/art/baumstil/dorf.py), ohne
+## Bild Dach, Wand, Tür und Fenster als Farbflächen. Die Kollision an der Wand
+## und das Licht der Fenster sind in beiden Fällen gleich.
 ##
 ## Wie bei Decor ist der Ursprung der Fußpunkt (unten Mitte). So stellt die
 ## Y-Sortierung die Hexe davor oder dahinter. Nur die Wand blockiert: Hinter
@@ -55,6 +55,16 @@ const DOOR_SIZE := Vector2(16, 24)
 		lit = value
 		_rebuild()
 @export var window_light_energy: float = 0.7
+## Bild des Hauses, unten Mitte = Fußpunkt.
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		_rebuild()
+## Nur die erleuchteten Fenster, gleiche Größe. Zu sehen, wenn `lit` an ist.
+@export var glow_texture: Texture2D:
+	set(value):
+		glow_texture = value
+		_rebuild()
 
 var _built := false
 
@@ -73,12 +83,17 @@ func _rebuild() -> void:
 	for child in get_children():
 		child.queue_free()
 	_add_collision()
+	if texture and lit and glow_texture:
+		_add_glow()
 	for column in window_columns:
 		_add_window(column)
 	queue_redraw()
 
 
 func _draw() -> void:
+	if texture:
+		draw_texture(texture, _texture_position())
+		return
 	var width := size_tiles.x * TILE
 	var height := size_tiles.y * TILE
 	var roof_height := roof_rows * TILE
@@ -91,6 +106,22 @@ func _draw() -> void:
 		var door_x := _column_center(door_column) - DOOR_SIZE.x / 2.0
 		draw_rect(Rect2(Vector2(door_x, -DOOR_SIZE.y), DOOR_SIZE), DOOR_COLOR)
 	draw_rect(Rect2(top_left, Vector2(width, height)), OUTLINE, false, 1.0)
+
+
+func _texture_position() -> Vector2:
+	return Vector2(-texture.get_width() / 2.0, -texture.get_height())
+
+
+## Unbeleuchtet: Die Fenster leuchten selbst, auch in tiefer Nacht.
+func _add_glow() -> void:
+	var glow := Sprite2D.new()
+	glow.texture = glow_texture
+	glow.centered = false
+	glow.position = _texture_position()
+	var unshaded := CanvasItemMaterial.new()
+	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	glow.material = unshaded
+	add_child(glow)
 
 
 func _add_collision() -> void:
@@ -112,6 +143,8 @@ func _add_window(column: int) -> void:
 	window.position = Vector2(_column_center(column) - WINDOW_SIZE.x / 2.0, -wall_height + 14)
 	window.color = Color("#FFB566") if lit else Color("#1C0F22")
 	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Mit Bild sind die Fenster schon gemalt, hier entsteht nur ihr Licht.
+	window.visible = texture == null
 	if lit:
 		# Unbeleuchtet: Das Fenster selbst leuchtet, auch in tiefer Nacht.
 		var glow := CanvasItemMaterial.new()

@@ -16,6 +16,16 @@ signal plant_changed(cell: Vector2i)
 signal bed_changed(cell: Vector2i)
 
 const TILE_SIZE := 32
+# Umzug vom alten Garten in die Oberwelt (30.12.2026): Spielstände ohne diese
+# Nummer haben ihre Beete noch an den alten Stellen, siehe _move_in().
+const MAP_VERSION := 2
+# So liegen die alten Startbeete genau im großen Beet unten links.
+const MOVE := Vector2i(20, 16)
+# Die gemalten Beete der Oberwelt (dieselben wie BEETE in tools/oberwelt/karte.py).
+const SOIL: Array[Rect2i] = [
+	Rect2i(39, 24, 5, 3), Rect2i(40, 20, 4, 2), Rect2i(44, 27, 3, 1),
+	Rect2i(52, 24, 2, 3), Rect2i(53, 20, 4, 2), Rect2i(51, 28, 3, 1),
+]
 
 # Zelle -> {"plant_id": String, "stage": int}. Bewusst ein einfaches
 # Dictionary statt eigener Klasse: lässt sich direkt speichern.
@@ -25,6 +35,8 @@ var _beds: Dictionary[Vector2i, bool] = {}
 # false = noch nie festgelegt; dann übernimmt der Garten beim ersten Laden die
 # Beete, die in der Szene von Hand gesetzt sind (Startbeete).
 var beds_initialized := false
+# Pflanzen (IDs), die beim Umzug keinen Platz mehr fanden, siehe _move_in().
+var left_over: Array[String] = []
 
 
 func _ready() -> void:
@@ -209,7 +221,8 @@ func get_save_data() -> Dictionary:
 	var beds := []
 	for cell in _beds:
 		beds.append({"x": cell.x, "y": cell.y})
-	return {"plants": plants, "beds": beds, "beds_initialized": beds_initialized}
+	return {"plants": plants, "beds": beds, "beds_initialized": beds_initialized, "map": MAP_VERSION,
+		"left_over": left_over.duplicate()}
 
 
 func load_save_data(data: Variant) -> void:
@@ -239,11 +252,55 @@ func load_save_data(data: Variant) -> void:
 		if cell != null:
 			_beds[cell] = true
 	beds_initialized = SaveRead.as_bool(saved.get("beds_initialized"))
+	left_over.assign(SaveRead.strings(saved.get("left_over")))
+	if SaveRead.as_int(saved.get("map")) < MAP_VERSION:
+		_move_in()
 	# Beete und Pflanzen, die gerade angezeigt werden, auf den neuen Stand bringen.
 	for cell in old_beds + _beds.keys():
 		bed_changed.emit(cell)
 	for cell in old_plants + _plants.keys():
 		plant_changed.emit(cell)
+
+
+## Samen der Pflanzen ohne Platz in die Tasche. Ist sie voll, bleibt der Rest
+## hier stehen und kommt beim nächsten Laden dran.
+func return_left_over() -> void:
+	for plant_id: String in left_over.duplicate():
+		var plant := PlantData.from_id(plant_id)
+		if plant == null or Inventory.add(plant.seed_item_id):
+			left_over.erase(plant_id)
+
+
+## Beete aus dem alten Garten: Jedes zieht an die entsprechende Stelle im neuen,
+## und wo dort keine Erde ist, auf das nächste freie Feld. Bepflanzte zuerst,
+## damit keine Pflanze zurückbleibt, weil leere Beete den Platz belegen.
+func _move_in() -> void:
+	var free: Array[Vector2i] = []
+	for area in SOIL:
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				free.append(Vector2i(x, y))
+	var moving := _plants.keys()
+	for cell in _beds:
+		if not _plants.has(cell):
+			moving.append(cell)
+	var plants := _plants.duplicate()
+	_plants.clear()
+	_beds.clear()
+	for cell: Vector2i in moving:
+		if free.is_empty():
+			# Der neue Garten ist voll: Die Samen kommen zurück (SaveGame).
+			if plants.has(cell):
+				left_over.append(plants[cell]["plant_id"])
+			continue
+		var target := free[0]
+		for candidate in free:
+			if (candidate - cell - MOVE).length_squared() < (target - cell - MOVE).length_squared():
+				target = candidate
+		free.erase(target)
+		_beds[target] = true
+		if plants.has(cell):
+			_plants[target] = plants[cell]
 
 
 ## Zelle aus einem gespeicherten Eintrag {"x", "y"}; null, wenn der Eintrag

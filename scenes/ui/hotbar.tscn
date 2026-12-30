@@ -1,21 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hotbar.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/hotbar_panel.png" id="2_panel"]
+[ext_resource type="StyleBox" path="res://assets/ui/panel_style.tres" id="2_panel"]
 [ext_resource type="FontVariation" path="res://assets/ui/fonts/game_font.tres" id="3_font"]
 [ext_resource type="Script" path="res://scripts/ui/inventory_grid.gd" id="4_grid"]
 [ext_resource type="Script" path="res://scripts/ui/combat_bar.gd" id="5_combat_bar"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-texture = ExtResource("2_panel")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
+[ext_resource type="StyleBox" path="res://assets/ui/plate_style.tres" id="6_plate"]
 
 [node name="Hotbar" type="VBoxContainer"]
 anchors_preset = 7
@@ -29,12 +19,14 @@ grow_horizontal = 2
 grow_vertical = 0
 process_mode = 3
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 3
 script = ExtResource("1_script")
 
 [node name="ItemName" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = ExtResource("6_plate")
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.917647, 0.87451, 0.796078, 1)
 theme_override_colors/font_shadow_color = Color(0.054902, 0.0392157, 0.0784314, 0.85)
@@ -48,7 +40,7 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = ExtResource("2_panel")
 
 [node name="Slots" type="GridContainer" parent="Panel"]
 layout_mode = 2

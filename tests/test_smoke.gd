@@ -2,7 +2,8 @@
 ## Fängt die häufigsten Fehler nach Umbauten ab (kaputte Pfade, vergessene Texte, Tippfehler in IDs).
 extends TestCase
 
-const SKIP_DIRS := ["res://tests"]
+# Addons sind fremder Editor-Code: Ihre Szenen lassen sich nur im laufenden Editor instanziieren.
+const SKIP_DIRS := ["res://tests", "res://addons"]
 
 
 func test_all_scripts_load() -> void:

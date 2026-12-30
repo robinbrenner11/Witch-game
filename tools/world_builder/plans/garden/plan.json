@@ -1,5 +1,5 @@
 {
- "scene": "res://scenes/world/garden.tscn",
+ "scene": "res://scenes/world/old/garden.tscn",
  "levels": 3,
  "default_level": 1,
  "default_ground": "grass",
